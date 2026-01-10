@@ -4,10 +4,11 @@ import { filter } from 'rxjs/operators';
 import { Subscription } from 'rxjs';
 import { Toolbar } from '../toolbar/toolbar';
 import { Navbar } from '../navbar/navbar';
+import { PhotoModal } from '../photo-modal/photo-modal';
 
 @Component({
   selector: 'app-home',
-  imports: [Toolbar, Navbar, RouterOutlet],
+  imports: [Toolbar, Navbar, RouterOutlet, PhotoModal],
   templateUrl: './home.html',
   styleUrl: './home.scss',
 })

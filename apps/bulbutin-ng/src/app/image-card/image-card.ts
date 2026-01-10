@@ -22,4 +22,8 @@ export class ImageCard {
     // route to map view
     this.router.navigate(['/map']);
   }
+
+  showFullImage(image: ImageResult) {
+    this.imgFeed.openModal(image.id);
+  }
 }

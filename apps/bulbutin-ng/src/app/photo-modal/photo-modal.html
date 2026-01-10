@@ -1,0 +1,88 @@
+@if (imageFeed.modalOpen() && currentImage) {
+<div class="photo-modal">
+  <!-- Backdrop -->
+  <div class="photo-modal__backdrop" (click)="onBackdropClick($event)">
+    <!-- Container -->
+    <div
+      class="photo-modal__container"
+      [class.photo-modal__container--mobile]="isMobile()"
+      [class.photo-modal__container--desktop]="!isMobile()"
+      (click)="onBackdropClick($event)"
+    >
+      <!-- Close button -->
+      <button
+        class="photo-modal__close"
+        (click)="closeModal()"
+        aria-label="Close modal"
+      >
+        <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <line x1="18" y1="6" x2="6" y2="18"></line>
+          <line x1="6" y1="6" x2="18" y2="18"></line>
+        </svg>
+      </button>
+
+      <!-- Image wrapper with touch handlers -->
+      <div
+        class="photo-modal__image-wrapper"
+        (touchstart)="onTouchStart($event)"
+        (touchend)="onTouchEnd($event)"
+      >
+        <!-- Navigation buttons -->
+        <button
+          class="photo-modal__nav-button photo-modal__nav-button--left"
+          (click)="prevImage()"
+          aria-label="Previous photo"
+        >
+          <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <polyline points="15 18 9 12 15 6"></polyline>
+          </svg>
+        </button>
+
+        <!-- Image -->
+        <img
+          class="photo-modal__image"
+          [src]="currentImage.image"
+          [alt]="currentImage.formattedName || 'Bulbutin photo'"
+        />
+
+        <button
+          class="photo-modal__nav-button photo-modal__nav-button--right"
+          (click)="nextImage()"
+          aria-label="Next photo"
+        >
+          <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <polyline points="9 18 15 12 9 6"></polyline>
+          </svg>
+        </button>
+      </div>
+
+      <!-- Metadata -->
+      <div class="photo-modal__metadata">
+        <div class="photo-modal__location">
+          <span class="photo-modal__flag" [innerHTML]="currentImage.flag"></span>
+          <span class="photo-modal__location-name" [innerHTML]="currentImage.formattedName"></span>
+        </div>
+
+        <div class="photo-modal__details">
+          <div class="photo-modal__detail">
+            <img class="photo-modal__icon" src="/assets/icons/mdi-light_clock.svg">
+            <span>{{ currentImage.timestamp | dateFormat }}</span>
+          </div>
+
+          <div class="photo-modal__detail">
+            <img class="photo-modal__icon" src="/assets/icons/octicon_milestone-24.svg">
+            <span>{{ currentImage.distance | number:'1.0-0' }} miles</span>
+          </div>
+
+          @if (currentImage.altitude) {
+          <div class="photo-modal__detail">
+            <img class="photo-modal__icon" src="/assets/icons/hugeicons_mountain.svg">
+            <span>{{ currentImage.altitude | number:'1.0-0' }} feet</span>
+          </div>
+          }
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+}

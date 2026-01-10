@@ -30,6 +30,7 @@ export class ImageFeed {
     distanceTraveled: 0,
   });
   readonly mapIndex = signal<number>(-1);
+  readonly modalOpen = signal<boolean>(false);
 
   mbStyleLight = 'mapbox://styles/uknowho/cmhq41w0s009101s54ierbhb1';
   mbStyleDark = 'mapbox://styles/uknowho/cmi1csaap00g001s1g4rjfiqp';
@@ -54,6 +55,16 @@ export class ImageFeed {
     const prevIndex = (currentIndex - 1 + imagesLength) % imagesLength;
     this.mapIndex.update(() => prevIndex);
   }
+
+  openModal(imageId: number) {
+    this.setMapIndexByImageId(imageId);
+    this.modalOpen.set(true);
+  }
+
+  closeModal() {
+    this.modalOpen.set(false);
+  }
+
   setMapIndexByImageId(index: number) {
     if (index >= 0 && index < this.images().length) {
       for (let i = 0; i < this.images().length; i++) {
