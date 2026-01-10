@@ -303,7 +303,7 @@ export class Map implements OnInit, OnDestroy {
   private openPopupForImage(image: ImageResult) {
     if (!this.map) return;
 
-    const { longitude, latitude, formattedName, geoName, imageThumb, altitude, timestamp } = image;
+    const { longitude, latitude, formattedName, geoName, imageThumb, altitude, timestamp, id } = image;
     const title = formattedName || geoName || '';
 
     // Format date as DD Mmm YYYY
@@ -337,7 +337,7 @@ export class Map implements OnInit, OnDestroy {
 
       this.currentPopup.setLngLat([longitude, latitude]).setHTML(
         `<div class="popup-container">
-            <img class="popup-image" src="${imageThumb}" alt="${title}">
+            <img class="popup-image" src="${imageThumb}" alt="${title}" data-image-id="${id}" style="cursor: pointer;">
             <div class="popup-title">${title}</div>
             <div class="popup-metadata">
               ${formattedDate ? `<div class="popup-date">${formattedDate}</div>` : ''}
@@ -345,6 +345,16 @@ export class Map implements OnInit, OnDestroy {
             </div>
           </div>`,
       );
+
+      // Add click handler to open modal when clicking the popup image
+      setTimeout(() => {
+        const popupImage = document.querySelector('.popup-image[data-image-id="' + id + '"]');
+        if (popupImage) {
+          popupImage.addEventListener('click', () => {
+            this.imgFeed.openModal(id);
+          });
+        }
+      }, 0);
     }
   }
 
