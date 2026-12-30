@@ -4,7 +4,7 @@
     <p>
       <strong>{{ photo.place }}</strong>
       <span>
-        {{ photo.timestamp | dateFormat: 'date' }}, {{ photo.altitude | number: '1.0-0' }} ft
+        {{ photo | dateFormat: 'date' }}, {{ photo.altitude | number: '1.0-0' }} ft
       </span>
     </p>
     <button type="button" class="btn" (click)="gallery.open(photo)">Open photo</button>

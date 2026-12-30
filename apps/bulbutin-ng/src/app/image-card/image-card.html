@@ -6,7 +6,7 @@
     queryParamsHandling="merge"
     [state]="openedHere"
     [attr.data-photo]="image().key"
-    [attr.aria-label]="'Open photo: ' + image().place + ', ' + (image().timestamp | dateFormat)"
+    [attr.aria-label]="'Open photo: ' + image().place + ', ' + (image() | dateFormat)"
   >
     @if (failed()) {
       <span class="missing">Photo did not load</span>
@@ -40,7 +40,7 @@
     }
     {{ image().place }}
   </p>
-  <p>{{ image().timestamp | dateFormat }}</p>
+  <p>{{ image() | dateFormat }}</p>
   <p class="numbers">
     <span>{{ image().distance | number: '1.0-0' }} mi from home</span>
     @if (image().altitude) {

@@ -44,7 +44,7 @@ export class AltitudeChart {
   }
 
   private label(photo: Photo): string {
-    const date = new DateFormatPipe().transform(photo.timestamp, 'date');
+    const date = new DateFormatPipe().transform(photo, 'date');
     return `${photo.place}, ${date}, ${Math.round(photo.altitude!).toLocaleString('en-US')} feet`;
   }
 

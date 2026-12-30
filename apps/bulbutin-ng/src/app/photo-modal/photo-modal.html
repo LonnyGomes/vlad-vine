@@ -47,12 +47,7 @@
         </p>
       }
       @if (gallery.sequence().length > 1) {
-        <button
-          type="button"
-          class="round previous"
-          aria-label="Previous photo"
-          (click)="step(-1)"
-        >
+        <button type="button" class="round previous" aria-label="Previous photo" (click)="step(-1)">
           <app-icon name="left" />
         </button>
         <button type="button" class="round next" aria-label="Next photo" (click)="step(1)">
@@ -70,9 +65,13 @@
       </h2>
       @if (photo.countryCode === 'XX') {
         <p>{{ coordinates() }}</p>
+      } @else if (photo.locationSource) {
+        <p>
+          {{ photo.locationSource === 'estimated' ? 'Estimated location' : 'Approximate location' }}
+        </p>
       }
       <ul class="facts">
-        <li><app-icon name="clock" />{{ photo.timestamp | dateFormat }}</li>
+        <li><app-icon name="clock" />{{ photo | dateFormat }}</li>
         <li><app-icon name="home" />{{ photo.distance | number: '1.0-0' }} miles from home</li>
         @if (photo.altitude) {
           <li><app-icon name="mountain" />{{ photo.altitude | number: '1.0-0' }} feet altitude</li>
@@ -116,7 +115,7 @@
                 <li>
                   <button
                     type="button"
-                    [attr.aria-label]="other.place + ', ' + (other.timestamp | dateFormat)"
+                    [attr.aria-label]="other.place + ', ' + (other | dateFormat)"
                     [attr.aria-current]="other === photo ? 'true' : null"
                     (click)="gallery.show(other)"
                   >

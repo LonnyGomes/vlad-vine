@@ -28,6 +28,13 @@ describe('photo filter', () => {
   const trips = deriveTrips(photos);
   const find = (filter: PhotoFilter) => filterPhotos(photos, filter, trips);
 
+  it('keeps estimated dates searchable without counting invented capture times', () => {
+    const photo = { ...paris, dateEstimated: true };
+    expect(filterPhotos([photo], { q: 'Paris' }, [])).toEqual([photo]);
+    expect(filterPhotos([photo], { hour: String(photo.timestamp.getHours()) }, [])).toEqual([]);
+    expect(filterPhotos([photo], { day: String(photo.timestamp.getDay()) }, [])).toEqual([]);
+  });
+
   it('keeps everything without a filter', () => {
     expect(find({})).toEqual(photos);
   });

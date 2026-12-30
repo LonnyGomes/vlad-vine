@@ -59,7 +59,11 @@ export function deriveTrips(photos: Photo[]): Trip[] {
   for (const photo of [...photos].reverse()) {
     const gap = previous ? photo.timestamp.getTime() - previous.timestamp.getTime() : Infinity;
     const sameRegion = !!previous && regionOf(previous) === regionOf(photo);
-    if (gap > (sameRegion ? MAX_GAP_SAME_REGION : MAX_GAP)) groups.push([]);
+    // A confirmed trip can span a gap in the camera roll. Never bridge an unrelated trip.
+    const continued =
+      photo.tripStart &&
+      groups.at(-1)?.[0].timestamp.toISOString().slice(0, 10) === photo.tripStart;
+    if (!continued && gap > (sameRegion ? MAX_GAP_SAME_REGION : MAX_GAP)) groups.push([]);
     groups[groups.length - 1].push(photo);
     previous = photo;
   }

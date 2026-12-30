@@ -35,7 +35,7 @@ export class Home {
 
   private title = computed(() => {
     const photo = this.gallery.openPhoto();
-    if (photo) return `${photo.place}, ${new DateFormatPipe().transform(photo.timestamp, 'date')}`;
+    if (photo) return `${photo.place}, ${new DateFormatPipe().transform(photo, 'date')}`;
     const section = SECTION_TITLES[this.gallery.section()];
     return this.gallery.filtered() ? `${this.gallery.description()} · ${section}` : section;
   });

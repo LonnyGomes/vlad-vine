@@ -90,6 +90,7 @@ export function filterPhotos(photos: Photo[], filter: PhotoFilter, trips: Trip[]
       return false;
     }
     if (filter.camera && cameraOf(photo) !== filter.camera) return false;
+    if (photo.dateEstimated && (filter.day || filter.hour)) return false;
     if (filter.day && String(photo.timestamp.getDay()) !== filter.day) return false;
     if (filter.hour && String(photo.timestamp.getHours()) !== filter.hour) return false;
     if (!query.length) return true;

@@ -1,6 +1,17 @@
 import { Pipe, PipeTransform } from '@angular/core';
+import type { Photo } from '../services/photo';
 
 type DateStyle = 'full' | 'date';
+
+function approximateDay(date: Date): string {
+  const day = date.toLocaleDateString('en-GB', {
+    day: 'numeric',
+    month: 'short',
+    year: 'numeric',
+    timeZone: 'UTC',
+  });
+  return `Around ${day}`;
+}
 
 const parts = (date: Date) => ({
   day: date.getDate(),
@@ -19,7 +30,15 @@ const parts = (date: Date) => ({
   name: 'dateFormat',
 })
 export class DateFormatPipe implements PipeTransform {
-  transform(value: string | Date, style: DateStyle = 'full'): string {
+  transform(
+    value: string | Date | Pick<Photo, 'timestamp' | 'dateEstimated'>,
+    style: DateStyle = 'full',
+  ): string {
+    // Estimated calendar days have no known capture time or viewer timezone.
+    if (typeof value === 'object' && 'timestamp' in value) {
+      if (value.dateEstimated) return approximateDay(value.timestamp);
+      value = value.timestamp;
+    }
     const date = new Date(value);
     const { day, month, year } = parts(date);
     if (style === 'date') return `${day} ${month} ${year}`;
@@ -45,7 +64,10 @@ export function formatDateRange(start: Date, end: Date): string {
 
 @Pipe({ name: 'dateRange' })
 export class DateRangePipe implements PipeTransform {
-  transform(range: { start: Date; end: Date }): string {
+  transform(range: { start: Date; end: Date; photos?: Pick<Photo, 'dateEstimated'>[] }): string {
+    if (range.start.getTime() === range.end.getTime() && range.photos?.[0]?.dateEstimated) {
+      return approximateDay(range.start);
+    }
     return formatDateRange(range.start, range.end);
   }
 }

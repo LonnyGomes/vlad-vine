@@ -22,6 +22,13 @@ describe('deriveTrips', () => {
     expect(deriveTrips(photos).length).toBe(2);
   });
 
+  it('bridges a long pause only for the confirmed trip start', () => {
+    const late = makePhoto('2025-09-09T12:00:00', { tripStart: '2025-08-16' });
+    expect(deriveTrips([late, makePhoto('2025-08-16T12:00:00')]).length).toBe(1);
+    expect(deriveTrips([late, makePhoto('2025-08-01T12:00:00')]).length).toBe(2);
+    expect(deriveTrips([late]).length).toBe(1);
+  });
+
   it('lists named places in travel order and keeps photos newest first', () => {
     const [trip] = deriveTrips([
       makePhoto('2024-05-03T12:00:00', { geoName: 'Paris', distance: 20 }),

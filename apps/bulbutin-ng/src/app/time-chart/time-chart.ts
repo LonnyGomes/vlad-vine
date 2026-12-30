@@ -50,7 +50,8 @@ export class TimeChart {
 
   private countSlots(): Slot[] {
     const slots = new Map<string, Slot>();
-    for (const { timestamp } of inject(ImageFeed).images) {
+    for (const { timestamp, dateEstimated } of inject(ImageFeed).images) {
+      if (dateEstimated) continue;
       const day = timestamp.getDay();
       const hour = timestamp.getHours();
       const slot = slots.get(`${day}-${hour}`) ?? { day, hour, photos: 0 };

@@ -380,7 +380,7 @@ export class Map implements OnDestroy {
     image.src = photo.imageThumb;
     image.alt = '';
 
-    const date = new DateFormatPipe().transform(photo.timestamp, 'date');
+    const date = new DateFormatPipe().transform(photo, 'date');
     const altitude = photo.altitude && `${Math.round(photo.altitude).toLocaleString('en-US')} ft`;
     const text = element('span', 'popup-text');
     text.append(
@@ -388,6 +388,12 @@ export class Map implements OnDestroy {
       element('span', '', altitude ? `${date} · ${altitude}` : date),
       element('span', 'popup-open', 'Open photo'),
     );
+
+    if (photo.locationSource) {
+      const label =
+        photo.locationSource === 'estimated' ? 'Estimated location' : 'Approximate location';
+      text.insertBefore(element('span', '', label), text.lastChild);
+    }
 
     const button = element('button', 'popup') as HTMLButtonElement;
     button.type = 'button';
