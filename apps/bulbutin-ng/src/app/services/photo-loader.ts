@@ -78,7 +78,13 @@ export class PhotoLoader {
     this.setState(key, 'loading');
 
     // The size is known from the first few kilobytes, long before the photo is complete.
-    const sizeCheck = setInterval(() => this.readRatio(key, image), 50);
+    const sizeCheck = setInterval(() => {
+      if (this.images.get(key) !== image) {
+        clearInterval(sizeCheck);
+        return;
+      }
+      this.readRatio(key, image);
+    }, 50);
     const settle = (state: LoadState) => {
       clearInterval(sizeCheck);
       if (this.images.get(key) !== image) return; // stopped in the meantime
