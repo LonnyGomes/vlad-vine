@@ -55,8 +55,9 @@ export function geocode(
       const [nearest] = res[0];
       const { name, countryCode, admin1Code, admin2Code, distance } = nearest;
 
-      const { emoji: flag, name: countryName } =
-        emojiFlags.countryCode(countryCode);
+      const country = countryCode && emojiFlags.countryCode(countryCode);
+      const flag = country ? country.emoji : "🏳️";
+      const countryName = country ? country.name : "Unknown";
 
       resolve({
         name,

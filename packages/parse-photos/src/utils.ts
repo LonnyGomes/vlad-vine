@@ -43,10 +43,6 @@ async function extractMetadata(
   // convert value to number
   const isBelowSeaLevel =
     GPSAltitudeRef !== undefined ? Number(GPSAltitudeRef) : undefined;
-  console.log(
-    `types of: ${typeof GPSAltitudeRef} ${GPSAltitudeRef}, ${isBelowSeaLevel}`,
-  );
-
   if (!DateTimeOriginal) {
     throw new Error(`Image ${image} is missing DateTimeOriginal EXIF data`);
   }
@@ -72,13 +68,13 @@ async function extractMetadata(
     adminName2,
     flag,
     distance: geoDistance,
-  } = await geocode(longitude, latitude);
+  } = await geocode(longitude, latitude).catch((error: Error) => {
+    throw new Error(`${image}: ${error.message}`);
+  });
 
   // generate formatted name based on if US or not
-  const formattedName =
-    countryCode === "US"
-      ? `${geoName}, ${adminName1}`
-      : `${geoName}, ${countryName}`;
+  const region = countryCode === "US" && adminName1 ? adminName1 : countryName;
+  const formattedName = geoName === region ? geoName : `${geoName}, ${region}`;
 
   // Generate thumbnail
   // Create thumbnails directory if it doesn't exist

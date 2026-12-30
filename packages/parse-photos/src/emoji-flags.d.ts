@@ -7,6 +7,6 @@ declare module "emoji-flags" {
     title: string;
   }
 
-  export function countryCode(code: string): CountryData;
+  export function countryCode(code: string): CountryData | undefined;
   export const data: CountryData[];
 }

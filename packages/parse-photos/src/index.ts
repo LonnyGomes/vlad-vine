@@ -20,5 +20,6 @@ processImages(imagesDir, homeCoordinates)
     console.log("Data saved to images.json");
   })
   .catch((error) => {
-    console.error("Error processing images:", error);
+    console.error("Error processing images:", error.message);
+    process.exitCode = 1;
   });

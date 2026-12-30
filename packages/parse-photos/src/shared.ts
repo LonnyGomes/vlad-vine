@@ -35,7 +35,7 @@ export function calcTotalCountries(images: ImageResult[]): CountryInfo[] {
 
 export function calcTotalUSStates(images: ImageResult[]): string[] {
   const totalStates = images
-    .filter((curImage) => curImage.countryCode === "US")
+    .filter((curImage) => curImage.countryCode === "US" && curImage.adminName1)
     .map((curImage) => curImage.adminName1);
 
   return [...new Set(totalStates)];
