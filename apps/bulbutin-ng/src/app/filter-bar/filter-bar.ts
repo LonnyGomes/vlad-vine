@@ -40,7 +40,11 @@ export class FilterBar implements OnDestroy {
 
   protected searchFor(q: string) {
     clearTimeout(this.timer);
-    this.timer = setTimeout(() => this.gallery.setFilter({ q }), TYPING_PAUSE);
+    const filter = this.gallery.filter();
+    this.timer = setTimeout(() => {
+      if (this.gallery.filter() !== filter) return;
+      this.gallery.setFilter({ q });
+    }, TYPING_PAUSE);
   }
 
   protected clearSearch() {

@@ -62,8 +62,11 @@ export class Map implements OnDestroy {
   });
 
   constructor() {
-    afterRenderEffect(() => {
+    afterRenderEffect((onCleanup) => {
       if (!this.map && this.status() === 'loading') this.start();
+      const resize = new ResizeObserver(() => this.map?.resize());
+      resize.observe(this.mapContainer().nativeElement);
+      onCleanup(() => resize.disconnect());
     });
 
     // Follow the filter and the selection, both of which live in the address.
