@@ -11,6 +11,8 @@ import { DatePipe } from '@angular/common';
 import { Icon } from '../icon/icon';
 import { Gallery } from '../services/gallery';
 import { ImageFeed } from '../services/image-feed';
+import { Navigation } from '../services/navigation';
+import { PhotoFilter } from '../services/photo-filter';
 import { findTrip } from '../services/trips';
 
 const TYPING_PAUSE = 200;
@@ -25,6 +27,7 @@ const TYPING_PAUSE = 200;
 export class FilterBar implements OnDestroy {
   protected gallery = inject(Gallery);
   protected feed = inject(ImageFeed);
+  private nav = inject(Navigation);
   private search = viewChild.required<ElementRef<HTMLInputElement>>('search');
   private timer?: ReturnType<typeof setTimeout>;
 
@@ -37,6 +40,11 @@ export class FilterBar implements OnDestroy {
     const { trip } = this.gallery.filter();
     return trip && findTrip(this.feed.trips, trip)?.id;
   });
+
+  protected choose(filter: PhotoFilter) {
+    this.gallery.setFilter(filter);
+    this.nav.closeFilter();
+  }
 
   protected searchFor(q: string) {
     clearTimeout(this.timer);
@@ -57,6 +65,7 @@ export class FilterBar implements OnDestroy {
   protected dismissKeyboard(event: Event) {
     event.preventDefault();
     if (matchMedia('(pointer: coarse)').matches) this.search().nativeElement.blur();
+    this.nav.closeFilter();
   }
 
   ngOnDestroy() {

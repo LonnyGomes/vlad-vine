@@ -46,7 +46,8 @@ nav {
 }
 
 .tab,
-.upload {
+.upload,
+.filter {
   display: inline-flex;
   align-items: center;
   gap: 8px;
@@ -56,9 +57,11 @@ nav {
   font-weight: 600;
   white-space: nowrap;
 
-  &:hover {
-    text-decoration: underline;
-    text-decoration-thickness: 2px;
+  @media (hover: hover) {
+    &:hover {
+      text-decoration: underline;
+      text-decoration-thickness: 2px;
+    }
   }
 
   @media (max-width: 700px) {
@@ -73,6 +76,72 @@ nav {
   color: var(--header-active-text);
 }
 
-.upload {
-  padding-right: 0;
+.actions {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  margin-right: -10px; // lines up the last label, not its padding, with the page
+
+  @media (min-width: 701px) {
+    margin-right: -16px;
+  }
+}
+
+.filter {
+  --focus: var(--header-text);
+  position: relative;
+  border: 0;
+  background: none;
+  color: var(--header-text);
+
+  &[aria-expanded='true'] {
+    background: var(--header-active-bg);
+    color: var(--header-active-text);
+  }
+
+  .dot {
+    position: absolute;
+    top: 7px;
+    left: 24px;
+    width: 12px;
+    height: 12px;
+    border: 2px solid var(--header-bg);
+    border-radius: 50%;
+    background: var(--header-text);
+  }
+
+  &[aria-expanded='true'] .dot {
+    border-color: var(--header-active-bg);
+    background: var(--header-active-text);
+  }
+
+  @media (max-width: 359px) {
+    min-width: 44px;
+
+    .label {
+      display: none;
+    }
+  }
+
+  // Here the filters are always in view, beside the map.
+  @media (min-width: 768px), (orientation: landscape) and (max-height: 500px) {
+    display: none;
+  }
+}
+
+// Shortened on upright phones, though still read out in full
+.rest {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: pre;
+
+  @media (min-width: 768px), (orientation: landscape) and (max-height: 500px) {
+    position: static;
+    width: auto;
+    height: auto;
+    clip-path: none;
+  }
 }

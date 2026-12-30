@@ -162,4 +162,19 @@ select {
       width: 2.75rem;
     }
   }
+
+  // Opened from the header, so everything shows at once.
+  @media (max-width: 767px) and (min-height: 501px), (max-width: 767px) and (orientation: portrait) {
+    .search {
+      flex-basis: 100%;
+    }
+
+    .toggle {
+      display: none;
+    }
+
+    .options {
+      display: grid;
+    }
+  }
 }

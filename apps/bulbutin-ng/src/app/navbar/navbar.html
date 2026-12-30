@@ -16,7 +16,26 @@
     }
   </nav>
 
-  <a class="upload" [href]="uploadUrl" title="How to add a photo of Bulbutin (guide on GitHub)">
-    <app-icon name="add" />Add a photo
-  </a>
+  <div class="actions">
+    <a class="upload" [href]="uploadUrl" title="How to add a photo of Bulbutin (guide on GitHub)">
+      <app-icon name="add" /><span>Add<span class="rest"> a photo</span></span>
+    </a>
+    @if (gallery.section() === 'map') {
+      <button
+        id="filter-button"
+        type="button"
+        class="filter"
+        aria-label="Filter and search photos"
+        aria-controls="filters"
+        [attr.aria-expanded]="nav.filterOpen()"
+        [attr.aria-description]="gallery.filtered() ? 'In use: ' + gallery.description() : null"
+        (click)="nav.filterOpen.set(!nav.filterOpen())"
+      >
+        <app-icon name="filter" /><span class="label">Filter</span>
+        @if (gallery.filtered()) {
+          <span class="dot"></span>
+        }
+      </button>
+    }
+  </div>
 </header>

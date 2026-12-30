@@ -20,6 +20,7 @@ import { Icon } from '../icon/icon';
 import { DateFormatPipe, DateRangePipe } from '../pipes/date-format.pipe';
 import { Gallery } from '../services/gallery';
 import { ImageFeed } from '../services/image-feed';
+import { Navigation } from '../services/navigation';
 import { Photo, plural } from '../services/photo';
 import { neighbours, preloadThumbnails } from '../services/photo-loader';
 import { photosBounds } from './bounds';
@@ -37,15 +38,25 @@ const ROUTE = 'route';
   imports: [DateFormatPipe, DateRangePipe, FilterBar, Icon, RouterLink],
   templateUrl: './map.html',
   styleUrls: ['./map.scss', './mapbox.scss'],
+  host: {
+    '(document:pointerdown)': 'onPointerDown($event)',
+    '(document:keydown.escape)': 'nav.closeFilter()',
+  },
 })
 export class Map implements OnDestroy {
   protected gallery = inject(Gallery);
+  protected nav = inject(Navigation);
   private feed = inject(ImageFeed);
   private mapContainer = viewChild.required<ElementRef<HTMLDivElement>>('mapContainer');
   private list = viewChild.required<ElementRef<HTMLElement>>('list');
   private map?: mapboxgl.Map;
   private popup?: mapboxgl.Popup;
   private popupKey?: string;
+  /** The visitor dragged or zoomed, so the map leaves the view to them. */
+  private movedByHand = false;
+  private size = '';
+  /** Turning on 3D tilts the overview, and a resize must not flatten it again. */
+  private overviewPitch = 0;
   private styleFog?: mapboxgl.FogSpecification | null;
   private darkModeQuery = window.matchMedia('(prefers-color-scheme: dark)');
   private reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
@@ -64,7 +75,7 @@ export class Map implements OnDestroy {
   constructor() {
     afterRenderEffect((onCleanup) => {
       if (!this.map && this.status() === 'loading') this.start();
-      const resize = new ResizeObserver(() => this.map?.resize());
+      const resize = new ResizeObserver(() => this.onResize());
       resize.observe(this.mapContainer().nativeElement);
       onCleanup(() => resize.disconnect());
     });
@@ -85,6 +96,7 @@ export class Map implements OnDestroy {
       preloadThumbnails(neighbours(this.gallery.photos(), this.gallery.mapIndex(), [1, -1, 2]));
     });
     afterRenderEffect(() => {
+      this.nav.shelfOpen();
       if (this.gallery.mapPhoto()) this.scrollListToSelection();
     });
 
@@ -103,6 +115,7 @@ export class Map implements OnDestroy {
         style: this.mapStyle(),
         ...this.globeView(),
         attributionControl: false,
+        trackResize: false, // see `onResize`
       });
     } catch {
       // No WebGL or no access token
@@ -124,10 +137,35 @@ export class Map implements OnDestroy {
     this.map.on('error', () => {
       if (this.status() === 'loading') this.status.set('failed');
     });
+    this.map.on('movestart', (event) => {
+      if ((event as { originalEvent?: Event }).originalEvent) this.movedByHand = true;
+    });
     this.map.on('zoomend', () => this.zoom.set(this.map!.getZoom()));
     this.map.on('click', `${POINTS}-touch`, (event) => this.onPointClick(event));
     this.map.on('mouseenter', `${POINTS}-touch`, () => this.setCursor('pointer'));
     this.map.on('mouseleave', `${POINTS}-touch`, () => this.setCursor(''));
+  }
+
+  /** Any tap outside the opened filters puts them away. The header button does so by itself. */
+  protected onPointerDown(event: Event) {
+    const target = event.target as Element;
+    if (!target.closest?.('#filters, #filter-button')) this.nav.closeFilter();
+  }
+
+  /** The shelf, the filters, a turned phone and the browser's own bars all change the map's size. */
+  private onResize() {
+    const { clientWidth, clientHeight } = this.mapContainer().nativeElement;
+    const size = `${clientWidth}x${clientHeight}`;
+    if (!this.map || size === this.size) return;
+    this.size = size;
+    this.map.resize();
+    this.map.triggerRepaint();
+    if (this.status() !== 'ready') return;
+    if (this.movedByHand) return;
+    const photo = this.gallery.mapPhoto();
+    const view = photo ? this.photoView(photo) : this.overview();
+    if (this.map.isMoving()) this.moveTo(view);
+    else this.map.easeTo({ ...view, duration: this.reducedMotion.matches ? 0 : 250 });
   }
 
   protected select(photo: Photo) {
@@ -175,6 +213,12 @@ export class Map implements OnDestroy {
   }
 
   private showAll() {
+    this.overviewPitch = 0;
+    this.moveTo(this.overview());
+  }
+
+  /** Every photo in scope, or the globe. */
+  private overview(): mapboxgl.EasingOptions {
     const bounds = this.gallery.filtered() ? photosBounds(this.gallery.photos()) : undefined;
     const { clientWidth, clientHeight } = this.mapContainer().nativeElement;
     const camera = bounds
@@ -185,27 +229,34 @@ export class Map implements OnDestroy {
           bearing: 0,
         })
       : undefined;
-    this.moveTo({
-      ...(camera ? { padding: NO_PADDING, pitch: 0, bearing: 0, ...camera } : this.globeView()),
-    });
+    return {
+      ...(camera ? { padding: NO_PADDING, bearing: 0, ...camera } : this.globeView()),
+      pitch: this.overviewPitch,
+    };
   }
 
   private goTo(photo: Photo) {
-    const height = this.openPopup(photo);
+    this.openPopup(photo);
+    this.moveTo(this.photoView(photo));
+  }
+
+  private photoView(photo: Photo): mapboxgl.EasingOptions {
+    const height = this.popup?.getElement()?.offsetHeight ?? 0;
     const { clientWidth, clientHeight } = this.mapContainer().nativeElement;
     // Here the popup reaches up between the terrain switch and the narrower zoom buttons.
     const left = clientHeight <= 500 && clientWidth <= 436 ? 54 : 0;
-    this.moveTo({
+    return {
       center: [photo.longitude, photo.latitude],
       zoom: PHOTO_ZOOM,
       pitch: 65,
       bearing: 0,
       // Centre the point together with the popup standing on it, but above the step buttons.
       padding: { ...NO_PADDING, left, top: Math.min(height, clientHeight - 2 * STEPS_HEIGHT) },
-    });
+    };
   }
 
   private moveTo(view: mapboxgl.EasingOptions) {
+    this.movedByHand = false;
     if (this.reducedMotion.matches) this.map!.easeTo({ ...view, duration: 0 });
     // Do not add `maxDuration`: Mapbox skips the animation of any flight that would take longer.
     else this.map!.flyTo(view);
@@ -290,8 +341,8 @@ export class Map implements OnDestroy {
     this.map.setPaintProperty(POINTS, 'circle-stroke-width', choose(6, 3));
   }
 
-  /** Opens or moves the popup and returns its height. */
-  private openPopup(photo: Photo): number {
+  /** Opens or moves the popup. */
+  private openPopup(photo: Photo) {
     const isNew = !this.popup;
     if (!this.popup) {
       this.popup = new mapboxgl.Popup({
@@ -311,7 +362,6 @@ export class Map implements OnDestroy {
     this.popup.setLngLat([photo.longitude, photo.latitude]).setDOMContent(this.popupContent(photo));
     // Adding it again would close it first.
     if (isNew) this.popup.addTo(this.map!);
-    return this.popup.getElement()?.offsetHeight ?? 0;
   }
 
   private closePopup() {
@@ -375,6 +425,7 @@ export class Map implements OnDestroy {
     this.zoom.set(this.map.getZoom());
     // Hills are invisible from straight above.
     if (this.map.getZoom() >= TERRAIN_ZOOM && this.map.getPitch() < 40) {
+      this.overviewPitch = 65;
       this.map.easeTo({ pitch: 65, duration: this.reducedMotion.matches ? 0 : 800 });
     }
   }
@@ -396,6 +447,7 @@ export class Map implements OnDestroy {
   }
 
   ngOnDestroy() {
+    this.nav.filterOpen.set(false);
     this.darkModeQuery.removeEventListener('change', this.onColorSchemeChange);
     this.popupKey = undefined;
     this.map?.remove();

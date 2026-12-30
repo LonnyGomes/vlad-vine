@@ -1,15 +1,24 @@
 <h1 class="sr-only">Map of Bulbutin's travels</h1>
 
 <div class="panel">
-  <app-filter-bar class="stacked" />
-  <div class="scope" [class.filtered]="gallery.filtered()">
+  <app-filter-bar id="filters" class="stacked" [class.open]="nav.filterOpen()" />
+  <div class="scope">
+    <button
+      type="button"
+      class="shelf"
+      aria-controls="map-photos"
+      [attr.aria-expanded]="nav.shelfOpen()"
+      (click)="nav.shelfOpen.set(!nav.shelfOpen())"
+    >
+      <app-icon name="up" /><span>{{ summary() }}</span>
+    </button>
     <p role="status">{{ summary() }}</p>
     @if (gallery.filtered()) {
       <button type="button" class="text-link" (click)="gallery.clearFilter()">Show all</button>
     }
   </div>
 
-  <div #list class="list">
+  <div #list id="map-photos" class="list" [class.open]="nav.shelfOpen()">
     @for (group of gallery.groups(); track group.trip.id) {
       <section [attr.aria-labelledby]="'map-trip-' + group.trip.id">
         <h2 [id]="'map-trip-' + group.trip.id">
