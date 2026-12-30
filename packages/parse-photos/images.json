@@ -11,11 +11,6 @@
       "flag": "🇺🇸"
     },
     {
-      "countryCode": "ID",
-      "countryName": "Indonesia",
-      "flag": "🇮🇩"
-    },
-    {
       "countryCode": "XX",
       "countryName": "Unknown",
       "flag": "🏳️"
@@ -34,6 +29,11 @@
       "countryCode": "SG",
       "countryName": "Singapore",
       "flag": "🇸🇬"
+    },
+    {
+      "countryCode": "ID",
+      "countryName": "Indonesia",
+      "flag": "🇮🇩"
     },
     {
       "countryCode": "GB",
@@ -216,24 +216,6 @@
       "adminName2": "King County",
       "geoDistance": 0,
       "distance": 2323
-    },
-    {
-      "id": 61,
-      "image": "IMG_1476.jpeg",
-      "imageThumb": "thumb-IMG_1476.webp",
-      "timestamp": "2026-01-10T21:39:07.000Z",
-      "speed": 0,
-      "latitude": -8.90056388888889,
-      "longitude": 116.2958,
-      "geoName": "Central Lombok Regency",
-      "formattedName": "Central Lombok Regency, Indonesia",
-      "countryCode": "ID",
-      "countryName": "Indonesia",
-      "flag": "🇮🇩",
-      "adminName1": "West Nusa Tenggara",
-      "adminName2": "Central Lombok Regency",
-      "geoDistance": 0,
-      "distance": 10207
     },
     {
       "id": 83,
@@ -927,6 +909,26 @@
       "adminName1": "",
       "geoDistance": 0,
       "distance": 9660
+    },
+    {
+      "id": 61,
+      "image": "IMG_1476.jpeg",
+      "imageThumb": "thumb-IMG_1476.webp",
+      "timestamp": "2025-09-09T12:00:00.000Z",
+      "dateEstimated": true,
+      "tripStart": "2025-08-16",
+      "speed": 0,
+      "latitude": -8.90056388888889,
+      "longitude": 116.2958,
+      "geoName": "Central Lombok Regency",
+      "formattedName": "Central Lombok Regency, Indonesia",
+      "countryCode": "ID",
+      "countryName": "Indonesia",
+      "flag": "🇮🇩",
+      "adminName1": "West Nusa Tenggara",
+      "adminName2": "Central Lombok Regency",
+      "geoDistance": 0,
+      "distance": 10207
     },
     {
       "id": 102,
@@ -2624,21 +2626,6 @@
         "geometry": {
           "type": "Point",
           "coordinates": [
-            116.2958,
-            -8.90056388888889
-          ]
-        },
-        "properties": {
-          "title": "Central Lombok Regency, Indonesia",
-          "id": 61,
-          "image": "IMG_1476.jpeg"
-        }
-      },
-      {
-        "type": "Feature",
-        "geometry": {
-          "type": "Point",
-          "coordinates": [
             -77.52485555555556,
             38.25286388888889
           ]
@@ -3142,6 +3129,21 @@
           "title": "Former City Hall, Singapore",
           "id": 17,
           "image": "IMG_0165.jpeg"
+        }
+      },
+      {
+        "type": "Feature",
+        "geometry": {
+          "type": "Point",
+          "coordinates": [
+            116.2958,
+            -8.90056388888889
+          ]
+        },
+        "properties": {
+          "title": "Central Lombok Regency, Indonesia",
+          "id": 61,
+          "image": "IMG_1476.jpeg"
         }
       },
       {
@@ -4271,5 +4273,5 @@
       }
     ]
   },
-  "distanceTraveled": 74535
+  "distanceTraveled": 58507
 }
