@@ -1,26 +1,158 @@
+// VladVine design tokens.
+//
+// The interface is one moulded material lit from the top left:
+//   raised  -> something you can pick up or press (cards, buttons, the selected tab)
+//   sunken  -> something that holds content, or a control that is held down
+// Use the elevation tokens below rather than writing new shadows.
 :root {
-  --primary-color: #3498db;
-  --primary-color-dark: #2574a9; // Darker version for gradient
-  --secondary-color: #2ecc71;
-  --background-color: #f0f2f5;
-  --text-color: #333333;
-  --toolbar-height: 60px; // Reduced for mobile
-  --navbar-height: 60px;
-  --icon-filter: brightness(0); // Black icons for light mode
-  --body-font: 'Montserrat Variable', sans-serif;
-  --header-font:'Pacifico', cursive;
-  --link-color: var(--text-color);
-  --default-radius: 16px;
+  color-scheme: light dark;
 
-  // Dark mode
+  // Brand
+  --primary-color: #3498db;
+  --primary-color-dark: #2574a9;
+  --bar-color: var(--primary-color); // Top and bottom bars
+  --bar-well: #1f6796; // Track that holds the tabs, white text on it is 6:1
+  --bar-pill: #f1f5f9; // Selected tab, cut from the page material
+  --bar-pill-ink: #1b5a84;
+  --fill-strong: #2574a9; // Blue behind small white text
+  --fill-strong-hover: #1f6796;
+  --fill-edge: var(--fill-strong);
+
+  // Surfaces
+  --background-color: #e8edf3;
+  --surface-raised: #eff3f7;
+  --surface-sunken: #dfe6ed;
+  --control-edge: #708698; // Hairline that tells a control from a card, 3:1 on every surface
+  --stage-color: #101a23; // Behind photos in the photo view
+
+  // Ink
+  --text-color: #22313f;
+  --text-muted: #4d5d6c;
+  --accent-ink: #1b5f8c; // Blue text and icons on a surface
+  --focus-color: #14507a;
+
+  // Data
+  --chart-fill: #2886c6;
+  --chart-grid: #cdd7e0;
+  --heat-low: #cfe2f1;
+  --heat-high: #14496e;
+
+  // Elevation
+  --shade: rgba(47, 72, 97, 0.2);
+  --glow: rgba(255, 255, 255, 0.95);
+  --raised:
+    5px 5px 12px var(--shade), -5px -5px 12px var(--glow), inset 0 0 0 1px rgba(255, 255, 255, 0.55);
+  --raised-high:
+    8px 8px 20px rgba(47, 72, 97, 0.27), -7px -7px 16px var(--glow),
+    inset 0 0 0 1px rgba(255, 255, 255, 0.7);
+  --raised-small:
+    2px 2px 6px var(--shade), -2px -2px 6px var(--glow), inset 0 0 0 1px rgba(255, 255, 255, 0.6);
+  --sunken: inset 3px 3px 7px var(--shade), inset -3px -3px 7px var(--glow);
+  --floating:
+    0 6px 18px rgba(20, 40, 60, 0.28), 0 1px 3px rgba(20, 40, 60, 0.2),
+    inset 0 0 0 1px rgba(255, 255, 255, 0.6);
+  --bar-shadow: 0 3px 10px rgba(20, 50, 76, 0.24), 0 1px 2px rgba(20, 50, 76, 0.18);
+  --bar-shadow-up: 0 -3px 10px rgba(20, 50, 76, 0.22), 0 -1px 2px rgba(20, 50, 76, 0.16);
+
+  // Type
+  --body-font: 'Montserrat Variable', sans-serif;
+  --header-font: 'Pacifico', cursive;
+  --text-xs: 0.8125rem;
+  --text-sm: 0.875rem;
+  --text-md: 1rem;
+  --text-lg: 1.1875rem;
+  --text-xl: 1.5rem;
+  --text-2xl: 2rem;
+
+  // Space
+  --space-1: 4px;
+  --space-2: 8px;
+  --space-3: 12px;
+  --space-4: 16px;
+  --space-5: 24px;
+  --space-6: 32px;
+  --space-7: 48px;
+  --gutter: 16px;
+  --page-width: 1600px;
+
+  // Shape
+  --radius-sm: 10px;
+  --radius-md: 14px;
+  --radius-lg: 20px;
+  --radius-full: 999px;
+  --control-size: 44px;
+
+  // Motion
+  --ease: cubic-bezier(0.2, 0.7, 0.3, 1);
+  --fast: 160ms;
+  --slow: 320ms;
+
+  // Fixed bars. The tabs sit in a bottom bar on narrow screens and move into the top bar from 640px.
+  --navbar-height: 60px;
+  --toolbar-height: 64px;
+  --navbar-total: calc(var(--navbar-height) + env(safe-area-inset-top, 0px));
+  --toolbar-total: calc(var(--toolbar-height) + env(safe-area-inset-bottom, 0px));
+
+  @media (max-width: 359px) {
+    --gutter: 12px;
+  }
+
+  @media (min-width: 640px) {
+    --gutter: 24px;
+    --toolbar-total: 0px;
+  }
+
+  @media (min-width: 1200px) {
+    --gutter: 40px;
+    --navbar-height: 68px;
+  }
+
+  @media (max-height: 480px) and (min-width: 640px) {
+    --navbar-height: 56px;
+  }
+
   @media (prefers-color-scheme: dark) {
     --primary-color: #2980b9;
-    --primary-color-dark: #1f618d; // Darker version for gradient
-    --secondary-color: #27ae60;
-    --background-color: #383838;
-    // --background-color: #1b1d23;
-    --text-color: #f0f0f0;
-    --icon-filter: brightness(0) invert(1); // White icons for dark mode
-    --link-color: var(--text-color);
+    --primary-color-dark: #1f618d;
+    --bar-color: var(--primary-color-dark);
+    --bar-well: #143f5d;
+    --bar-pill: #d5e6f3;
+    --bar-pill-ink: #143f5d;
+    --fill-strong: #1f6a9c;
+    --fill-strong-hover: #2574a9;
+    --fill-edge: #5fa3d0;
+
+    --background-color: #1e2a36;
+    --surface-raised: #263441;
+    --surface-sunken: #18222c;
+    --control-edge: #6f889d;
+    --stage-color: #0c1319;
+
+    --text-color: #eaf1f7;
+    --text-muted: #a9bac9;
+    --accent-ink: #84c3ec;
+    --focus-color: #9ed4f7;
+
+    --chart-fill: #3d9ad9;
+    --chart-grid: #35465a;
+    --heat-low: #274a66;
+    --heat-high: #7cc3f2;
+
+    --shade: rgba(4, 10, 16, 0.5);
+    --glow: rgba(140, 180, 215, 0.07);
+    --raised:
+      5px 5px 13px var(--shade), -4px -4px 11px var(--glow),
+      inset 0 0 0 1px rgba(255, 255, 255, 0.045);
+    --raised-high:
+      9px 9px 22px rgba(4, 10, 16, 0.62), -6px -6px 15px rgba(140, 180, 215, 0.09),
+      inset 0 0 0 1px rgba(255, 255, 255, 0.09);
+    --raised-small:
+      2px 2px 6px var(--shade), -2px -2px 5px var(--glow), inset 0 0 0 1px rgba(255, 255, 255, 0.07);
+    --sunken: inset 3px 3px 8px var(--shade), inset -3px -3px 7px var(--glow);
+    --floating:
+      0 6px 20px rgba(0, 0, 0, 0.5), 0 1px 3px rgba(0, 0, 0, 0.4),
+      inset 0 0 0 1px rgba(255, 255, 255, 0.09);
+    --bar-shadow: 0 3px 12px rgba(4, 10, 16, 0.5), 0 1px 2px rgba(4, 10, 16, 0.4);
+    --bar-shadow-up: 0 -3px 12px rgba(4, 10, 16, 0.5), 0 -1px 2px rgba(4, 10, 16, 0.4);
   }
 }

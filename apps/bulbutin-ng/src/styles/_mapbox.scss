@@ -1,0 +1,210 @@
+// Mapbox builds its own DOM, so its controls and popups are dressed here with the site's tokens.
+.mapboxgl-map {
+  font-family: var(--body-font);
+}
+
+.mapboxgl-canvas:focus-visible {
+  outline-offset: -4px;
+}
+
+.mapboxgl-ctrl-top-right .mapboxgl-ctrl-group {
+  margin: var(--space-3) var(--space-3) 0 0;
+  margin-right: calc(var(--space-3) + env(safe-area-inset-right, 0px));
+  overflow: hidden;
+  border: 1px solid var(--control-edge);
+  border-radius: var(--radius-md);
+  background-color: var(--surface-raised);
+  box-shadow: var(--floating);
+
+  button {
+    width: var(--control-size);
+    height: var(--control-size);
+    background-color: transparent;
+    transition:
+      box-shadow var(--fast) var(--ease),
+      background-color var(--fast) var(--ease);
+
+    & + button {
+      border-top: 1px solid var(--chart-grid);
+    }
+
+    &:hover {
+      background-color: var(--background-color);
+    }
+
+    &:active {
+      background-color: var(--surface-sunken);
+      box-shadow: var(--sunken);
+    }
+
+    &:focus-visible {
+      outline-offset: -3px;
+      box-shadow: none;
+      border-radius: var(--radius-md);
+    }
+  }
+}
+
+@media (prefers-color-scheme: dark) {
+  .mapboxgl-ctrl-top-right .mapboxgl-ctrl-icon {
+    filter: invert(1) brightness(1.6);
+  }
+}
+
+.mapboxgl-ctrl.mapboxgl-ctrl-attrib {
+  background-color: var(--surface-raised);
+  color: var(--text-muted);
+  font-size: 11px;
+
+  a {
+    color: inherit;
+  }
+}
+
+.mapboxgl-ctrl-attrib.mapboxgl-compact .mapboxgl-ctrl-attrib-button {
+  background-color: transparent;
+
+  @media (prefers-color-scheme: dark) {
+    filter: invert(1);
+  }
+}
+
+// A finger-sized target around Mapbox's small "i".
+.mapboxgl-ctrl-attrib-button::after {
+  content: '';
+  position: absolute;
+  inset: -10px;
+}
+
+.mapboxgl-ctrl-bottom-left {
+  padding-left: env(safe-area-inset-left, 0px);
+}
+
+.mapboxgl-ctrl-bottom-right {
+  padding-right: env(safe-area-inset-right, 0px);
+}
+
+.map-popup {
+  z-index: 1;
+
+  .mapboxgl-popup-content {
+    width: 232px;
+    padding: var(--space-2);
+    border-radius: var(--radius-lg);
+    background-color: var(--surface-raised);
+    color: var(--text-color);
+    box-shadow: var(--floating);
+    font-family: var(--body-font);
+  }
+
+  .mapboxgl-popup-tip {
+    border-top-color: var(--surface-raised);
+  }
+
+  .mapboxgl-popup-close-button {
+    top: var(--space-3);
+    right: var(--space-3);
+    display: grid;
+    place-items: center;
+    width: var(--control-size);
+    height: var(--control-size);
+    border: 1px solid var(--control-edge);
+    border-radius: var(--radius-full);
+    background-color: var(--surface-raised);
+    color: var(--accent-ink);
+    font-size: 24px;
+    line-height: 1;
+    box-shadow: var(--floating);
+
+    &:hover {
+      color: var(--text-color);
+      background-color: var(--background-color);
+    }
+
+    &:active {
+      box-shadow: var(--sunken);
+    }
+  }
+}
+
+.map-popup__photo {
+  display: block;
+  width: 100%;
+  padding: 0;
+  overflow: hidden;
+  border: 0;
+  border-radius: var(--radius-md);
+  background-color: var(--surface-sunken);
+  cursor: pointer;
+
+  img {
+    display: block;
+    width: 100%;
+    aspect-ratio: 1;
+    object-fit: cover;
+    transition: filter var(--fast) var(--ease);
+  }
+
+  &:hover img {
+    filter: brightness(1.06);
+  }
+
+  &:active img {
+    filter: brightness(0.88);
+  }
+}
+
+.map-popup__text {
+  padding: var(--space-2) var(--space-2) var(--space-1);
+}
+
+.map-popup__name {
+  font-size: var(--text-md);
+  font-weight: 700;
+  line-height: 1.25;
+  overflow-wrap: anywhere;
+}
+
+.map-popup__detail {
+  margin-top: 2px;
+  color: var(--text-muted);
+  font-size: var(--text-xs);
+  font-weight: 500;
+
+  &:last-child {
+    display: flex;
+    flex-wrap: wrap;
+    column-gap: var(--space-3);
+  }
+
+  span {
+    white-space: nowrap;
+  }
+}
+
+// Short maps: the card lies on its side so the photo, its text and the point all fit.
+@media (max-height: 620px) {
+  .map-popup {
+    .mapboxgl-popup-content {
+      display: grid;
+      grid-template-columns: 112px 1fr;
+      align-items: center;
+      width: 288px;
+      min-height: 128px;
+    }
+
+    .map-popup__text {
+      padding: var(--control-size) var(--space-1) 0 var(--space-3);
+    }
+
+    .map-popup__name {
+      font-size: var(--text-sm);
+    }
+
+    .mapboxgl-popup-close-button {
+      top: var(--space-1);
+      right: var(--space-1);
+      box-shadow: none;
+    }
+  }
+}

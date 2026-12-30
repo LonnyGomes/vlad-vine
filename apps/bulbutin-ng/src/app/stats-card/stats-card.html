@@ -1,6 +1,2 @@
-<div class="stats-card-container">
-  <div class="title">
-    <h3 [innerHTML]="title()"></h3>
-  </div>
-  <div class="value">{{value() | number: '1.0-0'}}</div>
-</div>
+<h2>{{ title() }}</h2>
+<p>{{ value() | number: '1.0-0' }}</p>

@@ -52,7 +52,8 @@ export class ImageFeed {
   prevMapIndex() {
     const currentIndex = this.mapIndex();
     const imagesLength = this.images().length;
-    const prevIndex = (currentIndex - 1 + imagesLength) % imagesLength;
+    // With nothing selected yet (-1), "previous" starts from the last photo.
+    const prevIndex = currentIndex <= 0 ? imagesLength - 1 : currentIndex - 1;
     this.mapIndex.update(() => prevIndex);
   }
 
@@ -85,7 +86,6 @@ export class ImageFeed {
       ...curImg,
       image: `${this.photosPath}/${curImg.image}`,
       imageThumb: `${this.photosPath}/${curImg.imageThumb}`,
-      timestamp: new Date(curImg.timestamp).toLocaleString(),
     })) as ImageResult[];
     const filerUnknownCountries = (countries: CountryInfo[]) =>
       countries.filter((ctry) => ctry.countryCode !== 'XX');

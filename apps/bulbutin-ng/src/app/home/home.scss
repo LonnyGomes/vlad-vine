@@ -1,21 +1,28 @@
-.layout {
-  display: flex;
-  flex-direction: column;
-  height: 100vh;
-  height: 100dvh; // Dynamic viewport height for iOS
-  width: 100%;
-  overflow: hidden;
-  position: relative;
-  background: transparent; // Let body background show through
+:host {
+  display: block;
+  padding-block: var(--navbar-total) var(--toolbar-total);
 }
 
-.content {
-  flex: 1;
-  overflow-y: auto;
-  overflow-x: hidden;
-  -webkit-overflow-scrolling: touch;
-  overscroll-behavior-y: contain;
-  position: relative;
-  // Prevent iOS Safari from adding extra space
-  min-height: 0;
+main {
+  outline: none; // Focused by script after navigation, never by tabbing
+}
+
+.skip {
+  position: fixed;
+  top: calc(env(safe-area-inset-top, 0px) + var(--space-2));
+  left: 50%;
+  z-index: 200;
+  min-height: var(--control-size);
+  padding: 0 var(--space-4);
+  border: 0;
+  border-radius: var(--radius-md);
+  background-color: var(--surface-raised);
+  color: var(--accent-ink);
+  font: 600 var(--text-sm) var(--body-font);
+  box-shadow: var(--floating);
+  transform: translate(-50%, -200%);
+
+  &:focus-visible {
+    transform: translate(-50%, 0);
+  }
 }

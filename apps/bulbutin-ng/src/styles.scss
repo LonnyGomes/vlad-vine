@@ -1,107 +1,93 @@
-/* You can add global styles to this file, and also import other style files */
 @use 'theme';
+@use 'mixins' as mi;
 
 @use '@fontsource/pacifico';
 // Supports weights 200-800
 @use '@fontsource-variable/montserrat';
 
-/* Mapbox GL CSS */
-@import 'mapbox-gl/dist/mapbox-gl.css';
+// Mapbox's own CSS comes first so ours can override it.
+@use 'mapbox-gl/dist/mapbox-gl';
 
-:root {
-  --toolbar-bg: var(--primary-color);
-  --navbar-bg: var(--primary-color);
-  --header-clr: #ffffff;
+@use 'styles/controls';
+@use 'styles/mapbox';
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
 }
 
 html {
-  height: 100%;
-  overflow: hidden;
-  // Disable text selection globally
-  -webkit-user-select: none;
-  user-select: none;
-  // Disable callouts and context menus on iOS
-  -webkit-touch-callout: none;
-  // Disable tap highlight
+  // Shows in the safe areas and when the page is pulled past its top.
+  background-color: var(--bar-color);
+  scroll-padding: calc(var(--navbar-total) + var(--space-4)) 0
+    calc(var(--toolbar-total) + var(--space-4));
+  -webkit-text-size-adjust: 100%;
+  text-size-adjust: 100%;
   -webkit-tap-highlight-color: transparent;
-  // Prevent zoom on iOS
-  touch-action: pan-x pan-y;
+
+  // The photo view is open: the page behind it stays where it is.
+  &:has(dialog[open]) {
+    overflow: hidden;
+  }
 }
 
 body {
   margin: 0;
-  padding: 0;
-  height: 100%;
-  overflow: hidden;
-  font-family: var(--body-font);
-  font-weight: 400;
+  min-height: 100vh;
+  min-height: 100dvh;
+  background-color: var(--background-color);
   color: var(--text-color);
-
-  // Solid blue background that fills safe areas
-  background-color: var(--primary-color);
-
-  @media (prefers-color-scheme: dark) {
-    background-color: var(--primary-color-dark);
-  }
-
-  // Prevent iOS Safari bounce/overscroll
-  position: fixed;
-  width: 100%;
-  overscroll-behavior: none;
-  -webkit-overflow-scrolling: touch;
-
-  // Disable text selection
-  -webkit-user-select: none;
-  user-select: none;
-  // Disable callouts and context menus
-  -webkit-touch-callout: none;
-  // Prevent all zoom - only allow pan
-  touch-action: pan-x pan-y;
-}
-
-// Prevent any pull-to-refresh or bounce effects and disable interactions
-* {
-  overscroll-behavior: none;
-  // Disable text selection on all elements
-  -webkit-user-select: none;
-  user-select: none;
-  // Disable callouts on iOS
-  -webkit-touch-callout: none;
-  // Disable tap highlight
-  -webkit-tap-highlight-color: transparent;
-  // Prevent pinch zoom - only allow panning
-  touch-action: pan-x pan-y;
-}
-
-// Re-enable selection for input fields and text areas if needed
-input, textarea {
-  -webkit-user-select: text;
-  user-select: text;
-}
-
-h1 {
-  font-family: var(--header-font);
-}
-
- h2, h3, h4, h5, h6 {
   font-family: var(--body-font);
+  font-size: var(--text-md);
+  line-height: 1.5;
+  -webkit-font-smoothing: antialiased;
 }
 
-h1, h2, h3, h4, h5, h6 {
+h1,
+h2,
+h3,
+p {
   margin: 0;
-  color: var(--header-clr);
+}
+
+h2,
+h3 {
+  line-height: 1.25;
+  font-weight: 700;
 }
 
 a {
-  color: var(--link-color);
+  color: var(--accent-ink);
 }
 
-// iOS-specific fixes for devices with notches/safe areas
-@supports (padding: max(0px)) {
-  body {
-    // Only add safe area padding to the sides, not top/bottom
-    // This prevents extra spacing on the toolbar
-    padding-left: env(safe-area-inset-left);
-    padding-right: env(safe-area-inset-right);
+button,
+a {
+  touch-action: manipulation;
+}
+
+:focus-visible {
+  outline: 3px solid var(--focus-color);
+  outline-offset: 3px;
+}
+
+.visually-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: -1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
   }
 }

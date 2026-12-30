@@ -1,0 +1,69 @@
+@use '../mixins' as mi;
+
+// One button for the whole site. Raised at rest, higher on hover, sunken while pressed or on.
+.control {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-2);
+  min-width: var(--control-size);
+  min-height: var(--control-size);
+  padding: 0;
+  border: 1px solid var(--control-edge);
+  border-radius: var(--radius-md);
+  background-color: var(--surface-raised);
+  color: var(--accent-ink);
+  font: 600 var(--text-sm) / 1.2 var(--body-font);
+  text-decoration: none;
+  cursor: pointer;
+  user-select: none;
+  box-shadow: var(--raised-small);
+  transition:
+    box-shadow var(--fast) var(--ease),
+    background-color var(--fast) var(--ease),
+    color var(--fast) var(--ease);
+
+  @include mi.hover {
+    box-shadow: var(--raised);
+    color: var(--text-color);
+  }
+
+  &:active {
+    background-color: var(--surface-sunken);
+    box-shadow: var(--sunken);
+  }
+}
+
+.control--label {
+  padding: 0 var(--space-4);
+}
+
+.control--primary {
+  --press: inset 3px 3px 8px rgba(4, 24, 40, 0.45), inset -2px -2px 6px rgba(255, 255, 255, 0.16);
+
+  border-color: var(--fill-edge);
+  background-color: var(--fill-strong);
+  background-image: linear-gradient(145deg, rgba(255, 255, 255, 0.16), rgba(255, 255, 255, 0) 55%);
+  color: #fff;
+
+  @include mi.hover {
+    background-color: var(--fill-strong-hover);
+    color: #fff;
+  }
+
+  &:active {
+    background-color: var(--fill-strong);
+    background-image: none;
+    box-shadow: var(--press);
+  }
+}
+
+// Sits on a map or a photo, where a light-coloured glow would look like a halo.
+.control--floating {
+  box-shadow: var(--floating);
+
+  @include mi.hover {
+    box-shadow: var(--floating);
+    background-color: var(--background-color);
+  }
+}

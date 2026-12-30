@@ -1,90 +1,87 @@
+@use '../../mixins' as mi;
+
+// Narrow screens: a second blue bar along the bottom.
 :host {
-  display: block;
-  flex-shrink: 0; // Don't shrink in flex layout
-  z-index: 100;
-  position: relative;
-  background: transparent; // Let body background show through to safe area
+  --focus-color: #fff;
 
-  // Neumorphic effect - soft shadow on top
+  position: fixed;
+  inset: auto 0 0;
+  padding: 0 max(var(--gutter), env(safe-area-inset-right, 0px)) env(safe-area-inset-bottom, 0px)
+    max(var(--gutter), env(safe-area-inset-left, 0px));
+  background-color: var(--bar-color);
+  box-shadow: var(--bar-shadow-up);
+
+  @include mi.wide {
+    position: static;
+    padding: 0;
+    background: none;
+    box-shadow: none;
+  }
+}
+
+nav {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: var(--space-1);
+  max-width: 440px;
+  margin: 6px auto;
+  padding: var(--space-1);
+  border-radius: calc(var(--radius-md) + var(--space-1));
+  background-color: var(--bar-well);
   box-shadow:
-    0 -4px 6px rgba(0, 0, 0, 0.15),
-    0 -1px 3px rgba(0, 0, 0, 0.1),
-    inset 0 1px 0 rgba(255, 255, 255, 0.1);
+    inset 2px 2px 7px rgba(4, 24, 40, 0.4),
+    inset -1px -1px 3px rgba(255, 255, 255, 0.14);
 
-  // Add gradient using ::before pseudo-element
-  &::before {
-    content: '';
-    position: absolute;
-    bottom: 0;
-    left: 0;
-    right: 0;
-    height: calc(var(--toolbar-height) + env(safe-area-inset-bottom, 0px));
-    background: linear-gradient(to bottom,
-      var(--primary-color) 0%,
-      var(--primary-color) 85%,
-      var(--primary-color-dark) 100%
-    );
-    z-index: -1;
-
-    @media (prefers-color-scheme: dark) {
-      background: linear-gradient(to bottom,
-        var(--primary-color-dark) 0%,
-        var(--primary-color-dark) 85%,
-        #1a252f 100%
-      );
-    }
-  }
-
-  @media (prefers-color-scheme: dark) {
-    box-shadow:
-      0 -4px 6px rgba(0, 0, 0, 0.3),
-      0 -1px 3px rgba(0, 0, 0, 0.2),
-      inset 0 1px 0 rgba(255, 255, 255, 0.05);
+  @include mi.wide {
+    margin: 0;
   }
 }
 
-.tool-button-container {
+a {
   display: flex;
-  flex-direction: row;
-  justify-content: space-around;
   align-items: center;
-  height: var(--toolbar-height);
-  padding: 0 20px; // Horizontal padding only
-}
-
-.tool-button {
+  justify-content: center;
+  gap: var(--space-2);
+  min-height: var(--control-size);
+  border: 1px solid transparent;
+  border-radius: var(--radius-md);
+  color: #fff;
+  font-size: var(--text-sm);
+  font-weight: 600;
   text-decoration: none;
-  color: inherit;
-  cursor: pointer;
-  position: relative;
-  padding: 5px;
-  border-radius: 12px;
+  user-select: none;
+  transition:
+    background-color var(--fast) var(--ease),
+    color var(--fast) var(--ease),
+    box-shadow var(--fast) var(--ease);
+
+  @include mi.wide {
+    min-width: 104px;
+    padding: 0 var(--space-4) 0 var(--space-3);
+  }
+
+  @include mi.hover {
+    background-color: rgba(255, 255, 255, 0.12);
+  }
+
+  &:active {
+    background-color: rgba(4, 24, 40, 0.25);
+  }
 
   &.active {
-    // Neumorphic background with gradient
-    background: linear-gradient(145deg, rgba(255, 255, 255, 0.1), rgba(0, 0, 0, 0.05));
-
-    // Neumorphic shadows - creates pressed/inset effect
+    background-color: var(--bar-pill);
+    color: var(--bar-pill-ink);
+    font-weight: 700;
     box-shadow:
-      // Inner shadows (darker on top-left, lighter on bottom-right)
-      inset 2px 2px 5px rgba(0, 0, 0, 0.2),
-      inset -2px -2px 5px rgba(255, 255, 255, 0.1),
-      // Outer glow for depth
-      0 0 2px rgba(255, 255, 255, 0.15);
-
-    img {
-      // Add subtle glow
-      opacity: 1;
-      filter: brightness(0) invert(1) drop-shadow(0 0 4px rgba(255, 255, 255, 0.6));
-    }
+      2px 2px 6px rgba(4, 24, 40, 0.4),
+      -1px -1px 3px rgba(255, 255, 255, 0.14);
   }
 
-  img {
-    width: 32px;
-    height: 32px;
-    opacity: 0.7; // Inactive icons slightly dimmed
-    filter: brightness(0) invert(1);
-    display: block;
+  &:focus-visible {
+    outline-offset: 1px;
   }
 
+  app-icon {
+    font-size: 22px;
+  }
 }

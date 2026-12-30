@@ -1,0 +1,26 @@
+<button
+  type="button"
+  class="control control--primary"
+  aria-label="Previous photo"
+  (click)="previous.emit()"
+>
+  <app-icon name="previous" />
+</button>
+<p class="position">
+  @if (index() >= 0) {
+    <span class="visually-hidden">Photo {{ index() + 1 }} of {{ total() }}</span>
+    <span aria-hidden="true"
+      ><strong>{{ index() + 1 }}</strong> / {{ total() }}</span
+    >
+  } @else {
+    {{ total() }} photos
+  }
+</p>
+<button
+  type="button"
+  class="control control--primary"
+  aria-label="Next photo"
+  (click)="next.emit()"
+>
+  <app-icon name="next" />
+</button>

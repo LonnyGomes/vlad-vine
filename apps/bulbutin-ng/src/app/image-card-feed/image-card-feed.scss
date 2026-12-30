@@ -1,30 +1,68 @@
+.page {
+  max-width: var(--page-width);
+  margin: 0 auto;
+  padding: var(--space-4) max(var(--gutter), env(safe-area-inset-right, 0px)) var(--space-6)
+    max(var(--gutter), env(safe-area-inset-left, 0px));
+
+  @media (min-width: 960px) {
+    padding-top: var(--space-5);
+    padding-bottom: var(--space-7);
+  }
+}
+
+header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 0 var(--space-4);
+  margin-bottom: var(--space-4);
+
+  h2 {
+    font-size: var(--text-lg);
+
+    @media (min-width: 960px) {
+      font-size: var(--text-xl);
+      letter-spacing: -0.01em;
+    }
+  }
+
+  p {
+    color: var(--text-muted);
+    font-size: var(--text-sm);
+    font-weight: 500;
+  }
+}
+
 .image-grid {
   display: grid;
-  gap: 1.5rem;
-  background-color: var(--background-color);
+  gap: var(--space-5);
+  margin: 0;
+  padding: 0;
+  list-style: none;
 
-  // Mobile: 1 column
-  grid-template-columns: 1fr;
+  // Phones stay at one large photo per row.
+  grid-template-columns: minmax(0, 1fr);
 
-  // Tablet: 2 columns (min 600px)
-  @media (min-width: 600px) {
-    grid-template-columns: repeat(2, 1fr);
-    padding: 1rem;
+  @media (min-width: 560px) {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
   }
 
-  // Desktop: 3 columns (min 900px)
-  @media (min-width: 900px) {
-    grid-template-columns: repeat(3, 1fr);
-    gap: 2rem;
+  @media (min-width: 760px) {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: var(--space-4);
   }
 
-  // Large Desktop: 4 columns (min 1200px)
+  @media (min-width: 960px) {
+    gap: var(--space-5);
+  }
+
   @media (min-width: 1200px) {
-    grid-template-columns: repeat(4, 1fr);
+    grid-template-columns: repeat(4, minmax(0, 1fr));
   }
 
-  // Extra Large: 5 columns (min 1600px)
   @media (min-width: 1600px) {
-    grid-template-columns: repeat(5, 1fr);
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+    gap: var(--space-6);
   }
 }

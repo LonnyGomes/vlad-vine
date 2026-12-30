@@ -1,23 +1,16 @@
-import { ComponentFixture, TestBed } from '@angular/core/testing';
-
+import { TestBed } from '@angular/core/testing';
+import { ImageFeed } from '../services/image-feed';
 import { StateChart } from './state-chart';
 
 describe('StateChart', () => {
-  let component: StateChart;
-  let fixture: ComponentFixture<StateChart>;
-
-  beforeEach(async () => {
-    await TestBed.configureTestingModule({
-      imports: [StateChart]
-    })
-    .compileComponents();
-
-    fixture = TestBed.createComponent(StateChart);
-    component = fixture.componentInstance;
+  it('should draw a row for every state, most photos first', () => {
+    const fixture = TestBed.createComponent(StateChart);
     fixture.detectChanges();
-  });
+    const rows = fixture.componentInstance.rows();
+    const counts = rows.map((row) => row.count);
 
-  it('should create', () => {
-    expect(component).toBeTruthy();
+    expect(rows.length).toBe(TestBed.inject(ImageFeed).stats().states.length);
+    expect(counts).toEqual([...counts].sort((a, b) => b - a));
+    expect(fixture.nativeElement.querySelector('.highcharts-root')).not.toBeNull();
   });
 });

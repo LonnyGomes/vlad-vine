@@ -1,8 +1,6 @@
 import { Component, inject } from '@angular/core';
 import { ImageCard } from '../image-card/image-card';
 import { ImageFeed } from '../services/image-feed';
-import { ImageResult } from 'parse-photos';
-import { Router } from '@angular/router';
 
 @Component({
   selector: 'app-image-card-feed',
@@ -11,7 +9,7 @@ import { Router } from '@angular/router';
   styleUrl: './image-card-feed.scss',
 })
 export class ImageCardFeed {
-  private imgFeed = inject(ImageFeed);
-  private router = inject(Router);
-  images = this.imgFeed.images;
+  protected images = inject(ImageFeed).images;
+  /** Roughly how many photos show before scrolling: one column on phones, a grid elsewhere. */
+  protected aboveTheFold = window.innerWidth < 560 ? 2 : 10;
 }

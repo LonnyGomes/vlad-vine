@@ -1,9 +1,8 @@
-<div class="layout">
-  <app-navbar></app-navbar>
-  <div class="content" #content>
-    <router-outlet></router-outlet>
-  </div>
-  <app-toolbar></app-toolbar>
-</div>
+<button type="button" class="skip" (click)="focusMain()">Skip to content</button>
+<app-navbar>
+  <app-toolbar />
+</app-navbar>
+<main #main tabindex="-1">
+  <router-outlet />
+</main>
 <app-photo-modal />
-

@@ -1,11 +1,30 @@
 <div #mapContainer class="map-container"></div>
-<div class="map-3d-btn" (click)="toggleTerrain()" [class.active]="terrainEnabled()">
-  <span [innerHTML]="terrainButtonTitle()"></span>
-</div>
-<button class="map-img-btn left" aria-label="Previous image" (click)="prev()"></button>
 
-@if (imageIsSelected()) {
-<div class="cur-img-idx" [innerHTML]="currentImageIndex()"></div>
+@if (status() !== 'ready') {
+  <p class="status" role="status">
+    {{ status() === 'loading' ? 'Loading the map…' : 'The map could not be loaded.' }}
+  </p>
 }
 
-<button class="map-img-btn right" aria-label="Next image" (click)="next()"></button>
+<button
+  type="button"
+  class="terrain"
+  role="switch"
+  aria-label="3D terrain"
+  title="3D terrain"
+  [attr.aria-checked]="terrainEnabled()"
+  (click)="toggleTerrain()"
+>
+  <span [class.on]="!terrainEnabled()">2D</span>
+  <span [class.on]="terrainEnabled()">3D</span>
+</button>
+
+<app-pager
+  aria-label="Step through the photos on the map"
+  role="group"
+  [index]="imgFeed.mapIndex()"
+  [total]="imgFeed.images().length"
+  (previous)="prev()"
+  (next)="next()"
+/>
+<p class="visually-hidden" aria-live="polite">{{ currentPlace() }}</p>

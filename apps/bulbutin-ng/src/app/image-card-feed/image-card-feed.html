@@ -1,5 +1,13 @@
-<div class="image-grid">
-  @for (image of images(); track image.image) {
-  <app-image-card [image]="image"></app-image-card>
-  }
+<div class="page">
+  <header>
+    <h2>Bulbutin's travels</h2>
+    <p>{{ images().length }} photos, newest first</p>
+  </header>
+  <ul class="image-grid">
+    @for (image of images(); track image.id; let i = $index) {
+      <li>
+        <app-image-card [image]="image" [priority]="i < aboveTheFold" />
+      </li>
+    }
+  </ul>
 </div>

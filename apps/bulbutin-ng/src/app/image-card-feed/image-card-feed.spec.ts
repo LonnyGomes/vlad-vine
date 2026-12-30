@@ -1,23 +1,19 @@
-import { ComponentFixture, TestBed } from '@angular/core/testing';
-
+import { TestBed } from '@angular/core/testing';
+import { provideRouter } from '@angular/router';
+import { ImageFeed } from '../services/image-feed';
 import { ImageCardFeed } from './image-card-feed';
 
 describe('ImageCardFeed', () => {
-  let component: ImageCardFeed;
-  let fixture: ComponentFixture<ImageCardFeed>;
-
-  beforeEach(async () => {
+  it('should show a card for every photo', async () => {
     await TestBed.configureTestingModule({
-      imports: [ImageCardFeed]
-    })
-    .compileComponents();
-
-    fixture = TestBed.createComponent(ImageCardFeed);
-    component = fixture.componentInstance;
+      imports: [ImageCardFeed],
+      providers: [provideRouter([])],
+    }).compileComponents();
+    const fixture = TestBed.createComponent(ImageCardFeed);
     fixture.detectChanges();
-  });
 
-  it('should create', () => {
-    expect(component).toBeTruthy();
+    const total = TestBed.inject(ImageFeed).images().length;
+    expect(fixture.nativeElement.querySelectorAll('app-image-card').length).toBe(total);
+    expect(fixture.nativeElement.querySelector('header').textContent).toContain(`${total} photos`);
   });
 });

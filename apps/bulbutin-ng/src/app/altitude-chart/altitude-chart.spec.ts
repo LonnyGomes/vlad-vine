@@ -1,23 +1,10 @@
-import { ComponentFixture, TestBed } from '@angular/core/testing';
-
+import { TestBed } from '@angular/core/testing';
 import { AltitudeChart } from './altitude-chart';
 
 describe('AltitudeChart', () => {
-  let component: AltitudeChart;
-  let fixture: ComponentFixture<AltitudeChart>;
-
-  beforeEach(async () => {
-    await TestBed.configureTestingModule({
-      imports: [AltitudeChart]
-    })
-    .compileComponents();
-
-    fixture = TestBed.createComponent(AltitudeChart);
-    component = fixture.componentInstance;
+  it('should draw a chart', () => {
+    const fixture = TestBed.createComponent(AltitudeChart);
     fixture.detectChanges();
-  });
-
-  it('should create', () => {
-    expect(component).toBeTruthy();
+    expect(fixture.nativeElement.querySelector('.highcharts-root')).not.toBeNull();
   });
 });

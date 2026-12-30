@@ -1,38 +1,65 @@
-<div class="image-card">
-  <img
-    class="image"
-    [ngSrc]="image().image"
-    [width]="600"
-    [height]="600"
-    [priority]="false"
-    decoding="async"
-    [alt]="image().formattedName || 'Bulbutin photo'"
-    (click)="showFullImage(image())"
-    style="cursor: pointer;"
-  />
-  <div class="info">
-    <div class="location-time">
-      <div class="country-info" >
-          <span class="flag" [innerHTML]="image().flag"></span>
-        <a class="link-overlay" href="javascript:void(0)" (click)="showImageOnMap(image())">
-          <span [innerHTML]="image().formattedName"></span>
-        </a>
-      </div>
-      <div class="timestamp">
-        <img class="icon" src="/assets/icons/mdi-light_clock.svg">
-        <span class="date">{{ image().timestamp | dateFormat }}</span>
-      </div>
-    </div>
-    <div class="metadata">
-      <div class="distance">
-        <img class="icon" src="/assets/icons/octicon_milestone-24.svg">
-        <span>{{ image().distance | number:'1.0-0' }} miles </span>
-      </div>
-      <div class="altitude">
-        @if (image().altitude) {
-        <img class="icon" src="/assets/icons/hugeicons_mountain.svg">
-        <span>{{ image().altitude | number:'1.0-0' }} feet</span>
-        }
-      </div>
-    </div>
-</div>
+<article>
+  <button
+    type="button"
+    class="photo"
+    [class.loading]="status() === 'loading'"
+    [attr.aria-label]="'View photo: ' + place().label"
+    (click)="showFullImage()"
+  >
+    <img
+      [ngSrc]="image().imageThumb"
+      fill
+      [priority]="priority()"
+      decoding="async"
+      alt=""
+      [class.loaded]="status() === 'loaded'"
+      (load)="status.set('loaded')"
+      (error)="status.set('failed')"
+    />
+    @if (status() === 'failed') {
+      <span class="failed"><app-icon name="photos" />Photo unavailable</span>
+    }
+  </button>
+
+  <a class="place" routerLink="/map" title="Show on the map" (click)="selectForMap()">
+    <span class="flag" aria-hidden="true">
+      @if (place().known) {
+        {{ image().flag }}
+      } @else {
+        <app-icon name="globe" />
+      }
+    </span>
+    <span class="names">
+      <span class="name">{{ place().name }}</span>
+      @if (place().region) {
+        <span class="region">{{ place().region }}</span>
+      }
+    </span>
+    <span class="pin"
+      ><app-icon name="pin" /><span class="visually-hidden">Show on the map</span></span
+    >
+  </a>
+
+  <ul class="facts">
+    <li class="date">
+      <app-icon name="clock" /><span class="visually-hidden">Taken</span>
+      {{ image().timestamp | dateFormat }}
+    </li>
+    <li title="Distance from home">
+      <app-icon name="distance" />{{ image().distance | number: '1.0-0' }} miles<span
+        class="visually-hidden"
+      >
+        from home</span
+      >
+    </li>
+    @if (image().altitude) {
+      <li title="Altitude">
+        <app-icon name="mountain" />{{ image().altitude | number: '1.0-0' }} feet<span
+          class="visually-hidden"
+        >
+          altitude</span
+        >
+      </li>
+    }
+  </ul>
+</article>

@@ -1,4 +1,8 @@
-<div class="navbar-container">
-  <h1>VladVine</h1>
-  <span class="upload-btn" (click)="goToUpload()"><img class="btn" src="/assets/icons/mdi_github.svg" alt="upload"></span>
-</div>
+<header>
+  <h1><a class="wordmark" routerLink="/feed">VladVine</a></h1>
+  <ng-content />
+  <a class="upload" [href]="uploadUrl" title="How to add your photo (opens the guide on GitHub)">
+    <app-icon name="camera" />
+    Add a photo
+  </a>
+</header>

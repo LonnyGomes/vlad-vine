@@ -1,49 +1,85 @@
+@use '../../mixins' as mi;
+
 :host {
-  display: block;
-  background-color: var(--primary-color);
-  flex-shrink: 0; // Don't shrink in flex layout
+  --focus-color: #fff;
+
+  position: fixed;
+  inset: 0 0 auto;
   z-index: 100;
-  position: relative;
-
-  // Extend into top safe area (notch)
-  padding-top: env(safe-area-inset-top);
-
-  // Neumorphic effect - soft shadow on bottom
-  box-shadow:
-    0 4px 6px rgba(0, 0, 0, 0.15),
-    0 1px 3px rgba(0, 0, 0, 0.1),
-    inset 0 -1px 0 rgba(255, 255, 255, 0.1);
-
-  @media (prefers-color-scheme: dark) {
-    background-color: var(--primary-color-dark);
-    box-shadow:
-      0 4px 6px rgba(0, 0, 0, 0.3),
-      0 1px 3px rgba(0, 0, 0, 0.2),
-      inset 0 -1px 0 rgba(255, 255, 255, 0.05);
-  }
+  padding-top: env(safe-area-inset-top, 0px);
+  background-color: var(--bar-color);
+  background-image: linear-gradient(rgba(10, 60, 98, 0) 40%, rgba(10, 60, 98, 0.12));
+  box-shadow: var(--bar-shadow);
 }
 
-.navbar-container {
+header {
   display: flex;
-  justify-content: center;
   align-items: center;
+  justify-content: space-between;
+  gap: var(--space-3);
+  max-width: var(--page-width);
   height: var(--navbar-height);
-  position: relative;
+  margin: 0 auto;
+  padding: 0 max(var(--gutter), env(safe-area-inset-right, 0px)) 0
+    max(var(--gutter), env(safe-area-inset-left, 0px));
 
-  h1 {
-    margin: 0;
-  }
-
-  .upload-btn {
-    position: absolute;
-    right: 16px;
-    display: flex;
-    align-items: center;
-  }
-
-  .btn {
-    cursor: pointer;
-    width: 36px;
+  @include mi.wide {
+    display: grid;
+    grid-template-columns: 1fr auto 1fr;
   }
 }
 
+h1 {
+  font: 400 1.875rem / 1 var(--header-font);
+
+  @media (min-width: 1200px) {
+    font-size: 2.125rem;
+  }
+}
+
+.wordmark {
+  display: inline-flex;
+  align-items: center;
+  min-height: var(--control-size);
+  padding-bottom: 4px; // Pacifico sits low in its line
+  border-radius: var(--radius-sm);
+  color: #fff;
+  text-decoration: none;
+  text-shadow: 0 1px 2px rgba(12, 48, 76, 0.35);
+}
+
+.upload {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+  justify-self: end;
+  min-height: var(--control-size);
+  padding: 0 var(--space-4) 0 var(--space-3);
+  border: 1px solid transparent;
+  border-radius: var(--radius-md);
+  background-color: var(--fill-strong);
+  color: #fff;
+  font-size: var(--text-sm);
+  font-weight: 600;
+  text-decoration: none;
+  white-space: nowrap;
+  box-shadow:
+    2px 2px 6px rgba(8, 40, 64, 0.35),
+    -2px -2px 6px rgba(255, 255, 255, 0.16),
+    inset 0 0 0 1px rgba(255, 255, 255, 0.1);
+  transition:
+    background-color var(--fast) var(--ease),
+    box-shadow var(--fast) var(--ease);
+
+  @include mi.hover {
+    background-color: var(--fill-strong-hover);
+  }
+
+  &:active {
+    box-shadow: inset 2px 2px 7px rgba(4, 24, 40, 0.5);
+  }
+
+  app-icon {
+    font-size: 22px;
+  }
+}

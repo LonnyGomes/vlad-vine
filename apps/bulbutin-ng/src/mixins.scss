@@ -1,24 +1,29 @@
+// Shared building blocks. Values come from the tokens in theme.scss.
 
-@mixin neumorphism($inset: false, $radius: var(--default-radius), $top-padding: 20px, $side-padding: 0px, $bottom-shadow-alpha: 0.7) {
-  padding: $top-padding $side-padding;
+@mixin raised($radius: var(--radius-lg)) {
   border-radius: $radius;
-  @if $inset {
-    box-shadow:
-      inset 6px 6px 12px rgba(0, 0, 0, 0.08),
-      inset -6px -6px 12px rgba(255, 255, 255, $bottom-shadow-alpha);
-    @media (prefers-color-scheme: dark) {
-      box-shadow:
-        inset 4px 4px 8px rgba(0, 0, 0, 0.2),
-        inset -4px -4px 8px rgba(255, 255, 255, 0.05);
-    }
-  } @else {
-    box-shadow:
-      6px 6px 12px rgba(0, 0, 0, 0.08),
-      -6px -6px 12px rgba(255, 255, 255, 0.7);
-    @media (prefers-color-scheme: dark) {
-      box-shadow:
-        4px 4px 8px rgba(0, 0, 0, 0.4),
-        -4px -4px 8px rgba(255, 255, 255, 0.05);
+  background-color: var(--surface-raised);
+  box-shadow: var(--raised);
+}
+
+@mixin sunken($radius: var(--radius-md)) {
+  border-radius: $radius;
+  background-color: var(--surface-sunken);
+  box-shadow: var(--sunken);
+}
+
+// The only place the page moves from bottom tabs to tabs in the top bar.
+@mixin wide {
+  @media (min-width: 640px) {
+    @content;
+  }
+}
+
+// Hover styles only where hovering is real, so a tap never leaves them stuck.
+@mixin hover {
+  @media (hover: hover) {
+    &:hover {
+      @content;
     }
   }
 }

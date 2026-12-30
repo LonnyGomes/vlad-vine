@@ -1,43 +1,141 @@
 @use '../../mixins' as mi;
 
-.stats-container{
-  padding: 16px;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
+.page {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--space-5) var(--space-5);
+  max-width: var(--page-width);
+  margin: 0 auto;
+  padding: var(--space-5) max(var(--gutter), env(safe-area-inset-right, 0px)) var(--space-7)
+    max(var(--gutter), env(safe-area-inset-left, 0px));
+
+  @media (min-width: 960px) {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: var(--space-6);
+    padding-top: var(--space-6);
+  }
+
+  @media (min-width: 1500px) {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+
+.totals {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: var(--space-4);
+
+  .lead {
+    grid-column: 1 / -1;
+  }
+
+  @media (max-width: 400px) {
+    gap: var(--space-3);
+  }
+
+  @media (min-width: 640px) {
+    grid-template-columns: 2.2fr repeat(3, minmax(0, 1fr));
+
+    .lead {
+      grid-column: auto;
+    }
+  }
+
+  @media (min-width: 960px) {
+    grid-column: 1 / -1;
+    gap: var(--space-5);
+  }
+}
+
+.panel {
+  @include mi.raised;
+
+  display: grid;
+  grid-template-rows: auto auto 1fr;
+  min-width: 0;
+  padding: var(--space-4);
 
   h2 {
-    margin: 32px 0px 10px 0px;
-    color: var(--text-color);
+    font-size: var(--text-lg);
   }
 
-  h3 {
-    color: var(--text-color);
+  @media (min-width: 640px) {
+    padding: var(--space-5);
   }
 }
 
-.sub-totals {
-  display: flex;
-  justify-content: center;
-  gap: 16px;
-  width: 100%;
-  margin-top: 16px;
+.unit {
+  align-self: start;
+  margin-top: 2px;
+  color: var(--text-muted);
+  font-size: var(--text-sm);
+  font-weight: 500;
 }
 
-.altitude-totals {
-  display: flex;
-  justify-content: center;
-  gap: 10px;
-  width: 100%;
-  margin: 0px;
-  padding: 0px;
+.plot {
+  display: block;
+  min-width: 0;
+  margin-top: var(--space-4);
 }
 
-.chart-container {
-  width: 100%;
-  max-width: 768px;
+.altitude {
+  min-height: 340px;
+}
 
-  &.altitude-section{
-    @include mi.neumorphism(true, var(--default-radius), 5px);
+.time {
+  height: 480px;
+}
+
+.wide {
+  grid-template-rows: auto auto auto 1fr;
+
+  @media (min-width: 960px) {
+    grid-column: span 2;
+    grid-template-rows: auto auto 1fr;
+    grid-template-columns: 1fr auto;
+
+    .altitudes {
+      grid-area: 1 / 2 / span 2;
+      margin: 0;
+    }
+
+    .altitude {
+      grid-column: 1 / -1;
+    }
+  }
+}
+
+.altitudes {
+  @include mi.sunken;
+
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  margin: var(--space-4) 0 0;
+  padding: var(--space-3) 0;
+  text-align: center;
+
+  div {
+    padding: 0 var(--space-2);
+
+    @media (min-width: 960px) {
+      padding: 0 var(--space-5);
+    }
+  }
+
+  div + div {
+    border-left: 1px solid var(--chart-grid);
+  }
+
+  dt {
+    color: var(--text-muted);
+    font-size: var(--text-xs);
+    font-weight: 600;
+  }
+
+  dd {
+    margin: 0;
+    font-weight: 700;
+    font-variant-numeric: tabular-nums;
+    white-space: nowrap;
   }
 }
