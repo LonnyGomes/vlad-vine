@@ -11,6 +11,11 @@
       "flag": "🇺🇸"
     },
     {
+      "countryCode": "BQ",
+      "countryName": "Bonaire",
+      "flag": "🇧🇶"
+    },
+    {
       "countryCode": "XX",
       "countryName": "Unknown",
       "flag": "🏳️"
@@ -216,6 +221,82 @@
       "adminName2": "King County",
       "geoDistance": 0,
       "distance": 2323
+    },
+    {
+      "id": 118,
+      "image": "1644.jpg",
+      "imageThumb": "thumb-1644.webp",
+      "timestamp": "2026-01-26T12:00:00.000Z",
+      "dateEstimated": true,
+      "locationSource": "approximate",
+      "speed": 0,
+      "latitude": 12.046419444444444,
+      "longitude": -68.26780833333333,
+      "geoName": "South coast",
+      "formattedName": "South coast, Bonaire",
+      "countryCode": "BQ",
+      "countryName": "Bonaire",
+      "flag": "🇧🇶",
+      "adminName1": "Bonaire",
+      "geoDistance": 0,
+      "distance": 1931
+    },
+    {
+      "id": 119,
+      "image": "1688.jpg",
+      "imageThumb": "thumb-1688.webp",
+      "timestamp": "2026-01-26T12:00:00.000Z",
+      "dateEstimated": true,
+      "locationSource": "approximate",
+      "speed": 0,
+      "latitude": 12.129833333333334,
+      "longitude": -68.28493888888889,
+      "geoName": "Belnem waterfront",
+      "formattedName": "Belnem waterfront, Bonaire",
+      "countryCode": "BQ",
+      "countryName": "Bonaire",
+      "flag": "🇧🇶",
+      "adminName1": "Bonaire",
+      "geoDistance": 0,
+      "distance": 1925
+    },
+    {
+      "id": 120,
+      "image": "4B3D1447-AFE7-4E8D-95BB-D95223BF9506.jpg",
+      "imageThumb": "thumb-4B3D1447-AFE7-4E8D-95BB-D95223BF9506.webp",
+      "timestamp": "2026-01-26T12:00:00.000Z",
+      "dateEstimated": true,
+      "locationSource": "estimated",
+      "speed": 0,
+      "latitude": 12.1333,
+      "longitude": -68.2817,
+      "geoName": "Windsock Beach area",
+      "formattedName": "Windsock Beach area, Bonaire",
+      "countryCode": "BQ",
+      "countryName": "Bonaire",
+      "flag": "🇧🇶",
+      "adminName1": "Bonaire",
+      "geoDistance": 0,
+      "distance": 1925
+    },
+    {
+      "id": 121,
+      "image": "DF1A3E46-4BB5-4900-A268-CDAEEE931E28.jpg",
+      "imageThumb": "thumb-DF1A3E46-4BB5-4900-A268-CDAEEE931E28.webp",
+      "timestamp": "2026-01-26T12:00:00.000Z",
+      "dateEstimated": true,
+      "locationSource": "approximate",
+      "speed": 0,
+      "latitude": 12.129833333333334,
+      "longitude": -68.28493888888889,
+      "geoName": "Belnem waterfront",
+      "formattedName": "Belnem waterfront, Bonaire",
+      "countryCode": "BQ",
+      "countryName": "Bonaire",
+      "flag": "🇧🇶",
+      "adminName1": "Bonaire",
+      "geoDistance": 0,
+      "distance": 1925
     },
     {
       "id": 83,
@@ -2626,6 +2707,66 @@
         "geometry": {
           "type": "Point",
           "coordinates": [
+            -68.26780833333333,
+            12.046419444444444
+          ]
+        },
+        "properties": {
+          "title": "South coast, Bonaire",
+          "id": 118,
+          "image": "1644.jpg"
+        }
+      },
+      {
+        "type": "Feature",
+        "geometry": {
+          "type": "Point",
+          "coordinates": [
+            -68.28493888888889,
+            12.129833333333334
+          ]
+        },
+        "properties": {
+          "title": "Belnem waterfront, Bonaire",
+          "id": 119,
+          "image": "1688.jpg"
+        }
+      },
+      {
+        "type": "Feature",
+        "geometry": {
+          "type": "Point",
+          "coordinates": [
+            -68.2817,
+            12.1333
+          ]
+        },
+        "properties": {
+          "title": "Windsock Beach area, Bonaire",
+          "id": 120,
+          "image": "4B3D1447-AFE7-4E8D-95BB-D95223BF9506.jpg"
+        }
+      },
+      {
+        "type": "Feature",
+        "geometry": {
+          "type": "Point",
+          "coordinates": [
+            -68.28493888888889,
+            12.129833333333334
+          ]
+        },
+        "properties": {
+          "title": "Belnem waterfront, Bonaire",
+          "id": 121,
+          "image": "DF1A3E46-4BB5-4900-A268-CDAEEE931E28.jpg"
+        }
+      },
+      {
+        "type": "Feature",
+        "geometry": {
+          "type": "Point",
+          "coordinates": [
             -77.52485555555556,
             38.25286388888889
           ]
@@ -4273,5 +4414,5 @@
       }
     ]
   },
-  "distanceTraveled": 58507
+  "distanceTraveled": 62040
 }
