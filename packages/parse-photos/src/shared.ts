@@ -6,7 +6,7 @@ import type { AltitudeStats, CountryInfo, ImageResult } from "./models";
  * This avoids Node.js fs module issues in browser environments
  */
 import type { ImageDataResults } from "./models.js";
-import imageDataResults from "../images.json";
+import imageDataResults from "../images.json" with { type: "json" };
 
 // JSON timestamps are strings, so we need to cast appropriately
 export const imageDataResultsJSON =
@@ -66,8 +66,8 @@ export function calcAltitudes(images: ImageResult[]): AltitudeStats {
       : 0;
 
   return {
-    min: altitudeStats.min,
-    max: altitudeStats.max,
+    min: altitudeStats.count ? altitudeStats.min : 0,
+    max: altitudeStats.count ? altitudeStats.max : 0,
     average,
   };
 }

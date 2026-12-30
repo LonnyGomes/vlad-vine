@@ -159,12 +159,24 @@ export async function geocode(
   throw new Error(`Geocoding failed after 3 attempts: ${reason}`);
 }
 
+export function cachedGeocoder(locations = new Map<string, GeocodeResult>()) {
+  return async (longitude: number, latitude: number) => {
+    const key = `${longitude},${latitude}`;
+    const cached = locations.get(key);
+    if (cached) return cached;
+    const result = await geocode(longitude, latitude);
+    locations.set(key, result);
+    return result;
+  };
+}
+
 export async function geocodeBatch(
   coordinates: Array<{ longitude: number; latitude: number }>,
 ): Promise<GeocodeResult[]> {
+  const lookup = cachedGeocoder();
   const results: GeocodeResult[] = [];
   for (const { longitude, latitude } of coordinates) {
-    results.push(await geocode(longitude, latitude));
+    results.push(await lookup(longitude, latitude));
   }
   return results;
 }

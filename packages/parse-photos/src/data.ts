@@ -1,3 +1,4 @@
+import { randomUUID } from "node:crypto";
 import { fileURLToPath } from "node:url";
 import path from "node:path";
 import fs from "node:fs/promises";
@@ -36,5 +37,21 @@ export async function loadImageData(): Promise<ImageDataResults> {
  */
 export async function saveImageData(data: ImageDataResults): Promise<void> {
   const jsonPath = getImagesJsonPath();
-  await fs.writeFile(jsonPath, JSON.stringify(data, null, 2));
+  await writeIfChanged(jsonPath, Buffer.from(JSON.stringify(data, null, 2)));
+}
+
+// Write beside the destination so a failed write cannot truncate a good file.
+export async function writeIfChanged(file: string, data: Buffer) {
+  try {
+    if ((await fs.readFile(file)).equals(data)) return;
+  } catch (error) {
+    if ((error as NodeJS.ErrnoException).code !== "ENOENT") throw error;
+  }
+  const temporary = `${file}.${randomUUID()}.tmp`;
+  try {
+    await fs.writeFile(temporary, data);
+    await fs.rename(temporary, file);
+  } finally {
+    await fs.rm(temporary, { force: true });
+  }
 }

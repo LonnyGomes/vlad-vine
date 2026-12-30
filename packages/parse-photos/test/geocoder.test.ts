@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import test, { afterEach, beforeEach } from "node:test";
-import { geocode } from "../src/geocoder-online.js";
+import { geocode, geocodeBatch } from "../src/geocoder-online.js";
 
 const component = (
   type: string,
@@ -112,4 +112,16 @@ test("missing credentials and invalid coordinates fail before fetch", async (t) 
   delete process.env.GOOGLE_MAPS_API_KEY;
   await assert.rejects(geocode(0, 0), /GOOGLE_MAPS_API_KEY/);
   assert.equal(request.mock.callCount(), 0);
+});
+
+test("batch requests reuse repeated coordinates without merging nearby points", async (t) => {
+  const request = t.mock.method(globalThis, "fetch", async () => ok(county));
+  const point = { longitude: -134, latitude: 58 };
+  const results = await geocodeBatch([
+    point,
+    { ...point, latitude: 58.00001 },
+    point,
+  ]);
+  assert.equal(results.length, 3);
+  assert.equal(request.mock.callCount(), 2);
 });

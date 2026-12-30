@@ -4,3 +4,4 @@ geocoder-dump
 dist
 *.tsbuildinfo
 .env
+/images/.import-cache.json

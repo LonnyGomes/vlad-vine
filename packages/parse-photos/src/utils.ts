@@ -3,25 +3,33 @@ import fs from "node:fs/promises";
 import exifr from "exifr";
 import sharp from "sharp";
 import type { ImageResult, ImageDataResults } from "./models.js";
-import { geocode, initGeocoder } from "./geocoder-online.js";
+import {
+  createLookup,
+  hash,
+  readCache,
+  type CachedPhoto,
+} from "./import-cache.js";
+import { writeIfChanged } from "./data.js";
 import { captureTimestamp } from "./timestamp.js";
 import {
   calcTotalCountries,
   calcAltitudes,
   calcTotalUSStates,
   genGeoJSONPoints,
-  imageDataResultsJSON,
 } from "./shared.js";
 
 async function extractMetadata(
-  imagePath: string,
+  source: Buffer,
+  image: string,
+  imageThumb: string,
+  prior: ImageResult | undefined,
+  lookup: ReturnType<typeof createLookup>,
   id: number,
   homeCoords: readonly [lon: number, lat: number],
 ): Promise<ImageResult> {
-  const metadata = await exifr.parse(imagePath, { reviveValues: false });
-  const image = path.basename(imagePath);
-  const metersToFeet = (meters: number, isBlelowSeaLevel: number): number =>
-    Math.round(meters * 3.28084) * (isBlelowSeaLevel === 1 ? -1 : 1);
+  const metadata = await exifr.parse(source, { reviveValues: false });
+  const metersToFeet = (meters: number, belowSeaLevel: number): number =>
+    Math.round(meters * 3.28084) * (belowSeaLevel === 1 ? -1 : 1);
   const kmhToMph = (kmh: number): number => {
     return kmh * 0.621371;
   };
@@ -36,7 +44,10 @@ async function extractMetadata(
     OffsetTimeOriginal,
     Make,
     Model,
-  } = metadata;
+  } = metadata ?? {};
+  if (!Number.isFinite(longitude) || !Number.isFinite(latitude)) {
+    throw new Error(`Image ${image} is missing GPS coordinates`);
+  }
 
   const distance = haversineDistance(longitude, latitude, ...homeCoords);
 
@@ -46,18 +57,12 @@ async function extractMetadata(
   if (!DateTimeOriginal) {
     throw new Error(`Image ${image} is missing DateTimeOriginal EXIF data`);
   }
-  const previous = OffsetTimeOriginal
-    ? undefined
-    : imageDataResultsJSON.images.find(
-        (entry) =>
-          entry.image === image &&
-          entry.latitude === latitude &&
-          entry.longitude === longitude,
-      );
+  const sameLocation =
+    prior?.latitude === latitude && prior?.longitude === longitude;
   const timestamp = captureTimestamp(
     DateTimeOriginal,
     OffsetTimeOriginal,
-    previous?.timestamp,
+    sameLocation ? prior?.timestamp : undefined,
   );
 
   const {
@@ -68,24 +73,21 @@ async function extractMetadata(
     adminName2,
     flag,
     distance: geoDistance,
-  } = await geocode(longitude, latitude).catch((error: Error) => {
+  } = await lookup(longitude, latitude).catch((error: Error) => {
     throw new Error(`${image}: ${error.message}`);
   });
 
   // generate formatted name based on if US or not
   const region = countryCode === "US" && adminName1 ? adminName1 : countryName;
-  const formattedName = geoName === region ? geoName : `${geoName}, ${region}`;
-
-  // Generate thumbnail
-  // Create thumbnails directory if it doesn't exist
-  const basePath = path.dirname(imagePath);
-  await fs.mkdir(basePath, { recursive: true });
-
-  console.log(`Processing ${image}...`);
-  const { thumbName: imageThumb } = await generateThumbnail(
-    imagePath,
-    basePath,
-  );
+  const formattedName =
+    sameLocation &&
+    prior?.countryCode === countryCode &&
+    prior.geoName === geoName &&
+    prior.adminName1 === adminName1
+      ? prior.formattedName
+      : geoName === region
+        ? geoName
+        : `${geoName}, ${region}`;
 
   return {
     id,
@@ -150,59 +152,108 @@ function haversineDistance(
   return kmsToMiles(d);
 }
 
-/**
- * Generate a 600x600 center-cropped thumbnail in WebP format
- * @param imagePath Path to the source image
- * @param outputDir Directory where the thumbnail should be saved
- * @returns Path to the generated thumbnail
- */
-async function generateThumbnail(
-  imagePath: string,
-  outputDir: string,
-): Promise<{ thumbPath: string; thumbName: string }> {
-  const filename = path.basename(imagePath);
-  const parsedName = path.parse(filename);
-  const thumbName = `thumb-${parsedName.name}.webp`;
-  const thumbPath = path.join(outputDir, thumbName);
-
-  await sharp(imagePath)
-    .rotate() // Auto-rotate based on EXIF orientation
-    .resize(600, 600, {
-      fit: "cover",
-      position: "center",
-    })
-    .webp({ quality: 80 })
-    .toFile(thumbPath);
-
-  return { thumbPath, thumbName };
+interface ImportOptions {
+  previous?: ImageResult[];
+  retryUnknown?: boolean;
 }
 
 export async function processImages(
   basePath: string,
   homeCoords: readonly [lon: number, lat: number],
+  options: ImportOptions = {},
 ): Promise<ImageDataResults> {
-  await initGeocoder();
-  const files = await fs.readdir(basePath);
-  const extensions = [".jpg", ".jpeg", ".png", ".tiff", ".heic"];
-  const imageFiles = files.filter((file) =>
-    extensions.includes(path.extname(file).toLowerCase()),
-  );
+  const cachePath = path.join(basePath, ".import-cache.json");
+  const cache = await readCache(cachePath);
+  const previous =
+    options.previous ?? Array.from(cache.values(), (entry) => entry.record);
+  const byName = new Map(previous.map((row) => [row.image, row]));
+  const lookup = createLookup(previous, !!options.retryUnknown);
+  const files = (await fs.readdir(basePath, { withFileTypes: true }))
+    .filter(
+      (entry) => entry.isFile() && /\.(jpe?g|png|tiff|heic)$/i.test(entry.name),
+    )
+    .map((entry) => entry.name)
+    .sort();
+  if (!files.length) throw new Error("No source photos found");
 
-  // Process all images in parallel (without distance calculation)
-  const promises = imageFiles.map(async (image, id) => {
-    const imagePath = path.join(basePath, image);
-    const metadata = await extractMetadata(imagePath, id, homeCoords);
-    return metadata;
-  });
+  // The viewer requires dense IDs. Keep existing IDs where possible and fill
+  // gaps left by removals before allocating new IDs.
+  const used = new Set(files.map((name) => byName.get(name)?.id));
+  let nextId = 0;
+  const entries: CachedPhoto[] = [];
+  const thumbnails = new Map<string, Buffer>();
+  const seen = new Set<string>();
 
-  const results = await Promise.all(promises);
+  // Sequential processing bounds both live API requests and decoded images.
+  for (const image of files) {
+    const imageThumb = `thumb-${path.parse(image).name}.webp`;
+    const thumbPath = path.join(basePath, imageThumb);
+    const key = imageThumb.toLowerCase();
+    if (seen.has(key))
+      throw new Error(`Conflicting thumbnail name: ${imageThumb}`);
+    seen.add(key);
+    const prior = byName.get(image);
+    while (used.has(nextId)) nextId++;
+    const id = prior && prior.id < files.length ? prior.id : nextId++;
+    const source = await fs.readFile(path.join(basePath, image));
+    const sourceHash = hash(source);
+    const cached = cache.get(image);
+    const unchanged = cached?.sourceHash === sourceHash;
+    const reuse =
+      unchanged &&
+      prior &&
+      JSON.stringify(cached.record) === JSON.stringify(prior) &&
+      !(options.retryUnknown && prior.countryCode === "XX");
+    const record = reuse
+      ? {
+          ...prior,
+          id,
+          timestamp: new Date(prior.timestamp),
+          distance: haversineDistance(
+            prior.longitude,
+            prior.latitude,
+            ...homeCoords,
+          ),
+        }
+      : await extractMetadata(
+          source,
+          image,
+          imageThumb,
+          cached && !unchanged ? undefined : prior,
+          lookup,
+          id,
+          homeCoords,
+        );
 
-  // Sort by timestamp FIRST
-  const images = results.sort(
-    (a, b) => b.timestamp.getTime() - a.timestamp.getTime(),
-  );
+    let thumbnailHash = unchanged ? cached.thumbnailHash : undefined;
+    if (thumbnailHash) {
+      try {
+        if (hash(await fs.readFile(thumbPath)) !== thumbnailHash)
+          thumbnailHash = undefined;
+      } catch (error) {
+        if ((error as NodeJS.ErrnoException).code !== "ENOENT") throw error;
+        thumbnailHash = undefined;
+      }
+    }
+    if (!thumbnailHash) {
+      const thumbnail = await sharp(source)
+        .rotate()
+        .resize(600, 600, { fit: "cover", position: "center" })
+        .webp({ quality: 80 })
+        .toBuffer();
+      thumbnails.set(thumbPath, thumbnail);
+      thumbnailHash = hash(thumbnail);
+    }
+    entries.push({ sourceHash, thumbnailHash, record });
+  }
 
-  // NOW calculate cumulative distance in chronological order (oldest to newest)
+  // Finish every lookup before replacing any files.
+  for (const [file, data] of thumbnails) await writeIfChanged(file, data);
+  await writeIfChanged(cachePath, Buffer.from(JSON.stringify(entries)));
+  const images = entries
+    .map((entry) => entry.record)
+    .sort((a, b) => b.timestamp.getTime() - a.timestamp.getTime());
+
   let totalDistance = 0;
   let prevCoord: [number, number] = [...homeCoords];
 
@@ -221,12 +272,10 @@ export async function processImages(
     }
   }
 
-  console.log(`Total Distance Traveled: ${Math.round(totalDistance)} miles`);
-
-  const countryTotals = calcTotalCountries(results);
-  const usTotals = calcTotalUSStates(results);
-  const altitudeStats = calcAltitudes(results);
-  const imagesPoints = genGeoJSONPoints(results);
+  const countryTotals = calcTotalCountries(images);
+  const usTotals = calcTotalUSStates(images);
+  const altitudeStats = calcAltitudes(images);
+  const imagesPoints = genGeoJSONPoints(images);
 
   return {
     altitudeStats,
