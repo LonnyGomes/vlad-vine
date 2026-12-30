@@ -4,11 +4,13 @@ import exifr from "exifr";
 import sharp from "sharp";
 import type { ImageResult, ImageDataResults } from "./models.js";
 import { geocode, initGeocoder } from "./geocoder-online.js";
+import { captureTimestamp } from "./timestamp.js";
 import {
   calcTotalCountries,
   calcAltitudes,
   calcTotalUSStates,
   genGeoJSONPoints,
+  imageDataResultsJSON,
 } from "./shared.js";
 
 async function extractMetadata(
@@ -16,7 +18,7 @@ async function extractMetadata(
   id: number,
   homeCoords: readonly [lon: number, lat: number],
 ): Promise<ImageResult> {
-  const metadata = await exifr.parse(imagePath);
+  const metadata = await exifr.parse(imagePath, { reviveValues: false });
   const image = path.basename(imagePath);
   const metersToFeet = (meters: number, isBlelowSeaLevel: number): number =>
     Math.round(meters * 3.28084) * (isBlelowSeaLevel === 1 ? -1 : 1);
@@ -31,6 +33,7 @@ async function extractMetadata(
     latitude,
     longitude,
     DateTimeOriginal,
+    OffsetTimeOriginal,
     Make,
     Model,
   } = metadata;
@@ -44,12 +47,22 @@ async function extractMetadata(
     `types of: ${typeof GPSAltitudeRef} ${GPSAltitudeRef}, ${isBelowSeaLevel}`,
   );
 
-  const output = JSON.stringify(metadata, null, 2);
   if (!DateTimeOriginal) {
-    throw new Error(
-      `Image ${image} is missing DateTimeOriginal EXIF data:\n ${output}`,
-    );
+    throw new Error(`Image ${image} is missing DateTimeOriginal EXIF data`);
   }
+  const previous = OffsetTimeOriginal
+    ? undefined
+    : imageDataResultsJSON.images.find(
+        (entry) =>
+          entry.image === image &&
+          entry.latitude === latitude &&
+          entry.longitude === longitude,
+      );
+  const timestamp = captureTimestamp(
+    DateTimeOriginal,
+    OffsetTimeOriginal,
+    previous?.timestamp,
+  );
 
   const {
     name: geoName,
@@ -85,7 +98,7 @@ async function extractMetadata(
     altitude: GPSAltitude
       ? metersToFeet(GPSAltitude, isBelowSeaLevel ?? 0)
       : undefined,
-    timestamp: DateTimeOriginal,
+    timestamp,
     speed: GPSSpeed ? kmhToMph(GPSSpeed) : 0,
     make: Make,
     model: Model,
