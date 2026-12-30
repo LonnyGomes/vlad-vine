@@ -40,6 +40,7 @@ export class PhotoLoader {
   }
 
   retry(photo: Photo) {
+    this.stopLoading(photo);
     this.retries.set(photo.key, (this.retries.get(photo.key) ?? 0) + 1);
     this.forget(photo.key);
     this.loadNext();
