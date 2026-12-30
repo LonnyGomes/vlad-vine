@@ -104,4 +104,96 @@ describe('Map', () => {
     ).toBeTrue();
     expect(closes(() => place.dispatchEvent(new Event('change')))).toBeTrue();
   });
+
+  describe('when its size changes', () => {
+    /** The component with a stand-in for the Mapbox map, already loaded. */
+    const openReady = async (url: string) => {
+      const harness = await open(url);
+      const component = harness.routeDebugElement!.componentInstance;
+      component.map?.remove();
+      const map = jasmine.createSpyObj('map', {
+        cameraForBounds: { center: [0, 51], zoom: 11, pitch: 0, bearing: 0 },
+        getLayer: undefined,
+        getPitch: 0,
+        getSource: undefined,
+        getZoom: 11,
+        isMoving: false,
+        ...Object.fromEntries(
+          ['easeTo', 'flyTo', 'remove', 'resize', 'setFog', 'setTerrain', 'triggerRepaint'].map(
+            (name) => [name, undefined],
+          ),
+        ),
+      });
+      component.map = map;
+      component.reducedMotion = { matches: false };
+      component.openPopup = () => {};
+      component.status.set('ready');
+      harness.fixture.detectChanges();
+
+      let height = 500;
+      const resize = () => {
+        harness.routeNativeElement!.style.height = `${(height -= 50)}px`;
+        map.easeTo.calls.reset();
+        map.flyTo.calls.reset();
+        component.onResize();
+      };
+      return { component, map, resize };
+    };
+
+    it('centres the selected photo again', async () => {
+      const { map, resize } = await openReady('/map?at=IMG_3196');
+      const photo = TestBed.inject(Gallery).mapPhoto()!;
+      resize();
+      expect(map.resize).toHaveBeenCalled();
+      expect(map.easeTo).toHaveBeenCalledOnceWith(
+        jasmine.objectContaining({ center: [photo.longitude, photo.latitude], pitch: 65 }),
+      );
+    });
+
+    it('does nothing when the size is the same', async () => {
+      const { component, map, resize } = await openReady('/map?place=GB');
+      resize();
+      map.resize.calls.reset();
+      map.easeTo.calls.reset();
+      component.onResize();
+      expect(map.resize).not.toHaveBeenCalled();
+      expect(map.easeTo).not.toHaveBeenCalled();
+    });
+
+    it('continues a flight to the place that is now right', async () => {
+      const { map, resize } = await openReady('/map?place=GB');
+      map.isMoving.and.returnValue(true);
+      resize();
+      expect(map.flyTo).toHaveBeenCalledTimes(1);
+      expect(map.easeTo).not.toHaveBeenCalled();
+    });
+
+    it('leaves the view alone once the visitor has moved it', async () => {
+      const { component, map, resize } = await openReady('/map?place=GB');
+      component.movedByHand = true;
+      map.resize.calls.reset();
+      resize();
+      expect(map.resize).toHaveBeenCalled();
+      expect(map.easeTo).not.toHaveBeenCalled();
+      expect(map.flyTo).not.toHaveBeenCalled();
+    });
+
+    it('keeps the overview tilted in 3D, until there is something else to show', async () => {
+      const { component, map, resize } = await openReady('/map?place=GB');
+      const pitch = (move: jasmine.Spy) => move.calls.mostRecent().args[0].pitch;
+      resize();
+      expect(pitch(map.easeTo)).toBe(0);
+
+      component.toggleTerrain();
+      resize();
+      expect(pitch(map.easeTo)).toBe(65);
+      // The browser's bars cause several resizes in a row.
+      map.isMoving.and.returnValue(true);
+      resize();
+      expect(pitch(map.flyTo)).toBe(65);
+
+      component.showAll();
+      expect(pitch(map.flyTo)).toBe(0);
+    });
+  });
 });

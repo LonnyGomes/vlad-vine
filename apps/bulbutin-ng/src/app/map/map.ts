@@ -55,6 +55,8 @@ export class Map implements OnDestroy {
   /** The visitor dragged or zoomed, so the map leaves the view to them. */
   private movedByHand = false;
   private size = '';
+  /** Turning on 3D tilts the overview, and a resize must not flatten it again. */
+  private overviewPitch = 0;
   private styleFog?: mapboxgl.FogSpecification | null;
   private darkModeQuery = window.matchMedia('(prefers-color-scheme: dark)');
   private reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
@@ -211,6 +213,7 @@ export class Map implements OnDestroy {
   }
 
   private showAll() {
+    this.overviewPitch = 0;
     this.moveTo(this.overview());
   }
 
@@ -226,7 +229,10 @@ export class Map implements OnDestroy {
           bearing: 0,
         })
       : undefined;
-    return camera ? { padding: NO_PADDING, pitch: 0, bearing: 0, ...camera } : this.globeView();
+    return {
+      ...(camera ? { padding: NO_PADDING, bearing: 0, ...camera } : this.globeView()),
+      pitch: this.overviewPitch,
+    };
   }
 
   private goTo(photo: Photo) {
@@ -419,6 +425,7 @@ export class Map implements OnDestroy {
     this.zoom.set(this.map.getZoom());
     // Hills are invisible from straight above.
     if (this.map.getZoom() >= TERRAIN_ZOOM && this.map.getPitch() < 40) {
+      this.overviewPitch = 65;
       this.map.easeTo({ pitch: 65, duration: this.reducedMotion.matches ? 0 : 800 });
     }
   }
