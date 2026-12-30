@@ -1,17 +1,39 @@
-import { Component, inject } from '@angular/core';
-import { ImageCard } from '../image-card/image-card';
+import { Component, computed, inject } from '@angular/core';
+import { DecimalPipe } from '@angular/common';
+import { RouterLink } from '@angular/router';
+import { FilterBar } from '../filter-bar/filter-bar';
+import { Icon } from '../icon/icon';
+import { DateFormatPipe, DateRangePipe } from '../pipes/date-format.pipe';
+import { Gallery, OPENED_HERE } from '../services/gallery';
 import { ImageFeed } from '../services/image-feed';
-import { ImageResult } from 'parse-photos';
-import { Router } from '@angular/router';
+import { plural } from '../services/photo';
+import { TripSection } from '../trip-section/trip-section';
 
+/** All photos, grouped by trip, or the ones that match the filter. */
 @Component({
   selector: 'app-image-card-feed',
-  imports: [ImageCard],
+  imports: [DateFormatPipe, DateRangePipe, DecimalPipe, FilterBar, Icon, RouterLink, TripSection],
   templateUrl: './image-card-feed.html',
   styleUrl: './image-card-feed.scss',
 })
 export class ImageCardFeed {
-  private imgFeed = inject(ImageFeed);
-  private router = inject(Router);
-  images = this.imgFeed.images;
+  protected gallery = inject(Gallery);
+  protected feed = inject(ImageFeed);
+  protected readonly openedHere = OPENED_HERE;
+  protected readonly stats = this.feed.stats;
+  protected readonly latest = this.feed.images[0];
+
+  protected summary = computed(() => {
+    const photos = this.gallery.photos().length;
+    const trips = this.gallery.groups().length;
+    return photos ? `${plural(photos, 'photo')} from ${plural(trips, 'trip')}` : 'No photos';
+  });
+
+  /** The trips before and after the one being shown. */
+  protected neighbours = computed(() => {
+    const trip = this.gallery.trip();
+    if (!trip) return undefined;
+    const index = this.feed.trips.indexOf(trip);
+    return { newer: this.feed.trips[index - 1], older: this.feed.trips[index + 1] };
+  });
 }

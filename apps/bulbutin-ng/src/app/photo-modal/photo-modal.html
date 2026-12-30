@@ -1,88 +1,133 @@
-@if (imageFeed.modalOpen() && currentImage) {
-<div class="photo-modal">
-  <!-- Backdrop -->
-  <div class="photo-modal__backdrop" (click)="onBackdropClick($event)">
-    <!-- Container -->
-    <div
-      class="photo-modal__container"
-      [class.photo-modal__container--mobile]="isMobile()"
-      [class.photo-modal__container--desktop]="!isMobile()"
-      (click)="onBackdropClick($event)"
-    >
-      <!-- Close button -->
+<dialog
+  #dialog
+  aria-labelledby="photo-title"
+  (cancel)="onCancel($event)"
+  (close)="onDialogClose()"
+  (keydown)="onKeydown($event)"
+>
+  @if (photo(); as photo) {
+    <div class="bar">
+      <p aria-live="polite">
+        <span class="sr-only">{{ photo.place }}, photo</span>
+        {{ gallery.openIndex() + 1 }} of {{ gallery.sequence().length }}
+      </p>
       <button
-        class="photo-modal__close"
-        (click)="closeModal()"
-        aria-label="Close modal"
+        #closeButton
+        type="button"
+        class="round"
+        aria-label="Close photo"
+        (click)="gallery.close()"
       >
-        <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-          <line x1="18" y1="6" x2="6" y2="18"></line>
-          <line x1="6" y1="6" x2="18" y2="18"></line>
-        </svg>
+        <app-icon name="close" />
       </button>
-
-      <!-- Image wrapper with touch handlers -->
-      <div
-        class="photo-modal__image-wrapper"
-        (touchstart)="onTouchStart($event)"
-        (touchend)="onTouchEnd($event)"
-      >
-        <!-- Navigation buttons -->
-        <button
-          class="photo-modal__nav-button photo-modal__nav-button--left"
-          (click)="prevImage()"
-          aria-label="Previous photo"
-        >
-          <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-            <polyline points="15 18 9 12 15 6"></polyline>
-          </svg>
-        </button>
-
-        <!-- Image -->
-        <img
-          class="photo-modal__image"
-          [src]="currentImage.image"
-          [alt]="currentImage.formattedName || 'Bulbutin photo'"
-        />
-
-        <button
-          class="photo-modal__nav-button photo-modal__nav-button--right"
-          (click)="nextImage()"
-          aria-label="Next photo"
-        >
-          <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-            <polyline points="9 18 15 12 9 6"></polyline>
-          </svg>
-        </button>
-      </div>
-
-      <!-- Metadata -->
-      <div class="photo-modal__metadata">
-        <div class="photo-modal__location">
-          <span class="photo-modal__flag" [innerHTML]="currentImage.flag"></span>
-          <span class="photo-modal__location-name" [innerHTML]="currentImage.formattedName"></span>
-        </div>
-
-        <div class="photo-modal__details">
-          <div class="photo-modal__detail">
-            <img class="photo-modal__icon" src="/assets/icons/mdi-light_clock.svg">
-            <span>{{ currentImage.timestamp | dateFormat }}</span>
-          </div>
-
-          <div class="photo-modal__detail">
-            <img class="photo-modal__icon" src="/assets/icons/octicon_milestone-24.svg">
-            <span>{{ currentImage.distance | number:'1.0-0' }} miles</span>
-          </div>
-
-          @if (currentImage.altitude) {
-          <div class="photo-modal__detail">
-            <img class="photo-modal__icon" src="/assets/icons/hugeicons_mountain.svg">
-            <span>{{ currentImage.altitude | number:'1.0-0' }} feet</span>
-          </div>
-          }
-        </div>
-      </div>
     </div>
-  </div>
-</div>
-}
+
+    <div class="stage" (touchstart)="onTouchStart($event)" (touchend)="onTouchEnd($event)">
+      @for (current of [photo]; track current.key) {
+        <div
+          class="frame"
+          role="img"
+          [attr.aria-label]="describe(current)"
+          [style.--ratio]="loader.ratio(current)"
+        >
+          <img class="backdrop" [src]="current.imageThumb" alt="" />
+          <img [src]="current.imageThumb" alt="" />
+          <img
+            class="full"
+            [class.loaded]="loader.state(current) === 'loaded'"
+            [attr.src]="loader.state(current) === 'loaded' ? loader.source(current) : null"
+            alt=""
+          />
+        </div>
+      }
+      @if (loader.state(photo) === 'failed') {
+        <p class="status" role="alert">
+          The full photo did not load.
+          <button type="button" (click)="retry(photo)">Try again</button>
+        </p>
+      }
+      @if (gallery.sequence().length > 1) {
+        <button
+          type="button"
+          class="round previous"
+          aria-label="Previous photo"
+          (click)="step(-1)"
+        >
+          <app-icon name="left" />
+        </button>
+        <button type="button" class="round next" aria-label="Next photo" (click)="step(1)">
+          <app-icon name="right" />
+        </button>
+      }
+    </div>
+
+    <div class="details" tabindex="-1">
+      <h2 id="photo-title">
+        @if (photo.countryCode !== 'XX') {
+          <span aria-hidden="true">{{ photo.flag }}</span>
+        }
+        {{ photo.place }}
+      </h2>
+      @if (photo.countryCode === 'XX') {
+        <p>{{ coordinates() }}</p>
+      }
+      <ul class="facts">
+        <li><app-icon name="clock" />{{ photo.timestamp | dateFormat }}</li>
+        <li><app-icon name="home" />{{ photo.distance | number: '1.0-0' }} miles from home</li>
+        @if (photo.altitude) {
+          <li><app-icon name="mountain" />{{ photo.altitude | number: '1.0-0' }} feet altitude</li>
+        }
+        @if (photo.model) {
+          <li><app-icon name="camera" />{{ photo.model }}</li>
+        }
+      </ul>
+
+      <div class="actions">
+        <a
+          class="btn btn--primary"
+          routerLink="/map"
+          [queryParams]="gallery.mapParams(photo)"
+          [replaceUrl]="gallery.section() === 'map'"
+        >
+          <app-icon name="map" />Show on map
+        </a>
+        <button type="button" class="btn" (click)="share(photo)">
+          <app-icon name="share" />Share
+        </button>
+        <p class="shared" role="status">{{ copied() ? 'Link copied' : '' }}</p>
+        @if (manualLink(); as link) {
+          <label class="manual">
+            Copy this link
+            <input readonly [value]="link" (focus)="selectAll($event)" />
+          </label>
+        }
+      </div>
+
+      @if (trip(); as trip) {
+        <section class="trip" aria-labelledby="photo-trip">
+          <h3 id="photo-trip">
+            <span>From the trip</span>
+            <a routerLink="/feed" [queryParams]="{ trip: trip.id }">{{ trip.title }}</a>
+          </h3>
+          <p>{{ trip | dateRange }} · {{ count(trip.photos.length) }}</p>
+          @if (trip.photos.length > 1) {
+            <ul>
+              @for (other of siblings(); track other.key) {
+                <li>
+                  <button
+                    type="button"
+                    [attr.aria-label]="other.place + ', ' + (other.timestamp | dateFormat)"
+                    [attr.aria-current]="other === photo ? 'true' : null"
+                    (click)="gallery.show(other)"
+                  >
+                    <img [src]="other.imageThumb" width="600" height="600" loading="lazy" alt="" />
+                  </button>
+                </li>
+              }
+            </ul>
+          }
+        </section>
+      }
+    </div>
+  }
+</dialog>

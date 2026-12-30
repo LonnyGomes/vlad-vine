@@ -1,161 +1,103 @@
 import {
+  afterNextRender,
+  ChangeDetectionStrategy,
   Component,
+  DestroyRef,
+  ElementRef,
   inject,
+  NgZone,
   signal,
   viewChild,
-  ElementRef,
-  ChangeDetectionStrategy,
-  AfterViewInit,
-  OnDestroy,
 } from '@angular/core';
-import * as Highcharts from 'highcharts';
-import { ImageFeed } from '../services/image-feed';
+import { DecimalPipe } from '@angular/common';
+import type { Options } from 'highcharts';
+import { mountChart } from '../../utils/chart-theme';
 import { getCSSColor } from '../../utils/getCSSColor';
+import { DateFormatPipe } from '../pipes/date-format.pipe';
+import { Gallery } from '../services/gallery';
+import { ImageFeed } from '../services/image-feed';
+import { Photo } from '../services/photo';
 
 @Component({
   selector: 'app-altitude-chart',
-  standalone: true,
+  imports: [DateFormatPipe, DecimalPipe],
   templateUrl: './altitude-chart.html',
   styleUrl: './altitude-chart.scss',
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
-export class AltitudeChart implements AfterViewInit, OnDestroy {
-  private imageFeed = inject(ImageFeed);
-  private chartContainer = viewChild<ElementRef>('chartContainer');
-  private chart = signal<Highcharts.Chart | null>(null);
-  private darkModeQuery = window.matchMedia('(prefers-color-scheme: dark)');
-  private darkModeListener: any;
+export class AltitudeChart {
+  protected gallery = inject(Gallery);
+  private zone = inject(NgZone);
+  private container = viewChild.required<ElementRef<HTMLElement>>('chart');
+  /** Oldest first, as the time axis runs. */
+  private photos = inject(ImageFeed)
+    .images.filter((photo) => photo.altitude != null)
+    .reverse();
 
-  ngAfterViewInit() {
-    this.renderChart();
+  protected selected = signal<Photo | undefined>(undefined);
 
-    // Listen for dark mode changes to re-render
-    this.darkModeListener = () => {
-      this.renderChart();
-    };
-    this.darkModeQuery.addEventListener('change', this.darkModeListener);
+  constructor() {
+    const destroyRef = inject(DestroyRef);
+    afterNextRender(() => {
+      destroyRef.onDestroy(mountChart(this.container().nativeElement, () => this.options()));
+    });
   }
 
-  private renderChart() {
-    const container = this.chartContainer();
-    const images = this.imageFeed.images();
+  private label(photo: Photo): string {
+    const date = new DateFormatPipe().transform(photo.timestamp, 'date');
+    return `${photo.place}, ${date}, ${Math.round(photo.altitude!).toLocaleString('en-US')} feet`;
+  }
 
-    if (!container || !images.length) {
-      return;
-    }
-
-    const altitudeData = images
-      .filter((img) => img.altitude != null)
-      .map((img) => [new Date(img.timestamp).getTime(), img.altitude!]);
-
-    if (!altitudeData.length) {
-      return;
-    }
-
-    const options: Highcharts.Options = {
-      chart: {
-        type: 'scatter',
-        backgroundColor: 'transparent',
-        renderTo: container.nativeElement,
-        marginTop: 5,
-        marginRight: 30,
-        panning: {
-          enabled: false,
-        },
-        panKey: 'shift',
-        zooming: {
-          type: undefined,
-        },
+  private options(): Options {
+    const photos = this.photos;
+    const text = getCSSColor('--text-muted');
+    return {
+      accessibility: {
+        landmarkVerbosity: 'disabled',
+        point: { descriptionFormatter: (point) => this.label(photos[point.index]) },
       },
-      title: {
-        text: '',
-        style: {
-          color: getCSSColor('--text-color'),
-        },
-      },
-      xAxis: {
-        type: 'datetime',
-        lineColor: getCSSColor('--text-color'),
-        tickColor: getCSSColor('--text-color'),
-        labels: {
-          style: {
-            color: getCSSColor('--text-color'),
-            fontWeight: 'bold',
-          },
-        },
-      },
-      yAxis: {
-        title: {
-          text: 'Altitude (feet)',
-          style: {
-            color: getCSSColor('--text-color'),
-            fontWeight: 'bold',
-            fontSize: '16px',
-          },
-        },
-        lineColor: getCSSColor('--text-color'),
-        tickColor: getCSSColor('--text-color'),
-        labels: {
-          style: {
-            color: getCSSColor('--text-color'),
-          },
-        },
-      },
+      lang: { accessibility: { chartContainerLabel: 'Altitude of each photo over time' } },
+      chart: { type: 'scatter', spacing: [8, 4, 4, 0] },
+      xAxis: { type: 'datetime' },
+      yAxis: { title: { text: 'Feet', style: { color: text, fontSize: '13px' } } },
       tooltip: {
-        formatter: function (this: any) {
-          const date = new Date(this.x).toLocaleDateString('en-US', {
-            year: 'numeric',
-            month: 'short',
-            day: 'numeric',
-          });
-          const altitude = this.y.toLocaleString('en-US');
-          return `<b>${date}</b><br/>Altitude: ${altitude} ft`;
-        },
-      },
-      plotOptions: {
-        series: {
-          allowPointSelect: false,
-          stickyTracking: false,
-          enableMouseTracking: true,
+        formatter: function () {
+          return photos[this.index].place + '<br>' + this.y!.toLocaleString('en-US') + ' ft';
         },
       },
       series: [
         {
           type: 'scatter',
           name: 'Altitude',
-          data: altitudeData as any,
           color: getCSSColor('--primary-color'),
+          data: photos.map((photo) => [photo.timestamp.getTime(), photo.altitude!]),
+          cursor: 'pointer',
+          stickyTracking: true,
+          allowPointSelect: true,
           marker: {
             radius: 6,
             symbol: 'circle',
+            lineWidth: 1,
+            lineColor: getCSSColor('--surface'),
+            states: {
+              select: {
+                radius: 9,
+                fillColor: getCSSColor('--primary-color-dark'),
+                lineColor: getCSSColor('--surface'),
+                lineWidth: 2,
+              },
+            },
+          },
+          point: {
+            events: {
+              select: (event) => {
+                const { index } = event.target as unknown as { index: number };
+                this.zone.run(() => this.selected.set(photos[index]));
+              },
+            },
           },
         },
       ],
-      legend: {
-        enabled: false,
-      },
-      credits: {
-        enabled: false,
-      },
     };
-
-    const existingChart = this.chart();
-    if (existingChart) {
-      existingChart.destroy();
-    }
-
-    const newChart = new Highcharts.Chart(options);
-    this.chart.set(newChart);
-  }
-
-  ngOnDestroy() {
-    // Clean up listeners and destroy chart
-    if (this.darkModeListener) {
-      this.darkModeQuery.removeEventListener('change', this.darkModeListener);
-    }
-    const chart = this.chart();
-    if (chart) {
-      chart.destroy();
-    }
   }
 }

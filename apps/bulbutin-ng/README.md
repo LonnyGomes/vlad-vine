@@ -16,6 +16,18 @@ npm start
 
 Once the server is running, open your browser and navigate to `http://localhost:4200/`. The application will automatically reload whenever you modify any of the source files.
 
+## Addresses
+
+The address holds everything a visitor has chosen, so reload, Back and shared links work. `Gallery` in `src/app/services` reads and writes it.
+
+| Parameter | Pages | Meaning |
+| --- | --- | --- |
+| `photo=IMG_0829` | all | the open photo, by file name without extension |
+| `at=IMG_0829` | map | the photo selected on the map |
+| `q`, `place`, `trip`, `camera`, `day`, `hour` | feed, map | which photos to show |
+
+Trips are worked out from the photo dates and places in `src/app/services/trips.ts`. A trip's id is the UTC date of its first photo.
+
 ## Code scaffolding
 
 Angular CLI includes powerful code scaffolding tools. To generate a new component, run:

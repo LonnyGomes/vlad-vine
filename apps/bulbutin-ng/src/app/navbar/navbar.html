@@ -1,4 +1,22 @@
-<div class="navbar-container">
-  <h1>VladVine</h1>
-  <span class="upload-btn" (click)="goToUpload()"><img class="btn" src="/assets/icons/mdi_github.svg" alt="upload"></span>
-</div>
+<header>
+  <a class="wordmark" routerLink="/feed" aria-label="VladVine, all photos">VladVine</a>
+
+  <nav aria-label="Main">
+    @for (tab of nav.tabs(); track tab.path) {
+      <a
+        class="tab"
+        [routerLink]="tab.path"
+        [queryParams]="tab.queryParams"
+        [class.active]="tab.active"
+        [attr.aria-current]="tab.active ? 'page' : null"
+        (click)="nav.activated(tab)"
+      >
+        <app-icon [name]="tab.icon" />{{ tab.label }}
+      </a>
+    }
+  </nav>
+
+  <a class="upload" [href]="uploadUrl" title="How to add a photo of Bulbutin (guide on GitHub)">
+    <app-icon name="add" />Add a photo
+  </a>
+</header>

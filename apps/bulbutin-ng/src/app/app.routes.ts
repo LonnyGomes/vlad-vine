@@ -1,8 +1,6 @@
 import { Routes } from '@angular/router';
 import { Home } from './home/home';
-import { Map } from './map/map';
 import { ImageCardFeed } from './image-card-feed/image-card-feed';
-import { Stats } from './stats/stats';
 
 export const routes: Routes = [
   {
@@ -11,8 +9,9 @@ export const routes: Routes = [
     children: [
       { path: '', redirectTo: 'feed', pathMatch: 'full' },
       { path: 'feed', component: ImageCardFeed },
-      { path: 'map', component: Map },
-      { path: 'stats', component: Stats },
+      // Mapbox and Highcharts are large, so they load only when someone opens these pages.
+      { path: 'map', loadComponent: () => import('./map/map').then((m) => m.Map) },
+      { path: 'stats', loadComponent: () => import('./stats/stats').then((m) => m.Stats) },
     ],
   },
   { path: '**', redirectTo: '' },

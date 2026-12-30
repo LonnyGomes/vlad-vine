@@ -1,29 +1,24 @@
-import { Component, inject, input } from '@angular/core';
-import { DecimalPipe, NgOptimizedImage } from '@angular/common';
+import { Component, inject, input, signal } from '@angular/core';
+import { DecimalPipe } from '@angular/common';
+import { RouterLink } from '@angular/router';
+import { Icon } from '../icon/icon';
 import { DateFormatPipe } from '../pipes/date-format.pipe';
-import { ImageResult } from 'parse-photos';
-import { ImageFeed } from '../services/image-feed';
-import { Router } from '@angular/router';
+import { Gallery, OPENED_HERE } from '../services/gallery';
+import { Photo } from '../services/photo';
 
 @Component({
   selector: 'app-image-card',
-  imports: [DateFormatPipe, DecimalPipe, NgOptimizedImage],
+  imports: [DateFormatPipe, DecimalPipe, Icon, RouterLink],
   templateUrl: './image-card.html',
   styleUrl: './image-card.scss',
 })
 export class ImageCard {
-  private imgFeed = inject(ImageFeed);
-  private router = inject(Router);
+  protected gallery = inject(Gallery);
+  protected readonly openedHere = OPENED_HERE;
 
-  image = input.required<ImageResult>();
+  image = input.required<Photo>();
+  /** Load right away. For photos likely to be on the first screen. */
+  eager = input(false);
 
-  showImageOnMap(image: ImageResult) {
-    this.imgFeed.setMapIndexByImageId(image.id);
-    // route to map view
-    this.router.navigate(['/map']);
-  }
-
-  showFullImage(image: ImageResult) {
-    this.imgFeed.openModal(image.id);
-  }
+  protected failed = signal(false);
 }

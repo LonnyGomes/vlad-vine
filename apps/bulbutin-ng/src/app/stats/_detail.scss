@@ -1,0 +1,23 @@
+// The line under a chart that explains the selected point and leads to its photos
+.detail {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px 16px;
+  min-height: 68px;
+  margin-top: 12px;
+  padding-top: 12px;
+  border-top: 1px solid var(--border);
+  color: var(--text-muted);
+  font-size: 0.9375rem;
+
+  p {
+    flex: 1 1 150px;
+  }
+
+  strong {
+    display: block;
+    color: var(--text-color);
+  }
+}

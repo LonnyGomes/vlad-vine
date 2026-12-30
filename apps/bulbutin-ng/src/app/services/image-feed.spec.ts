@@ -1,6 +1,7 @@
 import { TestBed } from '@angular/core/testing';
 
 import { ImageFeed } from './image-feed';
+import { UNNAMED_PLACE } from './photo';
 
 describe('ImageFeed', () => {
   let service: ImageFeed;
@@ -10,7 +11,35 @@ describe('ImageFeed', () => {
     service = TestBed.inject(ImageFeed);
   });
 
-  it('should be created', () => {
-    expect(service).toBeTruthy();
+  it('gives every photo a unique key and a valid date, newest first', () => {
+    const { images } = service;
+    expect(new Set(images.map((image) => image.key)).size).toBe(images.length);
+    const times = images.map((image) => image.timestamp.getTime());
+    expect(times.some(Number.isNaN)).toBeFalse();
+    expect(times).toEqual([...times].sort((a, b) => b - a));
+  });
+
+  it('puts every photo in exactly one trip', () => {
+    const photos = service.trips.flatMap((trip) => trip.photos);
+    expect(photos).toEqual([...service.images]);
+    expect(new Set(service.trips.map((trip) => trip.id)).size).toBe(service.trips.length);
+    expect(service.tripOf(service.images[0])).toBe(service.trips[0]);
+  });
+
+  it('counts named countries only', () => {
+    const { totals, countries } = service.stats;
+    expect(totals.countries).toBe(countries.filter((c) => c.countryCode !== 'XX').length);
+    expect(totals.us).toBe(service.stats.states.length);
+  });
+
+  it('never calls a place unknown', () => {
+    const unnamed = service.images.filter((image) => image.countryCode === 'XX');
+    expect(unnamed.every((image) => image.place === UNNAMED_PLACE)).toBeTrue();
+    expect(service.images.some((image) => image.place.includes('Unknown'))).toBeFalse();
+  });
+
+  it('finds photos by key', () => {
+    expect(service.getImageByKey(service.images[3].key)).toBe(service.images[3]);
+    expect(service.getImageByKey('nope')).toBeUndefined();
   });
 });

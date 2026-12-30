@@ -1,90 +1,52 @@
 :host {
-  display: block;
-  flex-shrink: 0; // Don't shrink in flex layout
+  position: fixed;
+  inset: auto 0 0;
   z-index: 100;
-  position: relative;
-  background: transparent; // Let body background show through to safe area
+  padding-bottom: env(safe-area-inset-bottom);
+  border-top: 1px solid var(--border);
+  background: var(--surface);
 
-  // Neumorphic effect - soft shadow on top
-  box-shadow:
-    0 -4px 6px rgba(0, 0, 0, 0.15),
-    0 -1px 3px rgba(0, 0, 0, 0.1),
-    inset 0 1px 0 rgba(255, 255, 255, 0.1);
-
-  // Add gradient using ::before pseudo-element
-  &::before {
-    content: '';
-    position: absolute;
-    bottom: 0;
-    left: 0;
-    right: 0;
-    height: calc(var(--toolbar-height) + env(safe-area-inset-bottom, 0px));
-    background: linear-gradient(to bottom,
-      var(--primary-color) 0%,
-      var(--primary-color) 85%,
-      var(--primary-color-dark) 100%
-    );
-    z-index: -1;
-
-    @media (prefers-color-scheme: dark) {
-      background: linear-gradient(to bottom,
-        var(--primary-color-dark) 0%,
-        var(--primary-color-dark) 85%,
-        #1a252f 100%
-      );
-    }
-  }
-
-  @media (prefers-color-scheme: dark) {
-    box-shadow:
-      0 -4px 6px rgba(0, 0, 0, 0.3),
-      0 -1px 3px rgba(0, 0, 0, 0.2),
-      inset 0 1px 0 rgba(255, 255, 255, 0.05);
+  @media (min-width: 768px), (orientation: landscape) and (max-height: 500px) {
+    display: none;
   }
 }
 
-.tool-button-container {
+nav {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  height: calc(var(--toolbar-height) - 1px);
+}
+
+a {
   display: flex;
-  flex-direction: row;
-  justify-content: space-around;
+  flex-direction: column;
   align-items: center;
-  height: var(--toolbar-height);
-  padding: 0 20px; // Horizontal padding only
+  justify-content: center;
+  gap: 2px;
+  color: var(--text-muted);
+  font-size: 0.8125rem;
+  font-weight: 600;
+  line-height: 1.2;
+  text-decoration: none;
+
+  &:focus-visible {
+    outline-offset: -4px;
+    border-radius: 8px;
+  }
 }
 
-.tool-button {
-  text-decoration: none;
-  color: inherit;
-  cursor: pointer;
-  position: relative;
-  padding: 5px;
-  border-radius: 12px;
+.pill {
+  display: flex;
+  justify-content: center;
+  padding: 3px 18px;
+  border-radius: 16px;
+}
 
-  &.active {
-    // Neumorphic background with gradient
-    background: linear-gradient(145deg, rgba(255, 255, 255, 0.1), rgba(0, 0, 0, 0.05));
+.active {
+  color: var(--link-color);
 
-    // Neumorphic shadows - creates pressed/inset effect
-    box-shadow:
-      // Inner shadows (darker on top-left, lighter on bottom-right)
-      inset 2px 2px 5px rgba(0, 0, 0, 0.2),
-      inset -2px -2px 5px rgba(255, 255, 255, 0.1),
-      // Outer glow for depth
-      0 0 2px rgba(255, 255, 255, 0.15);
-
-    img {
-      // Add subtle glow
-      opacity: 1;
-      filter: brightness(0) invert(1) drop-shadow(0 0 4px rgba(255, 255, 255, 0.6));
-    }
+  .pill {
+    background: var(--primary-color);
+    color: #fff;
   }
-
-  img {
-    width: 32px;
-    height: 32px;
-    opacity: 0.7; // Inactive icons slightly dimmed
-    filter: brightness(0) invert(1);
-    display: block;
-  }
-
 }

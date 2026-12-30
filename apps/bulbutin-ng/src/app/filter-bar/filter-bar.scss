@@ -1,0 +1,165 @@
+@mixin wide {
+  @media (min-width: 768px) and (min-height: 501px) {
+    @content;
+  }
+}
+
+:host {
+  display: block;
+  padding: 8px var(--gutter);
+  border-bottom: 1px solid var(--border);
+  background: var(--surface);
+}
+
+form {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+
+  @include wide {
+    gap: 16px;
+  }
+}
+
+.search {
+  position: relative;
+  flex: 1 1 130px;
+  min-width: 0;
+
+  > app-icon {
+    position: absolute;
+    top: 11px;
+    left: 12px;
+    color: var(--text-muted);
+    pointer-events: none;
+  }
+
+  input {
+    width: 100%;
+    height: 44px;
+    padding: 0 10px 0 42px;
+    border: 1px solid var(--border-control);
+    border-radius: var(--radius);
+    background: var(--background-color);
+    font-size: 1rem; // Below 16px, iOS zooms in on focus
+    text-overflow: ellipsis;
+    appearance: none;
+
+    &.filled {
+      padding-right: 44px;
+    }
+
+    &::placeholder {
+      color: var(--text-muted);
+      opacity: 1;
+    }
+
+    &::-webkit-search-cancel-button {
+      display: none;
+    }
+  }
+
+  button {
+    position: absolute;
+    top: 0;
+    right: 0;
+    display: grid;
+    place-items: center;
+    width: 44px;
+    height: 44px;
+    border: 0;
+    background: none;
+    color: var(--text-muted);
+  }
+}
+
+.toggle {
+  position: relative;
+  padding-inline: 12px;
+
+  &[aria-expanded='true'] {
+    background: var(--surface-selected);
+  }
+
+  @include wide {
+    display: none;
+  }
+}
+
+.dot {
+  position: absolute;
+  top: -4px;
+  right: -4px;
+  width: 14px;
+  height: 14px;
+  border: 2px solid var(--surface);
+  border-radius: 50%;
+  background: var(--primary-color-dark);
+}
+
+.options {
+  display: none;
+  flex: 1 0 100%;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  gap: 8px;
+
+  &.expanded {
+    display: grid;
+  }
+
+  @include wide {
+    display: grid;
+    flex: 2 1 420px;
+    gap: 16px;
+  }
+}
+
+label {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+  color: var(--text-muted);
+  font-size: 0.875rem;
+  font-weight: 600;
+
+  @include wide {
+    flex-direction: row;
+    align-items: center;
+    gap: 8px;
+  }
+}
+
+select {
+  width: 100%;
+  min-width: 0;
+  height: 44px;
+  padding-inline: 10px;
+  border: 1px solid var(--border-control);
+  border-radius: var(--radius);
+  background: var(--background-color);
+  color: var(--text-color);
+  font-size: 1rem;
+  text-overflow: ellipsis;
+}
+
+// Beside the map there is only room for one control per row.
+:host(.stacked) {
+  form,
+  .options {
+    gap: 8px;
+  }
+
+  @include wide {
+    .search,
+    .options {
+      flex: 1 0 100%;
+      grid-template-columns: minmax(0, 1fr);
+    }
+
+    label span {
+      flex: none;
+      width: 2.75rem;
+    }
+  }
+}

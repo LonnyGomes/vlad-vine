@@ -1,0 +1,43 @@
+<div class="about">
+  <h2 [id]="headingId()">
+    @if (standalone()) {
+      {{ trip().title }}
+    } @else {
+      <a routerLink="/feed" [queryParams]="{ trip: trip().id }">{{ trip().title }}</a>
+    }
+  </h2>
+  <p class="when">
+    <span>{{ trip() | dateRange }}</span>
+    <span>
+      @if (photos().length === trip().photos.length) {
+        {{ count(photos().length) }}
+      } @else {
+        {{ photos().length }} of {{ count(trip().photos.length) }}
+      }
+    </span>
+  </p>
+  <p class="places">
+    @if (places()) {
+      {{ places() }}.
+    }
+    @if (trip().furthest >= 1) {
+      Up to {{ trip().furthest | number: '1.0-0' }} miles from home.
+    }
+  </p>
+  <p class="actions">
+    <a class="text-link" routerLink="/map" [queryParams]="{ trip: trip().id }">
+      <app-icon name="map" />See trip on the map
+    </a>
+    @if (photos().length < trip().photos.length) {
+      <a class="text-link" routerLink="/feed" [queryParams]="{ trip: trip().id }">
+        See the whole trip
+      </a>
+    }
+  </p>
+</div>
+
+<ul [attr.aria-labelledby]="headingId()">
+  @for (photo of photos(); track photo.key) {
+    <li><app-image-card [image]="photo" [eager]="first() && $index < 6" /></li>
+  }
+</ul>

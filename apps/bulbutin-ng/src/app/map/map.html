@@ -1,11 +1,102 @@
-<div #mapContainer class="map-container"></div>
-<div class="map-3d-btn" (click)="toggleTerrain()" [class.active]="terrainEnabled()">
-  <span [innerHTML]="terrainButtonTitle()"></span>
+<h1 class="sr-only">Map of Bulbutin's travels</h1>
+
+<div class="panel">
+  <app-filter-bar class="stacked" />
+  <div class="scope" [class.filtered]="gallery.filtered()">
+    <p role="status">{{ summary() }}</p>
+    @if (gallery.filtered()) {
+      <button type="button" class="text-link" (click)="gallery.clearFilter()">Show all</button>
+    }
+  </div>
+
+  <div #list class="list">
+    @for (group of gallery.groups(); track group.trip.id) {
+      <section [attr.aria-labelledby]="'map-trip-' + group.trip.id">
+        <h2 [id]="'map-trip-' + group.trip.id">
+          {{ group.trip.title }} <span>{{ group.trip | dateRange }}</span>
+        </h2>
+        <ul>
+          @for (photo of group.photos; track photo.key) {
+            <li>
+              <button
+                type="button"
+                [attr.aria-current]="photo === gallery.mapPhoto() ? 'true' : null"
+                (click)="select(photo)"
+              >
+                <img [src]="photo.imageThumb" width="600" height="600" loading="lazy" alt="" />
+                <span class="text">
+                  <strong>{{ photo.place }}</strong>
+                  <span>{{ photo.timestamp | dateFormat }}</span>
+                </span>
+              </button>
+            </li>
+          }
+        </ul>
+      </section>
+    } @empty {
+      <p class="none">No photos match. Try another place or trip.</p>
+    }
+  </div>
 </div>
-<button class="map-img-btn left" aria-label="Previous image" (click)="prev()"></button>
 
-@if (imageIsSelected()) {
-<div class="cur-img-idx" [innerHTML]="currentImageIndex()"></div>
-}
+<div class="map">
+  <div #mapContainer class="canvas"></div>
 
-<button class="map-img-btn right" aria-label="Next image" (click)="next()"></button>
+  @if (status() === 'loading') {
+    <p class="cover" role="status"><span class="spinner"></span>Loading the map</p>
+  } @else if (status() === 'failed') {
+    <div class="cover" role="alert">
+      <p>The map could not load. You can still look through the photos.</p>
+      <p class="choices">
+        <button type="button" class="btn btn--primary" (click)="start()">Try again</button>
+        <a class="btn" routerLink="/feed" [queryParams]="gallery.filter()">See photos</a>
+      </p>
+    </div>
+  } @else {
+    <button
+      type="button"
+      class="terrain"
+      role="switch"
+      aria-label="3D terrain"
+      title="3D terrain"
+      [attr.aria-checked]="terrainEnabled()"
+      (click)="toggleTerrain()"
+    >
+      <span [class.on]="!terrainEnabled()">2D</span>
+      <span [class.on]="terrainEnabled()">3D</span>
+    </button>
+    @if (terrainHint()) {
+      <p class="hint" role="status">Choose a photo or zoom in to see the terrain.</p>
+    }
+
+    @if (gallery.photos().length) {
+      <div class="steps">
+        <button
+          type="button"
+          aria-label="Previous photo"
+          (click)="gallery.stepMap(-1)"
+        >
+          <app-icon name="left" />
+        </button>
+        <p aria-live="polite">
+          @if (gallery.mapPhoto(); as photo) {
+            <span class="sr-only">{{ photo.place }}, photo</span>
+            <span class="sr-only">{{ gallery.mapIndex() + 1 }} of {{ gallery.photos().length }}</span>
+            <span aria-hidden="true">
+              <strong>{{ gallery.mapIndex() + 1 }}</strong> / {{ gallery.photos().length }}
+            </span>
+          } @else {
+            {{ count(gallery.photos().length) }}
+          }
+        </p>
+        <button
+          type="button"
+          aria-label="Next photo"
+          (click)="gallery.stepMap(1)"
+        >
+          <app-icon name="right" />
+        </button>
+      </div>
+    }
+  }
+</div>
