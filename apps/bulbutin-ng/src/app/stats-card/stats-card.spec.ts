@@ -8,12 +8,13 @@ describe('StatsCard', () => {
 
   beforeEach(async () => {
     await TestBed.configureTestingModule({
-      imports: [StatsCard]
-    })
-    .compileComponents();
+      imports: [StatsCard],
+    }).compileComponents();
 
     fixture = TestBed.createComponent(StatsCard);
     component = fixture.componentInstance;
+    fixture.componentRef.setInput('title', 'photos');
+    fixture.componentRef.setInput('value', 118);
     fixture.detectChanges();
   });
 

@@ -1,42 +1,62 @@
-<div class="stats-container">
-  <div class="totals-miles">
-    <app-stats-card title="Total Miles Traveled" [value]="distanceTraveled()"></app-stats-card>
+<div class="slab">
+  <h1 class="sr-only">Stats</h1>
+  <app-stats-card class="total" title="miles travelled so far" [value]="distanceTraveled()" />
+  <div class="figures">
+    <app-stats-card title="photos" [value]="totals().images" />
+    <app-stats-card title="countries" [value]="totals().countries" />
+    <app-stats-card title="US states, counting DC" [value]="totals().us" />
   </div>
+</div>
 
-  <div class="sub-totals">
-    <app-stats-card title="Photos" [value]="totals().images"></app-stats-card>
-    <app-stats-card title="Countries" [value]="totals().countries"></app-stats-card>
-    <app-stats-card title="States" [value]="totals().us"></app-stats-card>
-  </div>
+<p class="key">
+  <span class="dot" aria-hidden="true"></span>From here down, one blue dot is one photo. Pick a dot
+  to open it.
+</p>
 
-  <h2 class="section-head">Countries Visited</h2>
-  <div class="chart-container">
-    <app-country-chart></app-country-chart>
-  </div>
+<div class="charts">
+  <section class="half">
+    <h2>Countries visited</h2>
+    <app-country-chart />
+  </section>
 
-  <h2 class="section-head">States Visited</h2>
-  <div class="chart-container">
-    <app-state-chart></app-state-chart>
-  </div>
+  <section class="half">
+    <h2>States visited</h2>
+    <app-state-chart />
+  </section>
 
-  <h2 class="section-head">Camera Models</h2>
-  <div class="chart-container">
-    <app-model-chart></app-model-chart>
-  </div>
+  <section>
+    <h2>Altitudes climbed</h2>
+    <p class="about">
+      Feet above sea level, in the order he went. The dashed line is the average.
+      @if (withoutAltitude(); as count) {
+        {{ count }} photos have no altitude on file, so they are not shown here.
+      }
+    </p>
+    <dl>
+      <div>
+        <dt>Lowest</dt>
+        <dd>{{ altitude().min | number: '1.0-0' }} ft</dd>
+      </div>
+      <div>
+        <dt>Average</dt>
+        <dd>{{ altitude().average | number: '1.0-0' }} ft</dd>
+      </div>
+      <div>
+        <dt>Highest</dt>
+        <dd>{{ altitude().max | number: '1.0-0' }} ft</dd>
+      </div>
+    </dl>
+    <app-altitude-chart />
+  </section>
 
-  <h2 class="section-head">Altitudes Climbed</h2>
-  <div class="chart-container altitude-section">
-    <div class="altitude-totals">
-      <p><strong>Min:</strong> {{ altitude().min }} ft</p>
-      <p><strong>Max:</strong> {{ altitude().max | number: '1.0-0' }} ft</p>
-      <p><strong>Avg:</strong> {{ altitude().average | number: '1.0-0' }} ft</p>
-    </div>
-    <app-altitude-chart></app-altitude-chart>
-  </div>
+  <section>
+    <h2>Time of day</h2>
+    <p class="about">When each photo was taken, shown in your time zone.</p>
+    <app-time-chart />
+  </section>
 
-  <h2 class="section-head">Photo Time Patterns</h2>
-  <div class="chart-container">
-    <app-time-chart></app-time-chart>
-  </div>
-
+  <section>
+    <h2>Camera models</h2>
+    <app-model-chart />
+  </section>
 </div>

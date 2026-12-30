@@ -1,107 +1,141 @@
-/* You can add global styles to this file, and also import other style files */
 @use 'theme';
+@use '@fontsource-variable/anybody/wdth.css';
+@use 'mapbox-gl/dist/mapbox-gl.css';
 
-@use '@fontsource/pacifico';
-// Supports weights 200-800
-@use '@fontsource-variable/montserrat';
-
-/* Mapbox GL CSS */
-@import 'mapbox-gl/dist/mapbox-gl.css';
-
-:root {
-  --toolbar-bg: var(--primary-color);
-  --navbar-bg: var(--primary-color);
-  --header-clr: #ffffff;
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
 }
 
 html {
-  height: 100%;
-  overflow: hidden;
-  // Disable text selection globally
-  -webkit-user-select: none;
-  user-select: none;
-  // Disable callouts and context menus on iOS
-  -webkit-touch-callout: none;
-  // Disable tap highlight
-  -webkit-tap-highlight-color: transparent;
-  // Prevent zoom on iOS
-  touch-action: pan-x pan-y;
+  background: var(--page);
+  -webkit-text-size-adjust: 100%;
+  text-size-adjust: 100%;
+  scroll-padding-top: calc(var(--bar-height) + env(safe-area-inset-top, 0px));
+
+  // The photo view covers everything, so the page behind it must not scroll or shift
+  &.photo-open {
+    overflow: hidden;
+    background: oklch(var(--place-l) calc(var(--c) * var(--place-k)) var(--h));
+  }
+
+  &.keep-gutter {
+    scrollbar-gutter: stable;
+  }
 }
 
 body {
   margin: 0;
-  padding: 0;
-  height: 100%;
-  overflow: hidden;
-  font-family: var(--body-font);
-  font-weight: 400;
-  color: var(--text-color);
-
-  // Solid blue background that fills safe areas
-  background-color: var(--primary-color);
-
-  @media (prefers-color-scheme: dark) {
-    background-color: var(--primary-color-dark);
-  }
-
-  // Prevent iOS Safari bounce/overscroll
-  position: fixed;
-  width: 100%;
-  overscroll-behavior: none;
-  -webkit-overflow-scrolling: touch;
-
-  // Disable text selection
-  -webkit-user-select: none;
-  user-select: none;
-  // Disable callouts and context menus
-  -webkit-touch-callout: none;
-  // Prevent all zoom - only allow pan
-  touch-action: pan-x pan-y;
-}
-
-// Prevent any pull-to-refresh or bounce effects and disable interactions
-* {
-  overscroll-behavior: none;
-  // Disable text selection on all elements
-  -webkit-user-select: none;
-  user-select: none;
-  // Disable callouts on iOS
-  -webkit-touch-callout: none;
-  // Disable tap highlight
+  background: var(--page);
+  color: var(--ink);
+  font: 500 1rem/1.5 var(--body-font);
+  font-stretch: 100%;
   -webkit-tap-highlight-color: transparent;
-  // Prevent pinch zoom - only allow panning
-  touch-action: pan-x pan-y;
 }
 
-// Re-enable selection for input fields and text areas if needed
-input, textarea {
-  -webkit-user-select: text;
-  user-select: text;
-}
-
-h1 {
-  font-family: var(--header-font);
-}
-
- h2, h3, h4, h5, h6 {
-  font-family: var(--body-font);
-}
-
-h1, h2, h3, h4, h5, h6 {
+h1,
+h2,
+h3,
+p,
+dl,
+dd,
+figure {
   margin: 0;
-  color: var(--header-clr);
+}
+
+h1,
+h2,
+h3 {
+  font-family: var(--display-font);
+  font-weight: 800;
+  line-height: 0.95;
+  text-wrap: balance;
+}
+
+button {
+  font: inherit;
+  color: inherit;
+  letter-spacing: inherit;
 }
 
 a {
-  color: var(--link-color);
+  color: inherit;
 }
 
-// iOS-specific fixes for devices with notches/safe areas
-@supports (padding: max(0px)) {
-  body {
-    // Only add safe area padding to the sides, not top/bottom
-    // This prevents extra spacing on the toolbar
-    padding-left: env(safe-area-inset-left);
-    padding-right: env(safe-area-inset-right);
+:focus-visible {
+  outline: 3px solid var(--ink);
+  outline-offset: 3px;
+}
+
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: -1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+// Chart previews are attached to the body and have to clear the navigation
+.highcharts-tooltip-container {
+  z-index: 50 !important;
+}
+
+// The one button style. A solid slab of ink, like the paint on a sign.
+.slab-button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5em;
+  min-height: 44px;
+  padding: 0.55em 1em;
+  border: 2px solid var(--ink);
+  border-radius: 0;
+  background: transparent;
+  color: var(--ink);
+  font-weight: 700;
+  font-size: 0.9375rem;
+  line-height: 1.1;
+  text-decoration: none;
+  cursor: pointer;
+  touch-action: manipulation;
+
+  &:hover,
+  &[aria-pressed='true'] {
+    background: var(--ink);
+    color: var(--page);
+  }
+
+  &--solid {
+    background: var(--ink);
+    color: var(--page);
+
+    &:hover {
+      background: var(--page);
+      color: var(--ink);
+    }
+  }
+
+  &:disabled {
+    opacity: 0.45;
+    cursor: default;
+  }
+}
+
+// Anything painted in the colour of a place. Set --h and --c on the element.
+.place-field {
+  background-color: oklch(var(--place-l) calc(var(--c) * var(--place-k)) var(--h));
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
   }
 }

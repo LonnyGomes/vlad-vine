@@ -1,384 +1,109 @@
 import {
   Component,
-  OnInit,
-  OnDestroy,
   ElementRef,
-  viewChild,
-  inject,
+  Injector,
+  NgZone,
+  OnDestroy,
+  OnInit,
+  afterNextRender,
   computed,
   effect,
+  inject,
   signal,
+  untracked,
+  viewChild,
 } from '@angular/core';
+import { DecimalPipe } from '@angular/common';
 import mapboxgl from 'mapbox-gl';
-import { environment } from '../../environments/environment';
-import { ImageFeed } from '../services/image-feed';
+import type { LineString, Point } from 'geojson';
 import { ImageResult } from 'parse-photos';
+import { environment } from '../../environments/environment';
+import { DateFormatPipe } from '../pipes/date-format.pipe';
+import { ImageFeed } from '../services/image-feed';
+import { PlaceColour, colourOf, placeOf, spotOf } from '../services/journey';
+import { letterSign, portraitCrop } from '../services/layout';
+import { getCSSColor } from '../../utils/getCSSColor';
+import { prefersReducedMotion } from '../../utils/reducedMotion';
+import { buildMapStyle, routeLegs } from './map-style';
+
+const OVERVIEW_CENTRE: [number, number] = [-50, 32];
+const CLOSE_ZOOM = 12;
 
 @Component({
   selector: 'app-map',
-  imports: [],
+  imports: [DateFormatPipe, DecimalPipe],
   templateUrl: './map.html',
   styleUrl: './map.scss',
 })
 export class Map implements OnInit, OnDestroy {
   private imgFeed = inject(ImageFeed);
+  private zone = inject(NgZone);
   private mapContainer = viewChild.required<ElementRef<HTMLDivElement>>('mapContainer');
   private map?: mapboxgl.Map;
-  private currentPopup?: mapboxgl.Popup;
+  private marker?: mapboxgl.Marker;
   private darkModeQuery = window.matchMedia('(prefers-color-scheme: dark)');
-  terrainEnabled = signal<boolean>(false);
-  terrainButtonTitle = computed(() => (this.terrainEnabled() ? '3D' : '2D'));
+  private onColourScheme = () => this.map?.setStyle(this.style());
+  private windowWidth = signal(window.innerWidth);
+  private onResize = () => {
+    const turned = this.windowWidth() !== window.innerWidth;
+    this.windowWidth.set(window.innerWidth);
+    if (this.image()) {
+      if (turned) this.updateMapSelection();
+    } else if (this.map) {
+      this.map.resize();
+      this.map.jumpTo({ ...this.overview(), padding: this.padding(false) });
+    }
+  };
 
-  currentImageIndex = computed(
-    () => `${this.imgFeed.mapIndex() + 1} / ${this.imgFeed.images().length}`,
-  );
-  imageIsSelected = computed(() => this.imgFeed.mapIndex() !== -1);
+  readonly status = signal<'loading' | 'ready' | 'failed'>('loading');
+  readonly terrainEnabled = signal(false);
 
-  // Computed property to get the appropriate map style based on dark mode
-  private getMapStyle() {
-    return this.darkModeQuery.matches ? this.imgFeed.mbStyleDark : this.imgFeed.mbStyleLight;
-  }
+  readonly image = this.imgFeed.current;
+  readonly imageIsSelected = computed(() => !!this.image());
+  readonly position = computed(() => this.imgFeed.mapIndex() + 1);
+  readonly total = computed(() => this.imgFeed.images().length);
+  readonly place = computed(() => {
+    const image = this.image();
+    return image ? placeOf(image) : { title: '', region: '', flag: '', full: '' };
+  });
+  readonly colour = computed(() => {
+    const image = this.image();
+    return (image && this.imgFeed.stopOf(image)?.colour) ?? colourOf([]);
+  });
+  readonly sign = computed(() => {
+    const width = this.windowWidth();
+    const board = width >= 1000 ? 344 : width >= 700 ? 270 : width - 32;
+    return letterSign(this.place().title, board, width >= 1000 ? 60 : 38, 2);
+  });
 
   constructor() {
+    const injector = inject(Injector);
     effect(() => {
-      this.updateMapSelection();
-      // Precache next and previous thumbnails when map index changes
-      this.precacheNextThumbnails();
-    });
-
-    // Listen for dark mode changes and update map style
-    this.darkModeQuery.addEventListener('change', (e) => {
-      if (this.map) {
-        const newStyle = e.matches ? this.imgFeed.mbStyleDark : this.imgFeed.mbStyleLight;
-        this.map.setStyle(newStyle);
-
-        // Re-add terrain and image layer after style change
-        this.map.once('styledata', () => {
-          if (this.terrainEnabled()) {
-            this.addTerrain();
-          }
-          this.addImageRoute();
-          this.addImageLayer();
-        });
-      }
+      this.image();
+      // The card changes height with each photo, so measure the map after it has been drawn
+      afterNextRender(() => this.updateMapSelection(), { injector });
+      untracked(() => this.precacheNextThumbnails());
     });
   }
 
   ngOnInit() {
-    mapboxgl.accessToken = environment.mapboxAccessToken;
-
-    this.map = new mapboxgl.Map({
-      container: this.mapContainer().nativeElement,
-      style: this.getMapStyle(), // Use style based on dark mode
-      center: [-50, 0],
-      zoom: 0,
-      pitch: 0, // Start with angled perspective
-      bearing: 0, // Initial rotation
-    });
-
-    // Add navigation controls
-    this.map.addControl(new mapboxgl.NavigationControl());
-
-    // Load images and add markers
-    this.map.on('load', () => {
-      // Force map to resize to ensure it fits the container properly
-      // setTimeout(() => {
-      //   this.map?.resize();
-      // }, 100);
-
-      if (!this.imageIsSelected()) {
-        this.map!.zoomTo(1);
-        this.map!.panTo([-50, 30]); // prefer western hemisphere start
-      }
-
-      // Add Mapbox Terrain DEM source
-      if (this.map!.getSource('mapbox-dem')) {
-        this.map!.removeSource('mapbox-dem');
-      }
-
-      this.map?.addSource('mapbox-dem', {
-        type: 'raster-dem',
-        url: 'mapbox://mapbox.mapbox-terrain-dem-v1',
-        tileSize: 512,
-        maxzoom: 14,
-      });
-
-      if (this.terrainEnabled()) {
-        this.addTerrain();
-      }
-      this.addImageRoute();
-      this.addImageLayer();
-    });
+    this.darkModeQuery.addEventListener('change', this.onColourScheme);
+    window.addEventListener('resize', this.onResize);
+    this.start();
   }
 
-  updateMapSelection() {
-    const index = this.imgFeed.mapIndex();
-    const images = this.imgFeed.images();
-
-    const isDarkMode = this.darkModeQuery.matches;
-    const strokeColor = isDarkMode ? '#CCCCCC' : '#FFFFFF';
-
-    // Update selected circle color
-    if (this.map && this.map.getLayer('imagesLayer')) {
-      const selectedImageId = images[index]?.id ?? -1;
-      const primaryColor = this.getCssVariableValue('--primary-color');
-      const selectedColor = this.getCssVariableValue('--primary-color-dark');
-
-      this.map.setPaintProperty('imagesLayer', 'circle-stroke-color', [
-        'case',
-        ['==', ['get', 'id'], selectedImageId],
-        selectedColor,
-        strokeColor,
-      ]);
-
-      this.map.setPaintProperty('imagesLayer', 'circle-color', [
-        'case',
-        ['==', ['get', 'id'], selectedImageId],
-        strokeColor,
-        primaryColor,
-      ]);
-    }
-
-    // we don't want to zoom anywhere, -1 means no image selected
-    if (index == -1) {
-      return;
-    }
-
-    if (this.map && images[index]) {
-      const currentImage = images[index];
-      const { longitude, latitude } = currentImage;
-
-      this.map.flyTo({
-        center: [longitude, latitude],
-        zoom: 14,
-        pitch: 65, // Angle the camera (0-85 degrees)
-        bearing: 0, // Rotation (0-360 degrees)
-        essential: true,
-        // duration: 2500, // Smooth 2.5 second animation
-      });
-
-      // Open popup for the current image
-      this.openPopupForImage(currentImage);
-    }
+  ngOnDestroy() {
+    this.darkModeQuery.removeEventListener('change', this.onColourScheme);
+    window.removeEventListener('resize', this.onResize);
+    this.map?.remove();
   }
 
-  getCssVariableValue(varName: string): string {
-    const rootStyles = getComputedStyle(document.documentElement);
-    return rootStyles.getPropertyValue(varName).trim();
-  }
-
-  private addTerrain() {
-    if (!this.map) return;
-
-    // Set the terrain on the map with exaggeration for better visibility
-    this.map.setTerrain({
-      source: 'mapbox-dem',
-      exaggeration: 1.5, // Makes elevation changes more visible (1.0 = realistic)
-    });
-
-    // Configure fog/atmosphere settings
-    this.map.setFog({
-      range: [0.5, 10], // Fog starts at 0.5 and fully covers by distance 10
-      color: 'rgba(255, 255, 255, 0.5)', // Light fog color with transparency
-      'horizon-blend': 0.05, // Blend between sky and fog (0-1, lower = less blend)
-      'high-color': '#a8c8e0', // Color at high altitudes
-      'space-color': '#d4e4f0', // Sky color
-      'star-intensity': 0, // No stars (0-1)
-    });
-
-    // Add sky layer with better lighting for terrain
-    // this.map.addLayer({
-    //   id: 'sky',
-    //   type: 'sky',
-    //   paint: {
-    //     'sky-type': 'atmosphere',
-    //     'sky-atmosphere-sun': [0.0, 90.0], // Sun directly overhead for even lighting
-    //     'sky-atmosphere-sun-intensity': 10, // Reduced intensity for softer shadows
-    //   },
-    // });
-  }
-
-  private addImageLayer() {
-    const imageGeoJSON = this.imgFeed.imagePoints();
-
-    // Check if source already exists and remove it
-    if (this.map!.getSource('imagesSource')) {
-      this.map!.removeLayer('imagesLayer');
-      this.map!.removeSource('imagesSource');
-    }
-
-    this.map!.addSource('imagesSource', {
-      type: 'geojson',
-      data: imageGeoJSON,
-    });
-
-    // Get CSS variable values from the document
-    const primaryColor = this.getCssVariableValue('--primary-color');
-    const selectedColor = this.getCssVariableValue('--primary-color-dark') || '#1e40af'; // Darker blue fallback
-
-    // Determine stroke color based on dark mode
-    const isDarkMode = this.darkModeQuery.matches;
-    const strokeColor = isDarkMode ? '#CCCCCC' : '#FFFFFF';
-
-    // Get selected image ID (use -1 if no selection)
-    const selectedImageId = this.imgFeed.images()[this.imgFeed.mapIndex()]?.id ?? -1;
-
-    // Add a layer to render the points
-    this.map!.addLayer({
-      id: 'imagesLayer',
-      type: 'circle',
-      source: 'imagesSource',
-      paint: {
-        'circle-radius': 8,
-        'circle-color': [
-          'case',
-          ['==', ['get', 'id'], selectedImageId],
-          selectedColor,
-          primaryColor,
-        ],
-        'circle-stroke-width': 3,
-        'circle-stroke-color': strokeColor,
-        'circle-opacity': 0.9, // Slightly transparent to see map underneath
-        'circle-emissive-strength': 1,
-      },
-    });
-
-    // Add popup on click
-    this.map!.on('click', 'imagesLayer', (e) => {
-      const id = e.features?.[0].properties?.['id'] || '';
-      if (id) {
-        if (id !== this.imgFeed.images()[this.imgFeed.mapIndex()]?.id) {
-          // new image clicked
-          this.imgFeed.setMapIndexByImageId(Number(id));
-        } else {
-          // handle case where same image is clicked again
-          this.updateMapSelection();
-        }
-      }
-    });
-
-    // Change cursor on hover
-    this.map!.on('mouseenter', 'imagesLayer', () => {
-      this.map!.getCanvas().style.cursor = 'pointer';
-    });
-    this.map!.on('mouseleave', 'imagesLayer', () => {
-      this.map!.getCanvas().style.cursor = '';
-    });
-  }
-
-  private addImageRoute() {
-    const primaryColor = this.getCssVariableValue('--primary-color');
-    const routeGeoJSON = this.imgFeed.imageRoute();
-
-    // Check if source already exists and remove it
-    if (this.map!.getSource('imageRouteSource')) {
-      this.map!.removeLayer('imageRouteLayer');
-      this.map!.removeSource('imageRouteSource');
-    }
-
-    this.map!.addSource('imageRouteSource', {
-      type: 'geojson',
-      data: routeGeoJSON,
-    });
-
-    // Add a layer to render the route line
-    this.map!.addLayer({
-      id: 'imageRouteLayer',
-      type: 'line',
-      source: 'imageRouteSource',
-      layout: {
-        'line-join': 'round',
-        'line-cap': 'round',
-      },
-      paint: {
-        'line-color': primaryColor,
-        'line-width': 4,
-        'line-opacity': 0.8,
-        'line-emissive-strength': 1,
-        'line-dasharray': [2, 2],
-      },
-    });
-  }
-
-  private openPopupForImage(image: ImageResult) {
-    if (!this.map) return;
-
-    const { longitude, latitude, formattedName, geoName, imageThumb, altitude, timestamp, id } = image;
-    const title = formattedName || geoName || '';
-
-    // Format date as DD Mmm YYYY
-    const date = timestamp ? new Date(timestamp) : null;
-    const formattedDate = date
-      ? date.toLocaleDateString('en-US', {
-          day: '2-digit',
-          month: 'short',
-          year: 'numeric',
-        })
-      : '';
-
-    // Format altitude if it exists
-    const altitudeText = altitude ? `${Math.round(altitude).toLocaleString()} ft` : '';
-
-    if (longitude && latitude && imageThumb) {
-      // only create popup if it doesn't exist
-      if (!this.currentPopup) {
-        this.currentPopup = new mapboxgl.Popup({
-          maxWidth: '300px',
-          className: 'map-image-popup',
-          closeOnClick: false, // Keep popup open when navigating
-          altitude: 1,
-          anchor: 'bottom',
-        })
-          .on('close', () => {
-            this.currentPopup = undefined;
-          })
-          .addTo(this.map);
-      }
-
-      this.currentPopup.setLngLat([longitude, latitude]).setHTML(
-        `<div class="popup-container">
-            <img class="popup-image" src="${imageThumb}" alt="${title}" data-image-id="${id}" style="cursor: pointer;">
-            <div class="popup-title">${title}</div>
-            <div class="popup-metadata">
-              ${formattedDate ? `<div class="popup-date">${formattedDate}</div>` : ''}
-              ${altitudeText ? `<div class="popup-altitude"><img class="icon" src="/assets/icons/hugeicons_mountain.svg" alt="altitude">${altitudeText}</div>` : ''}
-            </div>
-          </div>`,
-      );
-
-      // Add click handler to open modal when clicking the popup image
-      setTimeout(() => {
-        const popupImage = document.querySelector('.popup-image[data-image-id="' + id + '"]');
-        if (popupImage) {
-          popupImage.addEventListener('click', () => {
-            this.imgFeed.openModal(id);
-          });
-        }
-      }, 0);
-    }
-  }
-
-  private precacheNextThumbnails() {
-    const images = this.imgFeed.images();
-    const currentIndex = this.imgFeed.mapIndex();
-
-    if (currentIndex === -1 || images.length === 0) return;
-
-    // Precache next image
-    const nextIndex = (currentIndex + 1) % images.length;
-    const nextImage = images[nextIndex];
-    if (nextImage?.imageThumb) {
-      const nextImg = new Image();
-      nextImg.src = nextImage.imageThumb;
-    }
-
-    // Precache previous image
-    const prevIndex = currentIndex === 0 ? images.length - 1 : currentIndex - 1;
-    const prevImage = images[prevIndex];
-    if (prevImage?.imageThumb) {
-      const prevImg = new Image();
-      prevImg.src = prevImage.imageThumb;
-    }
+  retry() {
+    this.marker?.remove();
+    this.marker = undefined;
+    this.map?.remove();
+    this.map = undefined;
+    this.start();
   }
 
   next() {
@@ -389,30 +114,246 @@ export class Map implements OnInit, OnDestroy {
     this.imgFeed.prevMapIndex();
   }
 
-  ngOnDestroy() {
-    // Clean up event listener
-    this.darkModeQuery.removeEventListener('change', () => {});
-    this.map?.remove();
+  open() {
+    const image = this.image();
+    if (image) this.imgFeed.openModal(image.id);
+  }
+
+  /** Lets go of the photo and pulls back until the whole globe is in view. */
+  showAll() {
+    this.imgFeed.clearSelection();
+    this.move({ ...this.overview(), pitch: 0, bearing: 0, padding: this.padding(false) });
+  }
+
+  zoom(step: number) {
+    this.map?.zoomTo(this.map.getZoom() + step, {
+      duration: prefersReducedMotion() ? 0 : 300,
+    });
   }
 
   toggleTerrain() {
     if (!this.map) return;
+    const enabled = !this.terrainEnabled();
+    this.terrainEnabled.set(enabled);
+    this.map.setTerrain(enabled ? { source: 'dem', exaggeration: 1.5 } : null);
+    this.map.setFog({ ...this.map.getFog(), range: enabled ? [1, 11] : [10, 20] });
+    for (const layer of ['hills', 'contours']) {
+      this.map.setLayoutProperty(layer, 'visibility', enabled ? 'visible' : 'none');
+    }
+    if (this.imageIsSelected()) this.updateMapSelection();
+  }
 
-    const currentTerrain = this.map.getTerrain();
-    if (this.terrainEnabled()) {
-      this.map.setTerrain(null);
-      this.terrainEnabled.set(false);
-    } else {
-      if (currentTerrain) {
-        this.map.setTerrain(null);
-      }
-      this.terrainEnabled.set(true);
+  private start() {
+    if (!environment.mapboxAccessToken) {
+      this.status.set('failed');
+      return;
+    }
+    this.status.set('loading');
+    mapboxgl.accessToken = environment.mapboxAccessToken;
+
+    try {
+      this.map = new mapboxgl.Map({
+        container: this.mapContainer().nativeElement,
+        style: this.style(),
+        ...this.overview(),
+        attributionControl: false,
+        // The card takes the bottom left corner on wide screens
+        logoPosition: this.windowWidth() < 700 ? 'bottom-left' : 'top-left',
+      });
+    } catch {
+      // No WebGL
+      this.status.set('failed');
+      return;
     }
 
-    if (currentTerrain) {
-      this.map.setTerrain(null);
-    } else {
-      this.addTerrain();
+    const map = this.map;
+    map.setPadding(this.padding(false));
+    map.addControl(new mapboxgl.AttributionControl({ compact: true }), 'bottom-right');
+    map.on('load', () => {
+      // Mapbox also reports a load when the world itself could not be fetched
+      if (this.status() === 'failed') return;
+      this.status.set('ready');
+      this.updateMapSelection();
+    });
+    map.on('error', (event) => {
+      const { sourceId, tile } = event as unknown as { sourceId?: string; tile?: unknown };
+      const world = sourceId === 'streets' && !tile;
+      const code = (event.error as { status?: number } | undefined)?.status;
+      if (this.status() === 'loading' && (code === 401 || code === 403 || world)) {
+        this.zone.run(() => this.status.set('failed'));
+      }
+    });
+    map.on('click', (event) => this.pick(event.point));
+    map.on('mousemove', (event) => {
+      map.getCanvas().style.cursor = this.dotsNear(event.point, 4).length ? 'pointer' : '';
+    });
+  }
+
+  private style() {
+    const countryPhotos: Record<string, ImageResult[]> = {};
+    for (const image of this.imgFeed.images()) {
+      if (image.countryCode !== 'XX') (countryPhotos[image.countryCode] ??= []).push(image);
+    }
+    const countries = new globalThis.Map<string, PlaceColour>(
+      Object.entries(countryPhotos).map(([code, images]) => [code, colourOf(images)]),
+    );
+    const route = this.imgFeed.imageRoute().geometry as LineString;
+    return buildMapStyle(
+      {
+        dark: this.darkModeQuery.matches,
+        blue: getCSSColor('--primary-color'),
+        onBlue: getCSSColor('--on-primary'),
+        page: getCSSColor('--page'),
+        ink: getCSSColor('--ink'),
+      },
+      { points: this.imgFeed.imagePoints(), route: routeLegs(route.coordinates), countries },
+      this.terrainEnabled(),
+    );
+  }
+
+  /** The zoom at which the globe just fits the container. */
+  private overview() {
+    const { clientWidth, clientHeight } = this.mapContainer().nativeElement;
+    const { top, left, bottom } = this.padding(false);
+    const size = Math.max(180, Math.min(clientWidth - left, clientHeight - top - bottom)) * 0.78;
+    return { center: OVERVIEW_CENTRE, zoom: Math.log2((size * Math.PI) / 512) };
+  }
+
+  /** Keeps the selected spot clear of the card and leaves headroom for the portrait. */
+  private padding(selected: boolean) {
+    const { clientWidth, clientHeight } = this.mapContainer().nativeElement;
+    const overlaid = this.windowWidth() >= 700;
+    const tall = clientHeight > clientWidth;
+    return {
+      // Clear of the tools when the whole globe is showing, or room for the portrait
+      top: selected ? Math.min(150, clientHeight * 0.42) : 48,
+      right: 0,
+      bottom: overlaid && tall ? 260 : 0,
+      left: overlaid && !tall ? Math.min(400, clientWidth * 0.44) : 0,
+    };
+  }
+
+  private move(camera: mapboxgl.CameraOptions & { padding?: mapboxgl.PaddingOptions }) {
+    if (!this.map || this.status() !== 'ready') return;
+    if (prefersReducedMotion()) this.map.jumpTo(camera);
+    else this.map.flyTo({ ...camera, maxDuration: 4500 });
+  }
+
+  private updateMapSelection() {
+    if (!this.map || this.status() !== 'ready') return;
+    const image = this.image();
+    this.marker?.remove();
+    this.marker = undefined;
+    this.map.resize();
+    if (!image) return;
+
+    this.marker = new mapboxgl.Marker({ element: this.portrait(image), anchor: 'bottom' })
+      .setLngLat([image.longitude, image.latitude])
+      .addTo(this.map);
+    this.move({
+      center: [image.longitude, image.latitude],
+      zoom: CLOSE_ZOOM,
+      pitch: this.terrainEnabled() ? 65 : 0,
+      bearing: 0,
+      padding: this.padding(true),
+    });
+  }
+
+  /** The popup: the dot opened up to show his face. Opens the photo. */
+  private portrait(image: ImageResult): HTMLElement {
+    const button = document.createElement('button');
+    button.type = 'button';
+    button.className = 'him-marker';
+    button.setAttribute('aria-label', `Open photo: ${placeOf(image).full}`);
+    const face = document.createElement('span');
+    const crop = portraitCrop(spotOf(image), 0.3, 3);
+    face.style.backgroundImage = `url("${image.imageThumb}")`;
+    face.style.backgroundSize = crop.size;
+    face.style.backgroundPosition = crop.position;
+    button.append(face);
+    button.addEventListener('click', (event) => {
+      event.stopPropagation();
+      this.zone.run(() => this.imgFeed.openModal(image.id));
+    });
+    return button;
+  }
+
+  private dotsNear(point: mapboxgl.Point, reach: number) {
+    if (!this.map?.getLayer('dots')) return [];
+    return this.map.queryRenderedFeatures(
+      [
+        [point.x - reach, point.y - reach],
+        [point.x + reach, point.y + reach],
+      ],
+      { layers: ['dots'] },
+    );
+  }
+
+  /** Selects the dot under the finger, with enough slack for a 44 px target. */
+  private pick(point: mapboxgl.Point) {
+    const map = this.map;
+    if (!map) return;
+    const distance = (feature: { geometry: unknown }) => {
+      const at = map.project((feature.geometry as Point).coordinates as [number, number]);
+      return Math.hypot(at.x - point.x, at.y - point.y);
+    };
+    const [nearest] = this.dotsNear(point, 14).sort((a, b) => distance(a) - distance(b));
+    if (!nearest) return;
+
+    const group = nearest.properties?.['cluster_id'];
+    if (group === undefined) {
+      this.select(Number(nearest.properties?.['id']));
+      return;
+    }
+    const source = map.getSource('photos') as mapboxgl.GeoJSONSource;
+    source.getClusterLeaves(group, 500, 0, (error, leaves) => {
+      if (error || !leaves?.length) return;
+      this.zone.run(() => this.openGroup(leaves as { geometry: Point; properties: unknown }[]));
+    });
+  }
+
+  /** Zooms in on a group, or steps through it when its photos were all taken in one spot. */
+  private openGroup(leaves: { geometry: Point; properties: unknown }[]) {
+    const map = this.map!;
+    const bounds = new mapboxgl.LngLatBounds();
+    for (const leaf of leaves) bounds.extend(leaf.geometry.coordinates as [number, number]);
+    const spread = Math.max(
+      bounds.getEast() - bounds.getWest(),
+      bounds.getNorth() - bounds.getSouth(),
+    );
+    if (spread > 0.01 && map.getZoom() < 15) {
+      map.fitBounds(bounds, {
+        padding: { ...this.padding(false), top: 80, right: 60, bottom: 60 },
+        maxZoom: 15.5,
+        duration: prefersReducedMotion() ? 0 : 1200,
+      });
+      return;
+    }
+    const ids = leaves
+      .map((leaf) => Number((leaf.properties as { id: number }).id))
+      .sort((a, b) => this.indexOf(a) - this.indexOf(b));
+    const current = ids.indexOf(this.image()?.id ?? -1);
+    this.select(ids[(current + 1) % ids.length]);
+  }
+
+  private indexOf(id: number) {
+    return this.imgFeed.images().findIndex((image) => image.id === id);
+  }
+
+  private select(id: number) {
+    this.zone.run(() => {
+      if (id === this.image()?.id) this.updateMapSelection();
+      else this.imgFeed.setMapIndexByImageId(id);
+    });
+  }
+
+  private precacheNextThumbnails() {
+    const images = this.imgFeed.images();
+    const index = this.imgFeed.mapIndex();
+    if (index === -1) return;
+    for (const step of [1, -1]) {
+      const neighbour = images[(index + step + images.length) % images.length];
+      if (neighbour?.imageThumb) new Image().src = neighbour.imageThumb;
     }
   }
 }

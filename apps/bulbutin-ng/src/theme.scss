@@ -1,26 +1,47 @@
+// Blue belongs to Bulbutin. Apart from the focus-free dots, line and slabs that stand for him,
+// nothing on the site is allowed to be blue. Every other colour comes from the places he has been
+// (see services/spots.ts) and only its lightness is set here, so text contrast never changes.
 :root {
-  --primary-color: #3498db;
-  --primary-color-dark: #2574a9; // Darker version for gradient
-  --secondary-color: #2ecc71;
-  --background-color: #f0f2f5;
-  --text-color: #333333;
-  --toolbar-height: 60px; // Reduced for mobile
-  --navbar-height: 60px;
-  --icon-filter: brightness(0); // Black icons for light mode
-  --body-font: 'Montserrat Variable', sans-serif;
-  --header-font:'Pacifico', cursive;
-  --link-color: var(--text-color);
-  --default-radius: 16px;
+  color-scheme: light dark;
 
-  // Dark mode
+  --primary-color: #3498db;
+  --on-primary: #0b0906;
+
+  --page: #ffffff;
+  --ink: #16120e;
+  --ink-soft: #57504a;
+  --rule: #8a8178;
+  --field: #ece9e5;
+  --place-l: 0.875;
+  --place-k: 1;
+
+  --display-font: 'Anybody Variable', 'Arial Black', sans-serif;
+  --body-font: 'Anybody Variable', system-ui, sans-serif;
+
+  // Set by the shell: a bar across the top on phones, a column on the left elsewhere.
+  --bar-height: 56px;
+  --rail-width: 0px;
+
   @media (prefers-color-scheme: dark) {
     --primary-color: #2980b9;
-    --primary-color-dark: #1f618d; // Darker version for gradient
-    --secondary-color: #27ae60;
-    --background-color: #383838;
-    // --background-color: #1b1d23;
-    --text-color: #f0f0f0;
-    --icon-filter: brightness(0) invert(1); // White icons for dark mode
-    --link-color: var(--text-color);
+    --on-primary: #000000;
+
+    --page: #161310;
+    --ink: #f7f2eb;
+    --ink-soft: #bdb4a9;
+    --rule: #857c72;
+    --field: #2b2723;
+    --place-l: 0.3;
+    --place-k: 0.72;
+  }
+
+  // Wide enough, or a phone on its side: the bar becomes a rail.
+  @media (min-width: 700px) {
+    --bar-height: 0px;
+    --rail-width: calc(96px + env(safe-area-inset-left, 0px));
+  }
+
+  @media (min-width: 1200px) and (min-height: 560px) {
+    --rail-width: 216px;
   }
 }

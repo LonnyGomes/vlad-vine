@@ -1,38 +1,36 @@
-<div class="image-card">
-  <img
-    class="image"
-    [ngSrc]="image().image"
-    [width]="600"
-    [height]="600"
-    [priority]="false"
-    decoding="async"
-    [alt]="image().formattedName || 'Bulbutin photo'"
-    (click)="showFullImage(image())"
-    style="cursor: pointer;"
-  />
-  <div class="info">
-    <div class="location-time">
-      <div class="country-info" >
-          <span class="flag" [innerHTML]="image().flag"></span>
-        <a class="link-overlay" href="javascript:void(0)" (click)="showImageOnMap(image())">
-          <span [innerHTML]="image().formattedName"></span>
-        </a>
-      </div>
-      <div class="timestamp">
-        <img class="icon" src="/assets/icons/mdi-light_clock.svg">
-        <span class="date">{{ image().timestamp | dateFormat }}</span>
-      </div>
-    </div>
-    <div class="metadata">
-      <div class="distance">
-        <img class="icon" src="/assets/icons/octicon_milestone-24.svg">
-        <span>{{ image().distance | number:'1.0-0' }} miles </span>
-      </div>
-      <div class="altitude">
-        @if (image().altitude) {
-        <img class="icon" src="/assets/icons/hugeicons_mountain.svg">
-        <span>{{ image().altitude | number:'1.0-0' }} feet</span>
-        }
-      </div>
-    </div>
-</div>
+<button
+  type="button"
+  class="tile place-field"
+  [attr.data-photo-id]="image().id"
+  [attr.aria-label]="label()"
+  [style.--dot-x.%]="(crop().dot?.x ?? 0.5) * 100"
+  [style.--dot-y.%]="(crop().dot?.y ?? 0.5) * 100"
+  (click)="open()"
+>
+  @if (crop().dot; as dot) {
+    <span class="him" [style.width.%]="dot.r * 200" aria-hidden="true"></span>
+  }
+  @if (failed()) {
+    <span class="failed">Photo didn’t load</span>
+  } @else {
+    <img
+      [src]="image().imageThumb"
+      width="600"
+      height="600"
+      [loading]="eager() ? 'eager' : 'lazy'"
+      [attr.fetchpriority]="eager() ? 'high' : null"
+      decoding="async"
+      alt=""
+      [class.loaded]="loaded()"
+      [style.object-position]="crop().posX + '% ' + crop().posY + '%'"
+      (load)="loaded.set(true)"
+      (error)="failed.set(true)"
+    />
+  }
+  <span class="tag place-field" [class]="corner()">
+    <span>{{ image().timestamp | date: 'd MMM y, HH:mm' }}</span>
+    @if (image().altitude != null) {
+      <span>alt. {{ image().altitude | number: '1.0-0' }} ft</span>
+    }
+  </span>
+</button>

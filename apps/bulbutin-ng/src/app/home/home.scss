@@ -1,21 +1,24 @@
-.layout {
-  display: flex;
-  flex-direction: column;
-  height: 100vh;
-  height: 100dvh; // Dynamic viewport height for iOS
-  width: 100%;
-  overflow: hidden;
-  position: relative;
-  background: transparent; // Let body background show through
+:host {
+  display: block;
 }
 
-.content {
-  flex: 1;
-  overflow-y: auto;
-  overflow-x: hidden;
-  -webkit-overflow-scrolling: touch;
-  overscroll-behavior-y: contain;
-  position: relative;
-  // Prevent iOS Safari from adding extra space
-  min-height: 0;
+main {
+  margin-left: var(--rail-width);
+  outline: none;
+}
+
+.skip {
+  position: fixed;
+  top: 0;
+  left: 0;
+  z-index: 60;
+  padding: 0.8rem 1.2rem;
+  background: var(--ink);
+  color: var(--page);
+  font-weight: 700;
+  transform: translateY(-110%);
+
+  &:focus {
+    transform: none;
+  }
 }

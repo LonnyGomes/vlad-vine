@@ -20,4 +20,11 @@ describe('Stats', () => {
   it('should create', () => {
     expect(component).toBeTruthy();
   });
+
+  it('should say how many photos the altitude chart leaves out', () => {
+    expect(component.withoutAltitude()).toBeGreaterThan(0);
+    expect(fixture.nativeElement.textContent).toContain(
+      `${component.withoutAltitude()} photos have no altitude on file`,
+    );
+  });
 });

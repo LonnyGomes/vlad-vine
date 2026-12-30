@@ -1,8 +1,9 @@
-import { Injectable, signal } from '@angular/core';
+import { Injectable, computed, signal } from '@angular/core';
 import { Feature, FeatureCollection } from 'geojson';
 // Import directly from parse-photos static JSON export
 import { imageDataResultsJSON, genGeoJSONPoints, genGeoJSONRoute } from 'parse-photos/shared';
 import { CountryInfo, ImageDataResults, ImageResult, Stats } from 'parse-photos/types';
+import { Stop, buildStops } from './journey';
 
 @Injectable({
   providedIn: 'root',
@@ -32,8 +33,14 @@ export class ImageFeed {
   readonly mapIndex = signal<number>(-1);
   readonly modalOpen = signal<boolean>(false);
 
-  mbStyleLight = 'mapbox://styles/uknowho/cmhq41w0s009101s54ierbhb1';
-  mbStyleDark = 'mapbox://styles/uknowho/cmi1csaap00g001s1g4rjfiqp';
+  /** The photo the map or the photo view is on, if any. */
+  readonly current = computed<ImageResult | undefined>(() => this.images()[this.mapIndex()]);
+  /** Photos grouped by place, newest first. */
+  readonly stops = computed(() => buildStops(this.images(), this.stats().distanceTraveled));
+  readonly furthest = computed(() => Math.max(1, ...this.images().map((image) => image.distance)));
+  /** The stop being read in the feed. Null on the other pages. */
+  readonly readingStop = signal<Stop | null>(null);
+
   photosPath = '/assets/bulbutin-images';
   uploadUrl = 'https://github.com/LonnyGomes/vlad-vine/blob/main/packages/parse-photos/UPLOAD.md';
 
@@ -50,8 +57,9 @@ export class ImageFeed {
   }
 
   prevMapIndex() {
-    const currentIndex = this.mapIndex();
     const imagesLength = this.images().length;
+    // With nothing selected, "previous" starts from the end of the list
+    const currentIndex = Math.max(0, this.mapIndex());
     const prevIndex = (currentIndex - 1 + imagesLength) % imagesLength;
     this.mapIndex.update(() => prevIndex);
   }
@@ -63,6 +71,14 @@ export class ImageFeed {
 
   closeModal() {
     this.modalOpen.set(false);
+  }
+
+  clearSelection() {
+    this.mapIndex.set(-1);
+  }
+
+  stopOf(image: ImageResult): Stop | undefined {
+    return this.stops().find((stop) => stop.images.includes(image));
   }
 
   setMapIndexByImageId(index: number) {
@@ -85,7 +101,7 @@ export class ImageFeed {
       ...curImg,
       image: `${this.photosPath}/${curImg.image}`,
       imageThumb: `${this.photosPath}/${curImg.imageThumb}`,
-      timestamp: new Date(curImg.timestamp).toLocaleString(),
+      timestamp: new Date(curImg.timestamp),
     })) as ImageResult[];
     const filerUnknownCountries = (countries: CountryInfo[]) =>
       countries.filter((ctry) => ctry.countryCode !== 'XX');

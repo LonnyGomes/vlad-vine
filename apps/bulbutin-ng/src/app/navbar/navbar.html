@@ -1,4 +1,23 @@
-<div class="navbar-container">
-  <h1>VladVine</h1>
-  <span class="upload-btn" (click)="goToUpload()"><img class="btn" src="/assets/icons/mdi_github.svg" alt="upload"></span>
-</div>
+<header class="bar">
+  <a class="mark" routerLink="/feed" aria-label="VladVine, home">
+    <span class="word" aria-hidden="true">Vlad<wbr />V<span class="i">ı</span>ne</span>
+  </a>
+
+  <nav aria-label="Main">
+    <a routerLink="/feed" routerLinkActive="active" ariaCurrentWhenActive="page">Photos</a>
+    <a routerLink="/map" routerLinkActive="active" ariaCurrentWhenActive="page">Map</a>
+    <a routerLink="/stats" routerLinkActive="active" ariaCurrentWhenActive="page">Stats</a>
+  </nav>
+
+  @if (reading(); as stop) {
+    <div class="odometer" aria-hidden="true">
+      <span class="digits">{{ stop.odometer | number: '1.0-0' }}</span>
+      <span class="unit">miles travelled by {{ stop.images[0].timestamp | date: 'MMM y' }}</span>
+    </div>
+  }
+
+  <a class="upload" [href]="uploadUrl" aria-label="Add a photo: how to upload, on GitHub">
+    <span class="plus" aria-hidden="true">+</span>
+    <span class="words" aria-hidden="true">Add a photo</span>
+  </a>
+</header>

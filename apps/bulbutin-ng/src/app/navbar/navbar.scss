@@ -1,49 +1,270 @@
+.bar {
+  position: sticky;
+  top: 0;
+  display: flex;
+  align-items: center;
+  height: calc(var(--bar-height) + env(safe-area-inset-top, 0px));
+  padding: env(safe-area-inset-top, 0px) 0 0 12px;
+  background: var(--page);
+}
+
 :host {
   display: block;
-  background-color: var(--primary-color);
-  flex-shrink: 0; // Don't shrink in flex layout
-  z-index: 100;
+  position: sticky;
+  top: 0;
+  z-index: 40;
+}
+
+a {
+  text-decoration: none;
+}
+
+.mark {
+  display: flex;
+  align-items: center;
+  min-height: 44px;
+  margin-right: auto;
+}
+
+.word {
+  font-size: 1.1875rem;
+  font-weight: 900;
+  font-stretch: 112%;
+  line-height: 0.86;
+  letter-spacing: -0.02em;
+}
+
+// The dot on the i is him
+.i {
   position: relative;
 
-  // Extend into top safe area (notch)
-  padding-top: env(safe-area-inset-top);
-
-  // Neumorphic effect - soft shadow on bottom
-  box-shadow:
-    0 4px 6px rgba(0, 0, 0, 0.15),
-    0 1px 3px rgba(0, 0, 0, 0.1),
-    inset 0 -1px 0 rgba(255, 255, 255, 0.1);
-
-  @media (prefers-color-scheme: dark) {
-    background-color: var(--primary-color-dark);
-    box-shadow:
-      0 4px 6px rgba(0, 0, 0, 0.3),
-      0 1px 3px rgba(0, 0, 0, 0.2),
-      inset 0 -1px 0 rgba(255, 255, 255, 0.05);
+  &::before {
+    content: '';
+    position: absolute;
+    left: 50%;
+    bottom: 0.8em;
+    width: 0.34em;
+    height: 0.34em;
+    border-radius: 50%;
+    background: var(--primary-color);
+    transform: translateX(-50%);
   }
 }
 
-.navbar-container {
+nav {
   display: flex;
-  justify-content: center;
-  align-items: center;
-  height: var(--navbar-height);
-  position: relative;
 
-  h1 {
-    margin: 0;
-  }
-
-  .upload-btn {
-    position: absolute;
-    right: 16px;
+  a {
+    position: relative;
     display: flex;
     align-items: center;
-  }
+    min-width: 44px;
+    height: 48px;
+    padding: 0 9px;
+    justify-content: center;
+    font-size: 0.9375rem;
+    font-weight: 600;
+    color: var(--ink-soft);
 
-  .btn {
-    cursor: pointer;
-    width: 36px;
+    &:hover {
+      color: var(--ink);
+    }
+
+    &.active {
+      color: var(--ink);
+      font-weight: 850;
+
+      // You are here
+      &::after {
+        content: '';
+        position: absolute;
+        bottom: 1px;
+        left: 50%;
+        width: 10px;
+        height: 10px;
+        margin-left: -5px;
+        border-radius: 50%;
+        background: var(--primary-color);
+      }
+    }
   }
 }
 
+.upload {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 44px;
+  height: 44px;
+  margin-right: 4px;
+
+  .plus {
+    font-size: 2rem;
+    font-weight: 800;
+    line-height: 1;
+  }
+
+  .words {
+    display: none;
+  }
+}
+
+.odometer {
+  display: none;
+}
+
+@media (max-width: 359px) {
+  .bar {
+    padding-left: 8px;
+  }
+
+  .word {
+    font-size: 1rem;
+  }
+
+  nav a {
+    padding: 0 5px;
+    font-size: 0.875rem;
+  }
+
+  .upload {
+    margin-right: 0;
+  }
+}
+
+// The rail. Home is mile zero, and everything on the page starts from its edge.
+@media (min-width: 700px) {
+  :host {
+    position: fixed;
+    inset: 0 auto 0 0;
+    width: var(--rail-width);
+  }
+
+  .bar {
+    flex-direction: column;
+    align-items: stretch;
+    height: 100%;
+    padding: 20px 10px 14px calc(10px + env(safe-area-inset-left, 0px));
+    border-right: 3px solid var(--ink);
+  }
+
+  .mark {
+    margin: 0 0 22px;
+    padding-left: 4px;
+  }
+
+  .word {
+    width: min-content;
+    font-size: 1.4375rem;
+  }
+
+  nav {
+    flex-direction: column;
+
+    a {
+      justify-content: flex-start;
+      height: 46px;
+      padding: 0 4px;
+      font-size: 1.0625rem;
+
+      &.active::after {
+        bottom: 0;
+        left: 4px;
+        margin: 0;
+      }
+    }
+  }
+
+  .upload {
+    width: auto;
+    margin: auto 0 0;
+    padding: 6px 4px;
+    justify-content: flex-start;
+
+    .plus {
+      display: none;
+    }
+
+    .words {
+      display: block;
+      font-size: 0.875rem;
+      font-weight: 700;
+      line-height: 1.15;
+      text-decoration: underline;
+      text-decoration-thickness: 2px;
+      text-underline-offset: 3px;
+    }
+  }
+}
+
+@media (min-width: 1200px) and (min-height: 560px) {
+  .bar {
+    padding: 28px 20px 24px 24px;
+  }
+
+  .mark {
+    margin-bottom: 40px;
+    padding: 0;
+  }
+
+  .word {
+    width: auto;
+    font-size: 1.75rem;
+    font-stretch: 125%;
+    white-space: nowrap;
+  }
+
+  nav a {
+    height: 56px;
+    padding: 0;
+    font-size: 1.75rem;
+    font-weight: 700;
+    transition: padding 0.25s ease;
+
+    &.active {
+      padding-left: 30px;
+
+      &::after {
+        bottom: calc(50% - 10px);
+        left: 0;
+        width: 20px;
+        height: 20px;
+      }
+    }
+  }
+
+  .odometer {
+    display: block;
+    margin-top: auto;
+
+    .digits {
+      display: block;
+      font-size: 2.125rem;
+      font-weight: 850;
+      font-stretch: 110%;
+      font-variant-numeric: tabular-nums;
+      line-height: 1;
+    }
+
+    .unit {
+      display: block;
+      margin-top: 6px;
+      font-size: 0.875rem;
+      line-height: 1.3;
+      color: var(--ink-soft);
+    }
+  }
+
+  .upload {
+    margin-top: 28px;
+    padding: 0;
+
+    .words {
+      font-size: 1rem;
+    }
+  }
+
+  .bar:not(:has(.odometer)) .upload {
+    margin-top: auto;
+  }
+}

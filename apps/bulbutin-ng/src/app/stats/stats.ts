@@ -19,6 +19,10 @@ export class Stats {
   countries = computed(() => this.imgFeed.stats().countries);
   states = computed(() => this.imgFeed.stats().states);
   altitude = computed(() => this.imgFeed.stats().altitude);
+  /** Photos the altitude chart has to leave out. */
+  withoutAltitude = computed(
+    () => this.imgFeed.images().filter((image) => image.altitude == null).length,
+  );
   totals = computed(() => this.imgFeed.stats().totals);
   distanceTraveled = computed(() => this.imgFeed.stats().distanceTraveled);
 }

@@ -1,88 +1,128 @@
-@if (imageFeed.modalOpen() && currentImage) {
-<div class="photo-modal">
-  <!-- Backdrop -->
-  <div class="photo-modal__backdrop" (click)="onBackdropClick($event)">
-    <!-- Container -->
+<dialog
+  #dialog
+  class="photo place-field"
+  aria-labelledby="photo-place"
+  [style.--h]="colour().h"
+  [style.--c]="colour().c"
+  (close)="closeModal()"
+  (keydown)="onKeydown($event)"
+>
+  @if (imageFeed.modalOpen() && image(); as photo) {
     <div
-      class="photo-modal__container"
-      [class.photo-modal__container--mobile]="isMobile()"
-      [class.photo-modal__container--desktop]="!isMobile()"
-      (click)="onBackdropClick($event)"
+      class="stage"
+      (touchstart)="onTouchStart($event)"
+      (touchend)="onTouchEnd($event)"
+      (touchcancel)="touch = null"
     >
-      <!-- Close button -->
-      <button
-        class="photo-modal__close"
-        (click)="closeModal()"
-        aria-label="Close modal"
-      >
-        <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-          <line x1="18" y1="6" x2="6" y2="18"></line>
-          <line x1="6" y1="6" x2="18" y2="18"></line>
-        </svg>
-      </button>
-
-      <!-- Image wrapper with touch handlers -->
-      <div
-        class="photo-modal__image-wrapper"
-        (touchstart)="onTouchStart($event)"
-        (touchend)="onTouchEnd($event)"
-      >
-        <!-- Navigation buttons -->
-        <button
-          class="photo-modal__nav-button photo-modal__nav-button--left"
-          (click)="prevImage()"
-          aria-label="Previous photo"
-        >
-          <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-            <polyline points="15 18 9 12 15 6"></polyline>
-          </svg>
-        </button>
-
-        <!-- Image -->
-        <img
-          class="photo-modal__image"
-          [src]="currentImage.image"
-          [alt]="currentImage.formattedName || 'Bulbutin photo'"
-        />
-
-        <button
-          class="photo-modal__nav-button photo-modal__nav-button--right"
-          (click)="nextImage()"
-          aria-label="Next photo"
-        >
-          <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-            <polyline points="9 18 15 12 9 6"></polyline>
-          </svg>
-        </button>
-      </div>
-
-      <!-- Metadata -->
-      <div class="photo-modal__metadata">
-        <div class="photo-modal__location">
-          <span class="photo-modal__flag" [innerHTML]="currentImage.flag"></span>
-          <span class="photo-modal__location-name" [innerHTML]="currentImage.formattedName"></span>
-        </div>
-
-        <div class="photo-modal__details">
-          <div class="photo-modal__detail">
-            <img class="photo-modal__icon" src="/assets/icons/mdi-light_clock.svg">
-            <span>{{ currentImage.timestamp | dateFormat }}</span>
-          </div>
-
-          <div class="photo-modal__detail">
-            <img class="photo-modal__icon" src="/assets/icons/octicon_milestone-24.svg">
-            <span>{{ currentImage.distance | number:'1.0-0' }} miles</span>
-          </div>
-
-          @if (currentImage.altitude) {
-          <div class="photo-modal__detail">
-            <img class="photo-modal__icon" src="/assets/icons/hugeicons_mountain.svg">
-            <span>{{ currentImage.altitude | number:'1.0-0' }} feet</span>
-          </div>
+      <div class="frame" [style.--ratio]="ratio()">
+        @if (spot(); as him) {
+          <span
+            class="dot"
+            aria-hidden="true"
+            [style.left.%]="him.x * 100"
+            [style.top.%]="him.y * 100"
+            [style.width.%]="him.r * 200"
+          ></span>
+        }
+        <img class="thumb" [src]="photo.imageThumb" alt="" />
+        @if (!failed()) {
+          @for (attempt of [photo.image + '#' + tries()]; track attempt) {
+            <img
+              class="full"
+              draggable="false"
+              [class.loaded]="loaded()"
+              [src]="photo.image"
+              [alt]="'Bulbutin, ' + place().full"
+              (load)="onLoad($event)"
+              (error)="failed.set(true)"
+            />
           }
-        </div>
+        }
+        @if (finding() && spot(); as him) {
+          <span
+            class="ring"
+            aria-hidden="true"
+            [style.left.%]="him.x * 100"
+            [style.top.%]="him.y * 100"
+            [style.--size.%]="ringSize(him.r)"
+          ></span>
+        }
+      </div>
+      @if (failed()) {
+        <p class="notice" role="alert">
+          The full photo didn’t load.
+          <button type="button" class="slab-button slab-button--solid" (click)="retry()">
+            Try again
+          </button>
+        </p>
+      } @else if (!loaded()) {
+        <p class="notice quiet" aria-live="polite">Loading the full photo</p>
+      }
+    </div>
+
+    <div class="facts">
+      <p class="count">
+        <span class="sr-only">Photo </span>{{ position() }} <span class="of">of {{ total() }}</span>
+      </p>
+      <h2
+        id="photo-place"
+        [style.--size.px]="sign().size"
+        [style.font-stretch]="sign().stretch + '%'"
+      >
+        {{ place().title }}
+      </h2>
+      <p class="region">
+        @if (place().flag) {
+          <span aria-hidden="true">{{ place().flag }}</span>
+        }
+        {{ place().region || photo.countryName }}
+      </p>
+      <p class="when">
+        {{ photo.timestamp | dateFormat }}
+        @if (photo.altitude != null) {
+          <span class="altitude">{{ photo.altitude | number: '1.0-0' }} ft altitude</span>
+        }
+      </p>
+      <div class="actions">
+        @if (spot()) {
+          <button
+            type="button"
+            class="slab-button"
+            [attr.aria-pressed]="finding()"
+            (click)="finding.set(!finding())"
+          >
+            Find him
+          </button>
+        }
+        <button type="button" class="slab-button" (click)="showOnMap()">See on map</button>
       </div>
     </div>
-  </div>
-</div>
-}
+
+    <!-- The same line as the feed: how far from home, against the furthest he has been -->
+    <div class="reach" aria-hidden="true">
+      <div class="track">
+        <span class="run" [style.width.%]="reach() * 100"></span>
+        <span class="head" [style.left.%]="reach() * 100"></span>
+      </div>
+      <p>
+        <strong>{{ photo.distance | number: '1.0-0' }}</strong> miles from home
+      </p>
+    </div>
+    <p class="sr-only" aria-live="polite">
+      {{ place().full }}, {{ photo.distance | number: '1.0-0' }} miles from home
+    </p>
+
+    <div class="steps">
+      <button type="button" class="step" aria-label="Previous photo" (click)="prevImage()">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M21 12H4M11 4l-8 8 8 8" /></svg>
+      </button>
+      <button type="button" class="step" aria-label="Next photo" (click)="nextImage()">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 12h17M13 4l8 8-8 8" /></svg>
+      </button>
+    </div>
+
+    <button type="button" class="step close" aria-label="Close photo" (click)="dialog.close()">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 4l16 16M20 4L4 20" /></svg>
+    </button>
+  }
+</dialog>

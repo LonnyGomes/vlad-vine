@@ -1,28 +1,19 @@
-@use '../../mixins' as mi;
-.stats-card-container {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  border-radius: 12px;
-  overflow: hidden;
-  position: relative;
-  background-color: var(--background-color);
+:host {
+  display: block;
+}
 
-  @include mi.neumorphism(true, 12px, 0px);
+.value {
+  font-family: var(--display-font);
+  font-size: var(--figure, clamp(2.75rem, 13vw, 5.5rem));
+  font-weight: 900;
+  font-stretch: var(--figure-stretch, 110%);
+  line-height: 0.92;
+  letter-spacing: -0.02em;
+}
 
-  .title {
-    background-color: var(--primary-color);
-    padding: 8px 16px;
-    width: 100%;
-    text-align: center;
-    z-index: 100;
-
-    @include mi.neumorphism(true, 0px, 10px, 15px, 0.0);
-  }
-
-  .value {
-    font-size: 2rem;
-    padding: 8px 16px;
-    font-weight: 500;
-  }
+.title {
+  margin-top: 8px;
+  font-size: clamp(0.875rem, 4cqw, 1rem);
+  font-weight: 700;
+  line-height: 1.25;
 }

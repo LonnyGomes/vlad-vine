@@ -1,182 +1,116 @@
-import {
-  Component,
-  inject,
-  signal,
-  viewChild,
-  ElementRef,
-  ChangeDetectionStrategy,
-  AfterViewInit,
-  OnDestroy,
-} from '@angular/core';
-import * as Highcharts from 'highcharts';
-import 'highcharts/modules/heatmap';
+import { ChangeDetectionStrategy, Component, inject } from '@angular/core';
+import type { PointOptionsObject, XAxisOptions, YAxisOptions } from 'highcharts';
+import { DotChart } from '../dot-chart/dot-chart';
+import { ChartBuilder, dot, groupImages, packDots } from '../dot-chart/dot-layout';
 import { ImageFeed } from '../services/image-feed';
-import { getCSSColor } from '../../utils/getCSSColor';
 
+const DAYS = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
+
+/** Day of the week against hour of the day. Hours run across on wide screens, down on phones. */
 @Component({
   selector: 'app-time-chart',
-  imports: [],
-  templateUrl: './time-chart.html',
-  styleUrl: './time-chart.scss',
+  imports: [DotChart],
+  template: `<app-dot-chart
+    [build]="build"
+    label="Photos by day of the week and hour of the day, in your time zone"
+  />`,
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
-export class TimeChart implements AfterViewInit, OnDestroy {
+export class TimeChart {
   private imageFeed = inject(ImageFeed);
-  private chartContainer = viewChild<ElementRef>('chartContainer');
-  private chart = signal<Highcharts.Chart | null>(null);
-  private darkModeQuery = window.matchMedia('(prefers-color-scheme: dark)');
-  private darkModeListener: any;
 
-  ngAfterViewInit() {
-    this.renderChart();
+  readonly build: ChartBuilder = (width, theme) => {
+    const hoursAcross = width >= 700;
+    const cells = groupImages(this.imageFeed.images(), (image) => {
+      const date = new Date(image.timestamp);
+      return `${date.getDay()}-${date.getHours()}`;
+    });
+    const most = Math.max(...cells.map((cell) => cell.images.length));
+    const left = 48;
+    const top = 30;
+    const cellWidth = (width - left) / (hoursAcross ? 24 : 7);
+    const cellHeight = hoursAcross ? 58 : 34;
+    const height = top + cellHeight * (hoursAcross ? 7 : 24);
+    const perRow = hoursAcross ? 2 : 3;
+    const pitch = Math.min(
+      15,
+      (cellWidth - 4) / perRow,
+      (cellHeight - 4) / Math.ceil(most / perRow),
+    );
 
-    // Listen for dark mode changes to re-render
-    this.darkModeListener = () => {
-      this.renderChart();
+    const points: PointOptionsObject[] = cells.flatMap((cell) => {
+      const [day, hour] = cell.key.split('-').map(Number);
+      const [column, row] = hoursAcross ? [hour, day] : [day, hour];
+      const offsets = packDots(cell.images.length, perRow, pitch);
+      return cell.images.map((image, index) =>
+        dot(
+          image,
+          column + 0.5 + offsets[index][0] / cellWidth,
+          row + 0.5 + offsets[index][1] / cellHeight,
+        ),
+      );
+    });
+
+    const style = {
+      color: theme.ink,
+      fontSize: '14px',
+      fontWeight: '600',
+      textOverflow: 'none',
+      whiteSpace: 'nowrap',
     };
-    this.darkModeQuery.addEventListener('change', this.darkModeListener);
-  }
-
-  private renderChart() {
-    const container = this.chartContainer();
-    const images = this.imageFeed.images();
-
-    if (!container || !images.length) {
-      return;
-    }
-
-    // Process data: create heatmap data [dayOfWeek, hour, count]
-    const timeData: number[][] = [];
-    const days = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
-
-    // Initialize counts
-    const counts: { [key: string]: number } = {};
-
-    images.forEach((img) => {
-      const date = new Date(img.timestamp);
-      const day = date.getDay(); // 0-6 (Sunday-Saturday)
-      const hour = date.getHours(); // 0-23
-      const key = `${day}-${hour}`;
-      counts[key] = (counts[key] || 0) + 1;
-    });
-
-    // Convert to array format for heatmap [x (day), y (hour), value (count)]
-    Object.keys(counts).forEach((key) => {
-      const [day, hour] = key.split('-').map(Number);
-      timeData.push([Number(day), Number(hour), counts[key]]);
-    });
-
-    if (!timeData.length) {
-      return;
-    }
-
-    const options: Highcharts.Options = {
-      chart: {
-        type: 'heatmap',
-        backgroundColor: 'transparent',
-        renderTo: container.nativeElement,
-        marginTop: 20,
-        marginRight: 20,
-        marginBottom: 60,
-        marginLeft: 70,
+    const days: XAxisOptions & YAxisOptions = {
+      min: 0,
+      max: 7,
+      tickPositions: [0, 1, 2, 3, 4, 5, 6, 7],
+      labels: {
+        style,
+        formatter: ({ value }) => DAYS[Number(value)] ?? '',
       },
-      title: {
-        text: '',
+    };
+    const hours: XAxisOptions & YAxisOptions = {
+      min: 0,
+      max: 24,
+      tickPositions: [0, 3, 6, 9, 12, 15, 18, 21, 24],
+      labels: {
+        style: { ...style, color: theme.inkSoft },
+        formatter: ({ value }) => (value === 24 ? '' : `${String(value).padStart(2, '0')}:00`),
       },
+    };
+    const shared = {
+      title: { text: undefined },
+      startOnTick: false,
+      endOnTick: false,
+      lineWidth: 0,
+      tickLength: 0,
+      gridLineWidth: 1,
+      gridLineColor: theme.rule + '66',
+    };
+    const across = hoursAcross ? hours : days;
+    const down = hoursAcross ? days : hours;
+
+    return {
+      chart: { height, marginLeft: left, marginTop: top, marginRight: 0, marginBottom: 1 },
       xAxis: {
-        title: {
-          text: 'Day of Week',
-          style: {
-            color: getCSSColor('--text-color'),
-            fontWeight: 'bold',
-            fontSize: '16px',
-          },
-        },
-        categories: days,
-        lineColor: 'rgba(128, 128, 128, 0.3)',
-        tickColor: 'rgba(128, 128, 128, 0.3)',
+        ...shared,
+        ...across,
+        opposite: true,
         labels: {
-          style: {
-            color: getCSSColor('--text-color'),
-          },
+          ...across.labels,
+          align: 'left',
+          x: 3,
+          y: -1,
+          distance: 0,
+          autoRotation: undefined,
+          step: 1,
         },
       },
       yAxis: {
-        title: {
-          text: 'Hour of Day',
-          style: {
-            color: getCSSColor('--text-color'),
-            fontWeight: 'bold',
-            fontSize: '16px',
-          },
-        },
-        min: 0,
-        max: 23,
-        tickInterval: 2,
+        ...shared,
+        ...down,
         reversed: true,
-        lineColor: 'rgba(128, 128, 128, 0.3)',
-        tickColor: 'rgba(128, 128, 128, 0.3)',
-        gridLineColor: 'rgba(128, 128, 128, 0.2)',
-        labels: {
-          style: {
-            color: getCSSColor('--text-color'),
-          },
-        },
+        labels: { ...down.labels, align: 'left', x: -left, y: 17 },
       },
-      tooltip: {
-        formatter: function (this: any) {
-          const day = days[this.point.x];
-          const hour = this.point.y;
-          const count = this.point.value;
-          return `<b>${day}</b><br/>Hour: ${hour}:00<br/>Photos: ${count}`;
-        },
-      },
-      colorAxis: {
-        min: 0,
-        minColor: getCSSColor('--background-color'),
-        maxColor: getCSSColor('--primary-color'),
-        showInLegend: false,
-      },
-      series: [
-        {
-          type: 'heatmap',
-          name: 'Photos',
-          data: timeData as any,
-          borderWidth: 1,
-          borderColor: getCSSColor('--background-color'),
-          dataLabels: {
-            enabled: true,
-            color: 'contrast',
-            style: {
-              fontSize: '11px',
-              fontWeight: 'normal',
-              textOutline: 'none',
-            },
-          },
-        },
-      ],
-      legend: {
-        enabled: false,
-      },
-      credits: {
-        enabled: false,
-      },
+      series: [{ type: 'scatter', name: 'Photos', data: points, marker: { radius: pitch * 0.43 } }],
     };
-
-    const existingChart = this.chart();
-    if (existingChart) {
-      existingChart.destroy();
-    }
-
-    const newChart = new Highcharts.Chart(options);
-    this.chart.set(newChart);
-  }
-
-  ngOnDestroy() {
-    this.darkModeQuery.removeEventListener('change', this.darkModeListener);
-    const existingChart = this.chart();
-    if (existingChart) {
-      existingChart.destroy();
-    }
-  }
+  };
 }

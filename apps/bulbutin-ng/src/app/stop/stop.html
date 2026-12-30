@@ -1,0 +1,59 @@
+<section
+  class="stop place-field"
+  [class]="layout().mode"
+  [class.pair]="stop().images.length < 3"
+  [class.flipped]="layout().flipped"
+  [attr.id]="stop().yearStart ? 'y' + stop().year : null"
+  [attr.aria-labelledby]="stop().key"
+  [style.--h]="stop().colour.h"
+  [style.--c]="stop().colour.c"
+  [style.--x.px]="layout().x"
+  [style.--line.px]="layout().line"
+>
+  <svg class="line" aria-hidden="true" width="100%" [attr.height]="layout().turn">
+    <path [attr.d]="layout().path" [attr.stroke-width]="layout().line" fill="none" />
+  </svg>
+  <span class="line run" [style.top.px]="layout().turn - 1" aria-hidden="true"></span>
+  <span class="station" aria-hidden="true"></span>
+
+  <div class="body">
+    <header class="sign">
+      <h2
+        [id]="stop().key"
+        [style.font-size.px]="layout().sign.size"
+        [style.font-stretch]="layout().sign.stretch + '%'"
+      >
+        {{ stop().place.title }}
+      </h2>
+      <p class="region">
+        @if (stop().place.flag) {
+          <span class="flag" aria-hidden="true">{{ stop().place.flag }}</span>
+        }
+        {{ stop().place.region || stop().images[0].countryName }}
+      </p>
+      <p class="miles">
+        <strong>{{ stop().miles | number: '1.0-0' }}</strong>
+        {{ stop().miles === 1 ? 'mile' : 'miles' }} from home
+      </p>
+      <button type="button" class="slab-button" (click)="showOnMap()">
+        See on map<span class="sr-only">: {{ stop().place.full }}</span>
+      </button>
+    </header>
+
+    <div class="photos">
+      @for (row of rows(); track $index) {
+        <div class="row">
+          @for (cell of row; track cell.image.id) {
+            <app-image-card
+              [image]="cell.image"
+              [ratio]="cell.ratio"
+              [eager]="first()"
+              [style.flex-grow]="cell.ratio"
+              [style.aspect-ratio]="cell.ratio"
+            />
+          }
+        </div>
+      }
+    </div>
+  </div>
+</section>

@@ -1,11 +1,104 @@
-<div #mapContainer class="map-container"></div>
-<div class="map-3d-btn" (click)="toggleTerrain()" [class.active]="terrainEnabled()">
-  <span [innerHTML]="terrainButtonTitle()"></span>
-</div>
-<button class="map-img-btn left" aria-label="Previous image" (click)="prev()"></button>
+<h1 class="sr-only">Map of every photo</h1>
+<div #mapContainer class="canvas" [class.hidden]="status() !== 'ready'"></div>
 
-@if (imageIsSelected()) {
-<div class="cur-img-idx" [innerHTML]="currentImageIndex()"></div>
+@if (status() === 'loading') {
+  <p class="state" role="status"><span class="dot"></span>Loading the map</p>
+}
+@if (status() === 'failed') {
+  <div class="state" role="alert">
+    <span class="dot"></span>
+    <p>The map didn’t load. The arrows still step through the photos.</p>
+    <button type="button" class="slab-button slab-button--solid" (click)="retry()">
+      Try again
+    </button>
+  </div>
 }
 
-<button class="map-img-btn right" aria-label="Next image" (click)="next()"></button>
+<div class="tools">
+  <button
+    type="button"
+    class="tool wide"
+    [attr.aria-pressed]="terrainEnabled()"
+    [disabled]="status() !== 'ready'"
+    (click)="toggleTerrain()"
+  >
+    <span class="switch" aria-hidden="true"></span>3D terrain
+  </button>
+  <button
+    type="button"
+    class="tool"
+    aria-label="Zoom in"
+    [disabled]="status() !== 'ready'"
+    (click)="zoom(1)"
+  >
+    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v16M4 12h16" /></svg>
+  </button>
+  <button
+    type="button"
+    class="tool"
+    aria-label="Zoom out"
+    [disabled]="status() !== 'ready'"
+    (click)="zoom(-1)"
+  >
+    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12h16" /></svg>
+  </button>
+</div>
+
+<section
+  class="card place-field"
+  aria-label="Selected photo"
+  [style.--h]="colour().h"
+  [style.--c]="colour().c"
+>
+  @if (image(); as photo) {
+    <div class="text" aria-live="polite">
+      <h2 [style.font-size.px]="sign().size" [style.font-stretch]="sign().stretch + '%'">
+        {{ place().title }}
+      </h2>
+      <p class="region">
+        @if (place().flag) {
+          <span aria-hidden="true">{{ place().flag }}</span>
+        }
+        {{ place().region || photo.countryName }}
+      </p>
+      <p>
+        {{ photo.timestamp | dateFormat }}
+        @if (photo.altitude != null) {
+          <span class="altitude">· {{ photo.altitude | number: '1.0-0' }} ft altitude</span>
+        }
+      </p>
+      <p>{{ photo.distance | number: '1.0-0' }} miles from home</p>
+    </div>
+    <div class="actions">
+      <button type="button" class="slab-button" [attr.data-photo-id]="photo.id" (click)="open()">
+        Open photo
+      </button>
+      <button type="button" class="slab-button" (click)="showAll()">Whole trip</button>
+    </div>
+  } @else {
+    <div class="text">
+      <h2 [style.font-size.px]="34" [style.font-stretch]="'105%'">
+        {{ status() === 'failed' ? 'No map yet' : 'Pick a blue dot' }}
+      </h2>
+      <p>
+        {{ total() }} photos, joined in the order they were taken. Countries he has been to are in
+        colour.
+      </p>
+    </div>
+  }
+  <div class="steps">
+    <button type="button" aria-label="Previous photo" (click)="prev()">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M21 12H4M11 4l-8 8 8 8" /></svg>
+    </button>
+    <span class="position">
+      @if (imageIsSelected()) {
+        {{ position() }} of {{ total() }}
+      } @else {
+        Start here
+      }
+    </span>
+    <button type="button" aria-label="Next photo" (click)="next()">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 12h17M13 4l8 8-8 8" /></svg>
+    </button>
+  </div>
+</section>

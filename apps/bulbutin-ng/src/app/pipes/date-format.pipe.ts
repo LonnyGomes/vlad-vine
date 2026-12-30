@@ -1,7 +1,7 @@
 import { Pipe, PipeTransform } from '@angular/core';
 
 /**
- * Formats a date string to "7 October, 2025 15:30" format
+ * Formats a date string to "7 Oct 2025, 15:30" format
  *
  * @example
  * {{ timestamp | dateFormat }}
@@ -19,9 +19,9 @@ export class DateFormatPipe implements PipeTransform {
     const time = date.toLocaleTimeString('en-US', {
       hour: '2-digit',
       minute: '2-digit',
-      hour12: false,
+      hourCycle: 'h23',
     });
 
-    return `${day} ${month}, ${year} ${time}`;
+    return `${day} ${month} ${year}, ${time}`;
   }
 }

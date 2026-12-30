@@ -1,9 +1,6 @@
-<div class="layout">
-  <app-navbar></app-navbar>
-  <div class="content" #content>
-    <router-outlet></router-outlet>
-  </div>
-  <app-toolbar></app-toolbar>
-</div>
+<a class="skip" href="#main" (click)="skipToMain($event)">Skip to content</a>
+<app-navbar />
+<main #main id="main" tabindex="-1">
+  <router-outlet />
+</main>
 <app-photo-modal />
-

@@ -1,5 +1,56 @@
-<div class="image-grid">
-  @for (image of images(); track image.image) {
-  <app-image-card [image]="image"></app-image-card>
+<div class="hero">
+  <div class="words">
+    <h1>
+      <span class="small">Last seen</span>
+      <span class="number">{{ latest().miles | number: '1.0-0' }} miles</span>
+      <span class="small">from home</span>
+    </h1>
+    <p>
+      Bulbutin is a small blue head that gets photographed around the world. So far:
+      {{ totals().images }} photos in {{ totals().countries }} countries,
+      {{ stats().distanceTraveled | number: '1.0-0' }} miles.
+    </p>
+    <p>The blue line is him. The further right it runs, the further he was from home.</p>
+    <a class="slab-button" [href]="uploadUrl"
+      >Add a photo<span class="sr-only">: how to upload, on GitHub</span></a
+    >
+  </div>
+
+  @if (portrait(); as him) {
+    <button
+      type="button"
+      class="portrait"
+      [attr.aria-label]="'Open photo: ' + him.name"
+      [style.background-image]="him.url"
+      [style.background-size]="him.size"
+      [style.background-position]="him.position"
+      (click)="open(him.id)"
+    ></button>
   }
+</div>
+
+<nav class="years" aria-label="Jump to a year">
+  @for (year of years(); track year) {
+    <a routerLink="/feed" [fragment]="'y' + year">{{ year }}</a>
+  }
+</nav>
+
+<div class="stops" #stopList>
+  @for (stop of stops(); track stop.key; let first = $first) {
+    <app-stop [stop]="stop" [width]="width()" [first]="first" />
+  }
+</div>
+
+<div class="start">
+  <div class="slab">
+    <p class="big">Where it began</p>
+    <p>
+      This is the first photo. Have one that isn’t here? Any picture of him with its location saved
+      can join the line.
+    </p>
+    <a class="slab-button" [href]="uploadUrl"
+      >Add a photo<span class="sr-only">: how to upload, on GitHub</span></a
+    >
+    <button type="button" class="slab-button" (click)="toTop()">Back to the latest</button>
+  </div>
 </div>

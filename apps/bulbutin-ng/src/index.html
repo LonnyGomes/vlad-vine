@@ -2,11 +2,6 @@
 <html lang="en">
 <head>
   <meta charset="utf-8">
-  <title>VladVine - Bulbutin Travels</title>
-
-  <!-- Primary Meta Tags -->
-  <meta name="title" content="Meta Tags — Preview, Edit and Generate" />
-
   <!-- Primary Meta Tags -->
   <title>VladVine - Bulbutin travels</title>
   <meta name="title" content="VladVine - Bulbutin travels" />
@@ -27,15 +22,31 @@
   <meta property="twitter:image" content="https://vladvine.lonnygomes.com/assets/images/meta-tags.png" />
 
   <base href="/">
-  <meta name="viewport" content="width=device-width, initial-scale=1, minimum-scale=1, maximum-scale=1, viewport-fit=cover, user-scalable=no">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 
-  <!-- iOS Safari: prevent bounce scrolling -->
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-status-bar-style" content="default">
 
-  <!-- Makes Safari tint its bars to your brand color -->
-  <meta name="theme-color" content="#3498db" media="(prefers-color-scheme: light)">
-  <meta name="theme-color" content="#2980b9" media="(prefers-color-scheme: dark)">
+  <!-- Matches the page, so the browser bars never compete with the one blue thing -->
+  <meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)">
+  <meta name="theme-color" content="#161310" media="(prefers-color-scheme: dark)">
+
+  <!-- Shown until the app starts: a blue dot, which is him -->
+  <style>
+    app-root:empty::before {
+      content: '';
+      position: fixed;
+      inset: 0;
+      margin: auto;
+      width: 64px;
+      height: 64px;
+      border-radius: 50%;
+      background: #3498db;
+    }
+    @media (prefers-color-scheme: dark) {
+      app-root:empty::before { background: #2980b9; }
+    }
+  </style>
 
   <link rel="icon" type="image/x-icon" href="favicon.ico">
 </head>
@@ -50,5 +61,6 @@
 </script>
 <body>
   <app-root></app-root>
+  <noscript>VladVine needs JavaScript to show the photos and the map.</noscript>
 </body>
 </html>
