@@ -128,8 +128,8 @@ export class Map implements OnDestroy {
   }
 
   protected select(photo: Photo) {
-    if (photo === this.gallery.mapPhoto()) this.goTo(photo);
-    else this.gallery.selectOnMap(photo);
+    if (photo !== this.gallery.mapPhoto()) this.gallery.selectOnMap(photo);
+    else if (this.status() === 'ready') this.goTo(photo);
   }
 
   /** Photos taken in one spot stack up, so another tap on the stack moves to the next one. */
