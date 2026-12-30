@@ -74,7 +74,10 @@
               "buildTarget": "bulbutin-ng:build:production"
             },
             "development": {
-              "buildTarget": "bulbutin-ng:build:development"
+              "buildTarget": "bulbutin-ng:build:development",
+              "prebundle": {
+                "exclude": ["parse-photos"]
+              }
             }
           },
           "defaultConfiguration": "development"
