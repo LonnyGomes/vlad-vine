@@ -12,6 +12,7 @@ const PATHS = {
   search: 'M10.5 17a6.5 6.5 0 1 0 0-13 6.5 6.5 0 0 0 0 13zM20 20l-4.8-4.8',
   filter: 'M4 7h16M7 12h10M10 17h4',
   close: 'M6 6l12 12M18 6L6 18',
+  up: 'M5 15l7-7 7 7',
   left: 'M15 5l-7 7 7 7',
   right: 'M9 5l7 7-7 7',
   share: 'M12 15V3.5M8 7l4-4 4 4M6 11H5v9.5h14V11h-1',

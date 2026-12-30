@@ -1,6 +1,7 @@
 import { Component, inject } from '@angular/core';
 import { RouterLink } from '@angular/router';
 import { Icon } from '../icon/icon';
+import { Gallery } from '../services/gallery';
 import { ImageFeed } from '../services/image-feed';
 import { Navigation } from '../services/navigation';
 
@@ -13,5 +14,6 @@ import { Navigation } from '../services/navigation';
 })
 export class Navbar {
   protected nav = inject(Navigation);
+  protected gallery = inject(Gallery);
   protected uploadUrl = inject(ImageFeed).uploadUrl;
 }

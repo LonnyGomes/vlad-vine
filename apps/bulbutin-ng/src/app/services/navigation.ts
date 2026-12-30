@@ -1,4 +1,4 @@
-import { computed, inject, Injectable } from '@angular/core';
+import { computed, inject, Injectable, signal } from '@angular/core';
 import { Params } from '@angular/router';
 import { IconName } from '../icon/icon';
 import { Gallery, Section } from './gallery';
@@ -30,6 +30,18 @@ export class Navigation {
       return { path: `/${section}`, label, icon, active, queryParams };
     }),
   );
+
+  /** On upright phones the map has no room for the filters, so a header button opens them. */
+  readonly filterOpen = signal(false);
+  /** The photo strip under the map on upright phones. Stays as it was between visits to the map. */
+  readonly shelfOpen = signal(false);
+
+  closeFilter() {
+    if (!this.filterOpen()) return;
+    this.filterOpen.set(false);
+    // The focused control is about to disappear.
+    if (document.activeElement?.closest('#filters')) document.getElementById('filter-button')?.focus();
+  }
 
   /** The router ignores links to the current address, so return to the top here. */
   activated(tab: Tab) {

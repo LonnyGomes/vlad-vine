@@ -37,7 +37,7 @@
   <div id="filter-options" class="options" [class.expanded]="expanded()">
     <label>
       <span>Place</span>
-      <select #place (change)="gallery.setFilter({ place: place.value })">
+      <select #place (change)="choose({ place: place.value })">
         <option value="" [selected]="!gallery.filter().place">All places</option>
         <optgroup label="Countries">
           @for (option of feed.countries; track option.value) {
@@ -58,7 +58,7 @@
 
     <label>
       <span>Trip</span>
-      <select #trip (change)="gallery.setFilter({ trip: trip.value })">
+      <select #trip (change)="choose({ trip: trip.value })">
         <option value="" [selected]="!tripId()">All trips</option>
         @for (option of feed.trips; track option.id) {
           <option [value]="option.id" [selected]="option.id === tripId()">

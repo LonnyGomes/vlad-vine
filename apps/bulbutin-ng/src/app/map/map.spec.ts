@@ -5,6 +5,7 @@ import mapboxgl from 'mapbox-gl';
 
 import { environment } from '../../environments/environment';
 import { Gallery } from '../services/gallery';
+import { Navigation } from '../services/navigation';
 import { Map } from './map';
 
 describe('Map', () => {
@@ -71,5 +72,36 @@ describe('Map', () => {
     component.reducedMotion = { matches: true };
     component.moveTo(view);
     expect(fakeMap.easeTo).toHaveBeenCalledOnceWith({ ...view, duration: 0 });
+  });
+
+  it('opens the photo shelf, and keeps it open for the next visit', async () => {
+    const { fixture } = await open('/map?place=IE');
+    const shelf = fixture.nativeElement.querySelector('.shelf') as HTMLButtonElement;
+    expect(shelf.textContent).toContain('Ireland: 3 photos');
+    expect(shelf.getAttribute('aria-expanded')).toBe('false');
+    shelf.click();
+    fixture.detectChanges();
+    expect(shelf.getAttribute('aria-expanded')).toBe('true');
+    expect(fixture.nativeElement.querySelector('.list').classList).toContain('open');
+    fixture.destroy();
+    expect(TestBed.inject(Navigation).shelfOpen()).toBeTrue();
+  });
+
+  it('closes the filters after a choice, a tap elsewhere or Escape', async () => {
+    const { fixture } = await open('/map');
+    const nav = TestBed.inject(Navigation);
+    const place = fixture.nativeElement.querySelector('#filters select') as HTMLSelectElement;
+    const closes = (action: () => void) => {
+      nav.filterOpen.set(true);
+      action();
+      return !nav.filterOpen();
+    };
+    const tap = () => new Event('pointerdown', { bubbles: true });
+    expect(closes(() => place.dispatchEvent(tap()))).toBeFalse();
+    expect(closes(() => document.body.dispatchEvent(tap()))).toBeTrue();
+    expect(
+      closes(() => document.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape' }))),
+    ).toBeTrue();
+    expect(closes(() => place.dispatchEvent(new Event('change')))).toBeTrue();
   });
 });

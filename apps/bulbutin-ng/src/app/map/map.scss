@@ -1,9 +1,11 @@
-// Upright phones stack: filter, map, a strip of photos. Everything wider puts a list beside the map.
+// Upright phones give nearly everything to the map: the filters open over it from the header, and the
+// photos sit in a shelf under it. Everything wider puts filters and photos beside the map.
 $sideways: '(min-width: 768px), (orientation: landscape) and (max-height: 500px)';
 
 :host {
+  position: relative;
   display: grid;
-  grid-template: auto auto minmax(0, 1fr) auto / minmax(0, 1fr);
+  grid-template: minmax(0, 1fr) auto auto / minmax(0, 1fr);
   height: calc(
     100dvh - var(--navbar-height) - env(safe-area-inset-top, 0px) - var(--toolbar-space)
   );
@@ -33,44 +35,112 @@ $sideways: '(min-width: 768px), (orientation: landscape) and (max-height: 500px)
 }
 
 app-filter-bar {
+  position: absolute;
+  inset: 0 0 auto;
   z-index: 5;
+  padding-bottom: 12px;
+  box-shadow: var(--floating);
+
+  &:not(.open) {
+    display: none;
+  }
+
+  @media #{$sideways} {
+    position: static;
+    padding-bottom: 8px;
+    box-shadow: none;
+
+    &:not(.open) {
+      display: block;
+    }
+  }
 }
 
 .scope {
-  display: none;
+  display: flex;
+  grid-row: 2;
   align-items: center;
   justify-content: space-between;
   gap: 12px;
   min-height: 44px;
-  padding: 4px var(--gutter);
+  padding-right: var(--gutter);
+  border-top: 1px solid var(--border);
+  background: var(--surface);
   color: var(--text-muted);
   font-size: 0.875rem;
 
-  // On phones the space is worth more until there is a filter to explain.
-  &.filtered {
-    display: flex;
-    border-bottom: 1px solid var(--border);
-    background: var(--surface);
-  }
-
-  @media #{$sideways} {
-    display: flex;
+  // The button says the same, but only this is announced when it changes.
+  p {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
   }
 
   .text-link {
     flex: none;
+  }
+
+  @media #{$sideways} {
+    padding: 4px var(--gutter);
+    border-top: 0;
+
+    p {
+      position: static;
+      width: auto;
+      height: auto;
+      clip-path: none;
+    }
+  }
+}
+
+.shelf {
+  display: flex;
+  flex: 1;
+  align-items: center;
+  gap: 10px;
+  min-width: 0;
+  min-height: 44px;
+  padding: 0 0 0 var(--gutter);
+  border: 0;
+  background: none;
+  color: var(--text-color);
+  font-weight: 600;
+  text-align: left;
+
+  span {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  app-icon {
+    color: var(--link-color);
+    transition: transform 0.2s ease-out;
+  }
+
+  &[aria-expanded='true'] app-icon {
+    transform: rotate(180deg);
+  }
+
+  &:focus-visible {
+    outline-offset: -3px;
+  }
+
+  @media #{$sideways} {
+    display: none;
   }
 }
 
 .map {
   container: map / size;
   position: relative;
-  grid-row: 3;
+  grid-row: 1;
   min-width: 0;
   background: var(--surface-sunken);
 
   @media #{$sideways} {
-    grid-row: 1;
     grid-column: 2;
   }
 }
@@ -199,13 +269,20 @@ app-filter-bar {
 
 .list {
   display: flex;
-  grid-row: 4;
+  grid-row: 3;
   gap: 16px;
   overflow: auto hidden;
   overscroll-behavior: contain;
-  padding: 6px var(--gutter);
-  border-top: 1px solid var(--border);
+  padding: 0 var(--gutter) 8px;
   background: var(--surface);
+
+  &:not(.open) {
+    display: none;
+
+    @media #{$sideways} {
+      display: block;
+    }
+  }
 
   @media #{$sideways} {
     display: block;
