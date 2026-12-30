@@ -29,10 +29,11 @@ export const WEEKDAYS = [
   'Saturday',
 ];
 
-export function readFilter(params: Record<string, string | undefined>): PhotoFilter {
+export function readFilter(params: Record<string, string | string[] | undefined>): PhotoFilter {
   const filter: PhotoFilter = {};
   for (const key of FILTER_KEYS) {
-    const value = params[key]?.trim();
+    const raw = params[key];
+    const value = (Array.isArray(raw) ? raw[0] : raw)?.trim();
     if (value) filter[key] = value;
   }
   return filter;
