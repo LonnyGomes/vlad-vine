@@ -66,17 +66,17 @@ bulbutin/
     └── parse-photos/         # Shared photo processing library
         ├── src/
         │   ├── utils.ts      # Core EXIF extraction & processing
-        │   ├── geocoder.ts   # Offline reverse geocoding
+        │   ├── geocoder-online.ts # Google reverse geocoding
         │   ├── shared.ts     # Browser-friendly exports
         │   └── models.ts     # TypeScript interfaces
-        └── images/           # Source photos (not in git)
+        └── images/           # Originals and generated thumbnails
 ```
 
 ## 🚀 Getting Started
 
 ### Prerequisites
 
-- **Node.js** 18.x or higher
+- **Node.js** 22 (the deployment version)
 - **npm** 9.x or higher
 - **Mapbox Access Token** - [Sign up for free](https://account.mapbox.com/auth/signup/)
 
@@ -85,7 +85,7 @@ bulbutin/
 1. **Clone the repository**
    ```bash
    git clone https://github.com/LonnyGomes/bulbutin.git
-   cd bulbutin/apps/bulbutin-ng
+   cd bulbutin
    ```
 
 2. **Install dependencies**
@@ -93,45 +93,25 @@ bulbutin/
    npm install
    ```
 
-3. **Set up environment** (first time only)
-   ```bash
-   npm run setup
-   ```
-   Follow the prompts to configure your Mapbox access token.
+3. **Configure Mapbox** following the [Angular environment guide](apps/bulbutin-ng/ENVIRONMENT_SETUP.md).
 
 4. **Start the development server**
    ```bash
-   npm start
+   npm start -w bulbutin-ng
    ```
-   Navigate to `http://localhost:4200/`
+   Navigate to http://localhost:4200/.
 
 ### Processing Your Own Photos
 
-The `parse-photos` package extracts metadata from your travel photos:
+The existing catalog works without a Google key. To add photos, follow the [photo importer setup](packages/parse-photos/README.md#importing-photos). The importer uses the Google Geocoding API for new locations.
 
-```bash
-cd packages/parse-photos
-npm install
+After placing GPS-tagged originals in `packages/parse-photos/images/`, run these commands from the repository root.
+
+```sh
+npm start -w parse-photos && npm run cp:images
 ```
 
-#### Google Routes API
-
-The Google Routes API is used to determine the geo coord location. You must first generate an API key by following [these instructions](https://developers.google.com/maps/documentation/routes/get-api-key). Once your key is generated, create a `.env` file in in `packages/parse-photos`. The `.env` file should be structured as follows:
-
-```env
-GOOGLE_MAPS_API_KEY=<API_KEY>
-```
-
-Where the `<API_KEY>` placeholder is replaced with the key 
-
-- Place your photos in packages/parse-photos/images/
-- Update homeCoordinates in src/index.ts (optional)
-
-```
-npm run build
-```
-
-This generates `images.json` with processed metadata and GeoJSON data.
+The first command updates the catalog and thumbnails. The second copies the catalog assets into Angular. See [how geocoding works](packages/parse-photos/GEOCODER.md) for caching, retries and unresolved locations.
 
 ## 🛠️ Technology Stack
 
@@ -145,7 +125,7 @@ This generates `images.json` with processed metadata and GeoJSON data.
 ### Data Processing
 - **exifr**: EXIF metadata extraction
 - **sharp**: Image thumbnail generation (WebP)
-- **local-reverse-geocoder**: Offline geocoding
+- **Google Geocoding API** for new photo locations
 - **emoji-flags**: Country flag emojis
 
 ### Build & Deploy

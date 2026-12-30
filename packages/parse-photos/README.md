@@ -13,50 +13,26 @@ A TypeScript package for parsing and processing GPS-tagged travel photos, extrac
 - **Browser-Friendly Exports**: Static JSON data accessible in frontend applications without Node.js filesystem APIs
 - **Full TypeScript Support**: Comprehensive type definitions for all data structures
 
-## Prerequisites
+## Importing photos
 
-### Google Maps API Key
+Run `npm install` from the repository root with Node.js 22. The existing catalog can be built and viewed without a Google key.
 
-This package uses the Google Geocoding API for reverse geocoding. You need to:
+1. For new coordinates, enable the Google Geocoding API and set `GOOGLE_MAPS_API_KEY` in your shell or in the ignored `packages/parse-photos/.env` file.
+2. Place GPS-tagged originals directly in `packages/parse-photos/images/`. Keep the existing collection there. The directory determines which photos are included in the output.
+3. From the repository root, run the following commands.
 
-1. Create a Google Cloud project
-2. Enable the Geocoding API
-3. Generate an API key following [these instructions](https://developers.google.com/maps/documentation/routes/get-api-key)
-
-Once you have your API key, create a `.env` file in `packages/parse-photos`:
-
-```env
-GOOGLE_MAPS_API_KEY=your_api_key_here
+```sh
+npm start -w parse-photos && npm run cp:images
+git status --short
 ```
 
-## Usage
+Check the catalog diff and commit the originals, their `thumb-*.webp` files and `images.json` together. The public app includes the originals and GPS data. Leave credentials, local caches and Angular asset copies out of Git.
 
-### Processing Photos (CLI)
+The [geocoder guide](GEOCODER.md) explains exact-coordinate reuse, retrying unknowns, and failure handling. The [workspace guide](STRUCTURE.md) maps package exports and implementation files.
 
-1. Place your GPS-tagged photos in the `images/` directory
-2. (Optional) Update `homeCoordinates` in `src/index.ts` to set your home base location
-3. Build and run:
+### Local examples
 
-```bash
-npm run build
-npm start
-```
-
-This will:
-- Extract EXIF data from all images
-- Perform reverse geocoding for each location
-- Generate optimized WebP thumbnails
-- Calculate statistics (altitude, countries, states, total distance)
-- Generate GeoJSON data for mapping
-- Save all results to `images.json`
-
-### Watch Mode (Development)
-
-```bash
-npm run watch
-```
-
-Automatically rebuilds TypeScript when files change.
+From `packages/parse-photos`, run `npm run build` and then `npx tsx examples/usage.ts` to inspect the current catalog offline. The optional `npx tsx examples/online-geocoder.ts` example uses the Google key for live lookups. Neither example writes the catalog.
 
 ### As a Library in Your Application
 
@@ -106,7 +82,7 @@ import { loadImageData, saveImageData, processImages } from 'parse-photos';
 const data = await loadImageData();
 
 // Process new images
-const results = await processImages('./images', [-77.01, 38.89]);
+const results = await processImages('./images', [-77.01, 38.89], { previous: data.images });
 await saveImageData(results);
 ```
 
@@ -291,39 +267,16 @@ const path = getImagesJsonPath();
 
 ### Processing Functions (Node.js Only)
 
-#### `processImages(basePath: string, homeCoords: readonly [lon, lat]): Promise<ImageDataResults>`
-Main processing function that:
-1. Reads all image files from `basePath`
-2. Extracts EXIF metadata
-3. Performs reverse geocoding via Google API
-4. Generates WebP thumbnails
-5. Calculates distances and statistics
-6. Returns complete `ImageDataResults`
+#### `processImages(basePath, homeCoords, options?)`
 
-**Parameters**:
-- `basePath`: Directory containing images
-- `homeCoords`: `[longitude, latitude]` of home base for distance calculations
-
-```typescript
-import { processImages, saveImageData } from 'parse-photos';
-
-const results = await processImages('./photos', [-77.01, 38.89]);
-await saveImageData(results);
-```
+Pass the collection directory and a home point in `[longitude, latitude]` order. Use `options.previous` to seed the importer with the existing catalog's image array. Set `options.retryUnknown` to retry unresolved locations. The function updates the local cache and thumbnails and returns an `ImageDataResults` object. The CLI calls `saveImageData` to publish it to the package catalog.
 
 ## Supported Image Formats
 
 - JPEG (`.jpg`, `.jpeg`)
 - PNG (`.png`)
 - TIFF (`.tiff`)
-- HEIC (`.heic`) - Apple iPhone photos
-
-## Supported Image Formats
-
-- JPEG (`.jpg`, `.jpeg`)
-- PNG (`.png`)
-- TIFF (`.tiff`)
-- HEIC (`.heic`) - Apple iPhone photos
+- HEIC (`.heic`) when supported by the installed Sharp build
 
 ## Output
 
@@ -375,12 +328,7 @@ Thumbnails are generated using Sharp:
 
 ### Geocoding
 
-Uses Google Geocoding API to convert coordinates to human-readable locations:
-- Extracts locality (city/town)
-- Identifies administrative regions (state/province, county)
-- Determines country with ISO code
-- Adds emoji flags via `emoji-flags` package
-- Smart formatting: "City, State" for US, "City, Country" elsewhere
+See [location selection and troubleshooting](GEOCODER.md).
 
 ## Development
 
@@ -391,8 +339,11 @@ npm install
 # Build TypeScript
 npm run build
 
-# Watch mode (rebuilds on change)
-npm run watch
+# Recompile TypeScript on change
+npm run build:watch
+
+# Run offline regression tests
+npm test
 
 # Run the photo processor
 npm start
@@ -459,7 +410,7 @@ export function useImageData() {
 - `geojson` - TypeScript types for GeoJSON
 
 ### Google Maps API
-- Requires a valid API key in `.env`
+- Requires an API key for uncached lookups
 - Uses Geocoding API for reverse geocoding
 - See [pricing details](https://developers.google.com/maps/documentation/geocoding/usage-and-billing)
 
