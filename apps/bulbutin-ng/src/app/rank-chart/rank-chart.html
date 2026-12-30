@@ -1,0 +1,17 @@
+<div class="chart" [style.height.px]="items().length * rowHeight">
+  <ul>
+    @for (item of items(); track item.value) {
+      <li>
+        <a routerLink="/feed" [queryParams]="link(item)">
+          <span class="label">
+            @if (flags()) {
+              <span class="flag" aria-hidden="true">{{ item.flag }}</span>
+            }
+            {{ item.label }}<span class="sr-only">, {{ valueText(item) }}</span>
+          </span>
+        </a>
+      </li>
+    }
+  </ul>
+  <div class="bars" aria-hidden="true"><div #bars></div></div>
+</div>

@@ -1,0 +1,61 @@
+import {
+  Component,
+  computed,
+  ElementRef,
+  inject,
+  OnDestroy,
+  signal,
+  viewChild,
+} from '@angular/core';
+import { DatePipe } from '@angular/common';
+import { Icon } from '../icon/icon';
+import { Gallery } from '../services/gallery';
+import { ImageFeed } from '../services/image-feed';
+import { findTrip } from '../services/trips';
+
+const TYPING_PAUSE = 200;
+
+/** Search, place and trip. The same controls narrow the photo feed and the map. */
+@Component({
+  selector: 'app-filter-bar',
+  imports: [DatePipe, Icon],
+  templateUrl: './filter-bar.html',
+  styleUrl: './filter-bar.scss',
+})
+export class FilterBar implements OnDestroy {
+  protected gallery = inject(Gallery);
+  protected feed = inject(ImageFeed);
+  private search = viewChild.required<ElementRef<HTMLInputElement>>('search');
+  private timer?: ReturnType<typeof setTimeout>;
+
+  /** Small screens hide the two lists behind a button. */
+  protected expanded = signal(false);
+  protected selected = computed(
+    () => !!(this.gallery.filter().place || this.gallery.filter().trip),
+  );
+  protected tripId = computed(() => {
+    const { trip } = this.gallery.filter();
+    return trip && findTrip(this.feed.trips, trip)?.id;
+  });
+
+  protected searchFor(q: string) {
+    clearTimeout(this.timer);
+    this.timer = setTimeout(() => this.gallery.setFilter({ q }), TYPING_PAUSE);
+  }
+
+  protected clearSearch() {
+    clearTimeout(this.timer);
+    this.gallery.setFilter({ q: '' });
+    this.search().nativeElement.focus();
+  }
+
+  /** Results already follow the typing, so Enter only puts the phone keyboard away. */
+  protected dismissKeyboard(event: Event) {
+    event.preventDefault();
+    if (matchMedia('(pointer: coarse)').matches) this.search().nativeElement.blur();
+  }
+
+  ngOnDestroy() {
+    clearTimeout(this.timer);
+  }
+}

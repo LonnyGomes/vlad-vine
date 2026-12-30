@@ -1,42 +1,76 @@
-<div class="stats-container">
-  <div class="totals-miles">
-    <app-stats-card title="Total Miles Traveled" [value]="distanceTraveled()"></app-stats-card>
-  </div>
+<div class="page">
+  <h1>Bulbutin's travels in numbers</h1>
 
-  <div class="sub-totals">
-    <app-stats-card title="Photos" [value]="totals().images"></app-stats-card>
-    <app-stats-card title="Countries" [value]="totals().countries"></app-stats-card>
-    <app-stats-card title="States" [value]="totals().us"></app-stats-card>
-  </div>
-
-  <h2 class="section-head">Countries Visited</h2>
-  <div class="chart-container">
-    <app-country-chart></app-country-chart>
-  </div>
-
-  <h2 class="section-head">States Visited</h2>
-  <div class="chart-container">
-    <app-state-chart></app-state-chart>
-  </div>
-
-  <h2 class="section-head">Camera Models</h2>
-  <div class="chart-container">
-    <app-model-chart></app-model-chart>
-  </div>
-
-  <h2 class="section-head">Altitudes Climbed</h2>
-  <div class="chart-container altitude-section">
-    <div class="altitude-totals">
-      <p><strong>Min:</strong> {{ altitude().min }} ft</p>
-      <p><strong>Max:</strong> {{ altitude().max | number: '1.0-0' }} ft</p>
-      <p><strong>Avg:</strong> {{ altitude().average | number: '1.0-0' }} ft</p>
+  <dl class="totals">
+    <div class="miles">
+      <dt>Miles traveled</dt>
+      <dd>{{ stats.distanceTraveled | number: '1.0-0' }}</dd>
     </div>
-    <app-altitude-chart></app-altitude-chart>
-  </div>
+    <div>
+      <dt>Photos</dt>
+      <dd>{{ stats.totals.images }}</dd>
+    </div>
+    <div>
+      <dt>Countries</dt>
+      <dd>{{ stats.totals.countries }}</dd>
+    </div>
+    <div>
+      <dt>US states</dt>
+      <dd>{{ stats.totals.us }}</dd>
+    </div>
+  </dl>
+  <p class="note">
+    Miles are straight lines from home in Washington, DC through every photo in date order. The
+    states include the District of Columbia.
+  </p>
 
-  <h2 class="section-head">Photo Time Patterns</h2>
-  <div class="chart-container">
-    <app-time-chart></app-time-chart>
-  </div>
+  <div class="columns">
+    <div class="column">
+      <section class="card" aria-labelledby="countries">
+        <h2 id="countries">Countries</h2>
+        <p>Photos in each. Choose one to see them.</p>
+        <app-rank-chart [items]="feed.countries" filterBy="place" />
+      </section>
 
+      <section class="card" aria-labelledby="cameras">
+        <h2 id="cameras">Cameras</h2>
+        <p>Photos taken with each. Choose one to see them.</p>
+        <app-rank-chart [items]="feed.cameras" filterBy="camera" [showShare]="true" />
+      </section>
+
+      <section class="card" aria-labelledby="altitude">
+        <h2 id="altitude">Altitude</h2>
+        <p>As recorded by the cameras, which can be off, especially near sea level.</p>
+        <dl class="altitudes">
+          <div>
+            <dt>Lowest</dt>
+            <dd>{{ stats.altitude.min | number: '1.0-0' }} ft</dd>
+          </div>
+          <div>
+            <dt>Average</dt>
+            <dd>{{ stats.altitude.average | number: '1.0-0' }} ft</dd>
+          </div>
+          <div>
+            <dt>Highest</dt>
+            <dd>{{ stats.altitude.max | number: '1.0-0' }} ft</dd>
+          </div>
+        </dl>
+        <app-altitude-chart />
+      </section>
+    </div>
+
+    <div class="column">
+      <section class="card" aria-labelledby="states">
+        <h2 id="states">US states</h2>
+        <p>Photos in each. Choose one to see them.</p>
+        <app-rank-chart [items]="feed.states" filterBy="place" />
+      </section>
+
+      <section class="card" aria-labelledby="times">
+        <h2 id="times">Day and time</h2>
+        <p>When the photos were taken, in your own time zone. The numbers count photos.</p>
+        <app-time-chart />
+      </section>
+    </div>
+  </div>
 </div>

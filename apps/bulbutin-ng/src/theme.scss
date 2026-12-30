@@ -1,26 +1,91 @@
 :root {
-  --primary-color: #3498db;
-  --primary-color-dark: #2574a9; // Darker version for gradient
-  --secondary-color: #2ecc71;
-  --background-color: #f0f2f5;
-  --text-color: #333333;
-  --toolbar-height: 60px; // Reduced for mobile
-  --navbar-height: 60px;
-  --icon-filter: brightness(0); // Black icons for light mode
-  --body-font: 'Montserrat Variable', sans-serif;
-  --header-font:'Pacifico', cursive;
-  --link-color: var(--text-color);
-  --default-radius: 16px;
+  color-scheme: light dark;
 
-  // Dark mode
+  // Brand
+  --primary-color: #3498db;
+  --primary-color-dark: #1b6698; // text, links and filled buttons on light surfaces
+  --on-primary-strong: #ffffff;
+  --header-bg: var(--primary-color);
+  --header-text: #06223a;
+  --header-wordmark: #ffffff;
+  --header-active-bg: #ffffff;
+  --header-active-text: #1b6698;
+
+  // Surfaces
+  --background-color: #f4f7fa;
+  --surface: #ffffff;
+  --surface-sunken: #e6ecf1;
+  --surface-selected: #dceefa;
+
+  // Text
+  --text-color: #1a2632;
+  --text-muted: #4f5e6d;
+  --link-color: var(--primary-color-dark);
+
+  // Lines: `--border` separates, `--border-control` marks something you can use
+  --border: #d5dde5;
+  --border-control: #74838f;
+  --focus: #0b4f7d;
+
+  // Blue controls with a white icon or label, on panels that float over the map
+  --fill: #2574a9;
+  --fill-hover: #1f6796;
+  --fill-edge: var(--fill);
+  --floating: 0 6px 18px rgb(20 40 60 / 0.28), 0 1px 3px rgb(20 40 60 / 0.2);
+
+  // Darkest square of the time chart. Its numbers must stay readable on it.
+  --heat: var(--primary-color);
+
+  --body-font: 'Montserrat Variable', sans-serif;
+  --header-font: 'Pacifico', cursive;
+  --radius: 10px;
+  --shadow: 0 2px 10px rgb(16 32 48 / 0.18);
+
+  // Set by the shell, read by anything that must clear the bars
+  --navbar-height: 56px;
+  --toolbar-height: 60px;
+  --toolbar-space: calc(var(--toolbar-height) + env(safe-area-inset-bottom, 0px));
+  --gutter: 16px;
+
   @media (prefers-color-scheme: dark) {
     --primary-color: #2980b9;
-    --primary-color-dark: #1f618d; // Darker version for gradient
-    --secondary-color: #27ae60;
-    --background-color: #383838;
-    // --background-color: #1b1d23;
-    --text-color: #f0f0f0;
-    --icon-filter: brightness(0) invert(1); // White icons for dark mode
-    --link-color: var(--text-color);
+    --primary-color-dark: #7cc0ee;
+    --on-primary-strong: #08202f;
+    --header-bg: #1f618d;
+    --header-text: #ffffff;
+    --header-active-bg: #ffffff;
+    --header-active-text: #174d71;
+
+    --background-color: #12171c;
+    --surface: #1b2229;
+    --surface-sunken: #28313a;
+    --surface-selected: #17374c;
+
+    --text-color: #e9eff4;
+    --text-muted: #a8b6c3;
+
+    --border: #35414c;
+    --border-control: #7f909f;
+    --focus: #a5d8f8;
+    --heat: #1f618d;
+    --fill: #1f6a9c;
+    --fill-hover: #2574a9;
+    --fill-edge: #5fa3d0;
+    --floating: 0 6px 20px rgb(0 0 0 / 0.5), 0 1px 3px rgb(0 0 0 / 0.4);
+    --shadow: 0 2px 12px rgb(0 0 0 / 0.5);
+  }
+
+  // Wide screens, and phones on their side, move the tabs into the header.
+  @media (min-width: 768px), (orientation: landscape) and (max-height: 500px) {
+    --toolbar-height: 0px;
+  }
+
+  @media (orientation: landscape) and (max-height: 500px) {
+    --navbar-height: 48px;
+  }
+
+  @media (min-width: 768px) and (min-height: 501px) {
+    --navbar-height: 64px;
+    --gutter: 24px;
   }
 }

@@ -1,1 +1,14 @@
-<div class="time-chart-container" #chartContainer></div>
+<div #chart class="chart"></div>
+<div class="detail" aria-live="polite">
+  @if (selected(); as slot) {
+    <p>
+      <strong>{{ weekdays[slot.day] }}, {{ hours(slot.hour) }}</strong>
+      <span>{{ count(slot.photos) }}</span>
+    </p>
+    <a class="btn" routerLink="/feed" [queryParams]="{ day: slot.day, hour: slot.hour }">
+      See photos
+    </a>
+  } @else {
+    <p>Choose a square to see its photos.</p>
+  }
+</div>

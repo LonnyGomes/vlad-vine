@@ -1,244 +1,334 @@
-@use '../../theme';
-@use '../../mixins';
+// The photo sits on black in both modes. The details use the normal surfaces.
+$sideways: '(min-width: 768px), (orientation: landscape) and (max-height: 500px)';
 
-.photo-modal {
-  // Backdrop
-  &__backdrop {
-    position: fixed;
-    inset: 0;
-    background-color: rgba(0, 0, 0, 0.9);
-    z-index: 1000;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    animation: fadeIn 0.2s ease-in-out;
+dialog {
+  position: fixed;
+  inset: 0;
+  width: 100%;
+  max-width: none;
+  height: 100dvh;
+  max-height: none;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  background: #0b0f13;
+  color: var(--text-color);
 
-    @media (prefers-color-scheme: dark) {
-      background-color: rgba(0, 0, 0, 0.95);
-    }
+  &[open] {
+    display: grid;
+    grid-template-rows: minmax(0, 1fr) auto;
   }
 
-  // Container
-  &__container {
-    position: relative;
-    display: flex;
-    flex-direction: column;
-    max-width: 100%;
-    max-height: 100%;
-    z-index: 1001;
-
-    &--mobile {
-      width: 100%;
-      height: 100%;
-    }
-
-    &--desktop {
-      max-width: 90vw;
-      max-height: 90vh;
-      border-radius: var(--default-radius);
-      overflow: hidden;
-    }
+  &::backdrop {
+    background: #0b0f13;
   }
 
-  // Close button
-  &__close {
-    position: absolute;
-    top: 1rem;
-    right: 1rem;
-    z-index: 1003;
-    background: rgba(0, 0, 0, 0.5);
-    border: none;
-    border-radius: 50%;
-    width: 40px;
-    height: 40px;
-    color: #ffffff;
-    cursor: pointer;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    transition: all 0.2s ease;
-    backdrop-filter: blur(10px);
-
-    &:hover {
-      background: rgba(0, 0, 0, 0.7);
-      transform: scale(1.1);
-    }
-
-    &:active {
-      transform: scale(0.95);
-    }
-
-    svg {
-      width: 20px;
-      height: 20px;
-    }
-  }
-
-  // Image wrapper
-  &__image-wrapper {
-    flex: 1;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    position: relative;
-    overflow: hidden;
-    min-height: 0; // Important for flex shrinking
-  }
-
-  // Image
-  &__image {
-    max-width: 100%;
-    max-height: 100%;
-    width: auto;
-    height: auto;
-    object-fit: contain;
-    user-select: none;
-    -webkit-user-drag: none;
-  }
-
-  // Navigation buttons
-  &__nav-button {
-    position: absolute;
-    top: 50%;
-    transform: translateY(-50%);
-    background: rgba(255, 255, 255, 0.2);
-    backdrop-filter: blur(10px);
-    border: none;
-    border-radius: 50%;
-    width: 48px;
-    height: 48px;
-    cursor: pointer;
-    transition: all 0.2s ease;
-    z-index: 1002;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    color: #ffffff;
-
-    &:hover {
-      background: rgba(255, 255, 255, 0.3);
-      transform: translateY(-50%) scale(1.1);
-    }
-
-    &:active {
-      transform: translateY(-50%) scale(0.95);
-    }
-
-    &--left {
-      left: 1rem;
-    }
-
-    &--right {
-      right: 1rem;
-    }
-
-    svg {
-      width: 24px;
-      height: 24px;
-    }
-
-    @media (min-width: 768px) {
-      width: 64px;
-      height: 64px;
-
-      svg {
-        width: 32px;
-        height: 32px;
-      }
-    }
-
-    @media (prefers-color-scheme: dark) {
-      background: rgba(0, 0, 0, 0.5);
-
-      &:hover {
-        background: rgba(0, 0, 0, 0.7);
-      }
-    }
-  }
-
-  // Metadata section
-  &__metadata {
-    padding: 1rem;
-    color: #ffffff;
-    z-index: 1002;
-
-    // Mobile: gradient overlay at bottom
-    @media (max-width: 767px) {
-      background: linear-gradient(
-        to top,
-        rgba(0, 0, 0, 0.9) 0%,
-        rgba(0, 0, 0, 0.7) 50%,
-        transparent 100%
-      );
-      position: absolute;
-      bottom: 0;
-      left: 0;
-      right: 0;
-    }
-
-    // Desktop: neumorphism card below image
-    @media (min-width: 768px) {
-      background: var(--background-color);
-      color: var(--text-color);
-      @include mixins.neumorphism($inset: false);
-      padding: 1.5rem;
-    }
-  }
-
-  // Location section
-  &__location {
-    display: flex;
-    align-items: center;
-    gap: 0.5rem;
-    margin-bottom: 0.75rem;
-    font-size: 1.1rem;
-    font-weight: 600;
-  }
-
-  &__flag {
-    font-size: 1.5rem;
-  }
-
-  &__location-name {
-    flex: 1;
-  }
-
-  // Details section
-  &__details {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 1rem;
-  }
-
-  &__detail {
-    display: flex;
-    align-items: center;
-    gap: 0.5rem;
-    font-size: 0.9rem;
-
-    @media (min-width: 768px) {
-      font-size: 1rem;
-    }
-  }
-
-  &__icon {
-    width: 20px;
-    height: 20px;
-    opacity: 0.8;
-
-    // Apply theme-aware icon filter on desktop
-    @media (min-width: 768px) {
-      filter: var(--icon-filter);
+  @media #{$sideways} {
+    &[open] {
+      grid-template-rows: minmax(0, 1fr);
+      grid-template-columns: minmax(0, 1fr) clamp(250px, 30vw, 380px);
     }
   }
 }
 
-// Animations
-@keyframes fadeIn {
-  from {
-    opacity: 0;
+.bar {
+  position: absolute;
+  inset: env(safe-area-inset-top) 0 auto;
+  z-index: 2;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 8px 12px;
+  pointer-events: none;
+
+  p {
+    padding: 6px 12px;
+    border-radius: 16px;
+    background: #0b0f13;
+    color: #fff;
+    font-size: 0.875rem;
+    font-weight: 600;
   }
-  to {
+
+  button {
+    pointer-events: auto;
+  }
+
+  @media #{$sideways} {
+    right: clamp(250px, 30vw, 380px);
+    padding-left: max(12px, env(safe-area-inset-left));
+  }
+}
+
+.round {
+  display: grid;
+  place-items: center;
+  width: 48px;
+  height: 48px;
+  border: 1px solid #aebbc7;
+  border-radius: 50%;
+  background: #0b0f13;
+  color: #fff;
+
+  &:hover {
+    background: #2b3742;
+  }
+
+  &:focus-visible {
+    outline-color: #a5d8f8;
+  }
+}
+
+.stage {
+  position: relative;
+  display: grid;
+  grid-template: minmax(0, 1fr) / minmax(0, 1fr);
+  min-height: 0;
+  padding-top: env(safe-area-inset-top);
+
+  container-type: size;
+}
+
+// Exactly the shape of the full photo. The thumbnail is a square cut from the middle of the photo,
+// so centred in here it lines up with it, and the photo can fade in without anything moving.
+.frame {
+  position: relative;
+  place-self: center;
+  overflow: hidden;
+  width: min(100cqw, 100cqh * var(--ratio));
+  height: min(100cqh, 100cqw / var(--ratio));
+  transition:
+    width 0.2s ease-out,
+    height 0.2s ease-out;
+
+  img {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    object-fit: contain;
+  }
+
+  // Fills what the square leaves empty
+  .backdrop {
+    object-fit: cover;
+    filter: blur(24px) brightness(0.7);
+    transform: scale(1.15);
+  }
+}
+
+.full {
+  opacity: 0;
+  transition: opacity 0.4s ease-out;
+
+  // A photo that was loaded ahead starts out in this state, so it shows without a fade.
+  &.loaded {
     opacity: 1;
+  }
+}
+
+.status {
+  position: absolute;
+  inset: auto 0 12px;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 4px 10px;
+  width: fit-content;
+  max-width: calc(100% - 24px);
+  margin-inline: auto;
+  padding: 8px 14px;
+  border-radius: 20px;
+  background: #0b0f13;
+  color: #fff;
+  font-size: 0.875rem;
+
+  button {
+    min-height: 44px;
+    border: 0;
+    background: none;
+    color: #a5d8f8;
+    font-weight: 600;
+    text-decoration: underline;
+  }
+}
+
+.previous,
+.next {
+  position: absolute;
+  top: calc(50% - 24px);
+}
+
+.previous {
+  left: max(12px, env(safe-area-inset-left));
+}
+
+.next {
+  right: 12px;
+}
+
+.details {
+  max-height: 46dvh;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  padding: 14px 16px calc(14px + env(safe-area-inset-bottom));
+  background: var(--surface);
+
+  @media #{$sideways} {
+    max-height: none;
+    padding: 20px max(20px, env(safe-area-inset-right)) 20px 20px;
+  }
+
+  @media (min-width: 768px) and (min-height: 501px) {
+    padding: 32px 28px;
+  }
+}
+
+h2 {
+  font-size: 1.25rem;
+  overflow-wrap: anywhere;
+
+  @media (min-width: 1000px) {
+    font-size: 1.5rem;
+  }
+}
+
+.facts {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 16px;
+  margin: 8px 0 0;
+  padding: 0;
+  color: var(--text-muted);
+  font-size: 0.875rem;
+  list-style: none;
+
+  li {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+  }
+
+  app-icon {
+    width: 1.125rem;
+    height: 1.125rem;
+  }
+
+  @media (min-width: 768px) {
+    flex-direction: column;
+    gap: 10px;
+    margin-top: 16px;
+    font-size: 1rem;
+  }
+}
+
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  margin-top: 12px;
+
+  .btn {
+    padding-inline: 14px;
+  }
+
+  @media (min-width: 768px) {
+    margin-top: 24px;
+  }
+}
+
+.shared {
+  color: var(--link-color);
+  font-size: 0.875rem;
+  font-weight: 600;
+}
+
+.manual {
+  flex: 1 0 100%;
+  font-size: 0.875rem;
+
+  input {
+    display: block;
+    width: 100%;
+    height: 44px;
+    padding-inline: 10px;
+    border: 1px solid var(--border-control);
+    border-radius: var(--radius);
+    background: var(--background-color);
+    font-size: 1rem;
+  }
+}
+
+.trip {
+  margin-top: 8px;
+  font-size: 0.875rem;
+
+  h3 {
+    font-size: 1rem;
+
+    span {
+      margin-right: 6px;
+      color: var(--text-muted);
+      font-size: 0.875rem;
+      font-weight: 500;
+    }
+
+    a {
+      display: inline-block;
+      padding-block: 13px;
+    }
+  }
+
+  p {
+    margin-top: -8px;
+    color: var(--text-muted);
+  }
+
+  // Phones reach the rest of the trip through the link above.
+  ul {
+    display: none;
+    grid-template-columns: repeat(auto-fill, minmax(64px, 1fr));
+    gap: 8px;
+    margin: 14px 0 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  button {
+    display: block;
+    width: 100%;
+    padding: 0;
+    overflow: hidden;
+    border: 0;
+    border-radius: 8px;
+    background: var(--surface-sunken);
+
+    &[aria-current] {
+      box-shadow:
+        0 0 0 2px var(--surface),
+        0 0 0 5px var(--primary-color);
+    }
+  }
+
+  img {
+    display: block;
+    width: 100%;
+    height: auto;
+  }
+
+  @media (min-width: 768px) {
+    margin-top: 24px;
+    padding-top: 16px;
+    border-top: 1px solid var(--border);
+
+    h3 {
+      display: grid;
+    }
+
+    ul {
+      display: grid;
+    }
   }
 }

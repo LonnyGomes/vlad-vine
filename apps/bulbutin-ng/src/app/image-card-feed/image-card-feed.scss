@@ -1,30 +1,218 @@
-.image-grid {
+app-filter-bar {
+  position: sticky;
+  top: 0;
+  z-index: 50;
+
+  @media (min-width: 768px) and (min-height: 501px) {
+    top: calc(var(--navbar-height) + env(safe-area-inset-top, 0px));
+  }
+
+  @media (max-height: 500px) {
+    position: static;
+  }
+}
+
+.page {
+  width: 100%;
+  max-width: 2200px;
+  margin-inline: auto;
+}
+
+.intro {
   display: grid;
-  gap: 1.5rem;
-  background-color: var(--background-color);
+  gap: 20px;
+  padding: 24px var(--gutter);
 
-  // Mobile: 1 column
-  grid-template-columns: 1fr;
+  @media (min-width: 768px) {
+    grid-template-columns: minmax(0, 720px) auto;
+    align-items: center;
+    justify-content: space-between;
+    gap: 32px;
+    padding-block: 36px;
+  }
 
-  // Tablet: 2 columns (min 600px)
+  @media (min-width: 1400px) {
+    justify-content: start;
+    gap: 64px;
+  }
+
+  h1 {
+    max-width: 22ch;
+    font-size: clamp(1.5rem, 1.1rem + 1.8vw, 2.5rem);
+    font-weight: 700;
+    letter-spacing: -0.01em;
+  }
+
+  .about p {
+    max-width: 58ch;
+    margin-top: 10px;
+    color: var(--text-muted);
+  }
+
+  .about a {
+    display: inline-block;
+    padding-block: 11px;
+    margin-block: -11px;
+  }
+}
+
+.latest {
+  display: grid;
+  grid-template-columns: 96px minmax(0, 1fr);
+  align-items: center;
+  gap: 16px;
+  padding: 10px;
+  border: 1px solid var(--border);
+  border-radius: 14px;
+  background: var(--surface);
+  color: var(--text-color);
+  text-decoration: none;
+
+  &:hover strong {
+    text-decoration: underline;
+  }
+
+  img {
+    width: 100%;
+    height: auto;
+    border-radius: 8px;
+    background: var(--surface-sunken);
+  }
+
+  span {
+    display: grid;
+    color: var(--text-muted);
+    font-size: 0.9375rem;
+  }
+
+  .label {
+    color: var(--link-color);
+    font-weight: 600;
+  }
+
+  strong {
+    color: var(--text-color);
+    font-size: 1.125rem;
+  }
+
+  @media (min-width: 768px) {
+    grid-template-columns: 112px minmax(120px, 180px);
+  }
+
+  @media (min-width: 1000px) {
+    grid-template-columns: 168px minmax(130px, 200px);
+  }
+}
+
+.results {
+  display: grid;
+  gap: 4px 24px;
+  padding: 24px var(--gutter);
+
+  h1 {
+    font-size: clamp(1.5rem, 1.2rem + 1.2vw, 2rem);
+    overflow-wrap: anywhere;
+  }
+
+  p {
+    color: var(--text-muted);
+  }
+
+  .actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin-top: 10px;
+  }
+
+  @media (min-width: 768px) {
+    grid-template-columns: minmax(0, 1fr) auto;
+
+    .actions {
+      grid-area: 1 / 2 / 3;
+      align-self: center;
+      margin: 0;
+    }
+  }
+}
+
+.back {
+  padding: 8px var(--gutter) 0;
+
+  // The trip section below brings its own space
+  & + app-trip-section {
+    padding-top: 8px;
+    border-top: 0;
+  }
+}
+
+.empty {
+  padding: 32px var(--gutter) 48px;
+  border-top: 1px solid var(--border);
+
+  p {
+    max-width: 58ch;
+    margin: 8px 0 16px;
+    color: var(--text-muted);
+  }
+
+  ul {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+}
+
+.neighbours {
+  display: grid;
+  gap: 12px;
+  padding: 0 var(--gutter) 32px;
+
+  a {
+    display: grid;
+    gap: 2px;
+    padding: 14px 16px;
+    border: 1px solid var(--border-control);
+    border-radius: var(--radius);
+    background: var(--surface);
+    color: var(--text-muted);
+    font-size: 0.875rem;
+    text-decoration: none;
+
+    &:hover strong {
+      text-decoration: underline;
+    }
+  }
+
+  strong {
+    color: var(--link-color);
+    font-size: 1rem;
+  }
+
   @media (min-width: 600px) {
-    grid-template-columns: repeat(2, 1fr);
-    padding: 1rem;
+    grid-template-columns: 1fr 1fr;
+
+    .older {
+      grid-column: 2;
+      text-align: right;
+    }
+  }
+}
+
+footer {
+  padding: 32px var(--gutter) 40px;
+  border-top: 1px solid var(--border);
+
+  h2 {
+    margin-bottom: 4px;
+    font-size: 1.125rem;
   }
 
-  // Desktop: 3 columns (min 900px)
-  @media (min-width: 900px) {
-    grid-template-columns: repeat(3, 1fr);
-    gap: 2rem;
-  }
-
-  // Large Desktop: 4 columns (min 1200px)
-  @media (min-width: 1200px) {
-    grid-template-columns: repeat(4, 1fr);
-  }
-
-  // Extra Large: 5 columns (min 1600px)
-  @media (min-width: 1600px) {
-    grid-template-columns: repeat(5, 1fr);
+  a {
+    display: inline-block;
+    padding-block: 11px;
   }
 }

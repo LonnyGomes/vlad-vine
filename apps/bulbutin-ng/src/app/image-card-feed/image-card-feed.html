@@ -1,5 +1,101 @@
-<div class="image-grid">
-  @for (image of images(); track image.image) {
-  <app-image-card [image]="image"></app-image-card>
+<app-filter-bar />
+
+<div class="page">
+  @if (!gallery.filtered()) {
+    <section class="intro">
+      <div class="about">
+        <h1>Bulbutin is a small blue bust who gets photographed around the world.</h1>
+        <p>
+          So far that makes {{ stats.totals.images }} photos in
+          {{ stats.totals.countries }} countries and {{ stats.totals.us }} US states, over
+          {{ stats.distanceTraveled | number: '1.0-0' }} miles.
+          <a routerLink="/stats">See the numbers</a>
+        </p>
+      </div>
+      <a
+        class="latest"
+        [routerLink]="[]"
+        [queryParams]="gallery.photoParams(latest)"
+        queryParamsHandling="merge"
+        [state]="openedHere"
+      >
+        <img [src]="latest.imageThumb" width="600" height="600" alt="" />
+        <span>
+          <span class="label">Last seen</span>
+          <strong>{{ latest.place }}</strong>
+          <span>{{ latest.timestamp | dateFormat: 'date' }}</span>
+        </span>
+      </a>
+    </section>
+  } @else if (!gallery.trip()) {
+    <div class="results">
+      <h1>{{ gallery.description() }}</h1>
+      <p role="status">{{ summary() }}</p>
+      <div class="actions">
+        @if (gallery.photos().length) {
+          <a class="btn" routerLink="/map" [queryParams]="gallery.filter()">
+            <app-icon name="map" />Show on the map
+          </a>
+        }
+        <button type="button" class="btn" (click)="gallery.clearFilter()">Show all photos</button>
+      </div>
+    </div>
+  } @else {
+    <h1 class="sr-only">Trip</h1>
+    <p class="back">
+      <a class="text-link" routerLink="/feed"><app-icon name="left" />All photos</a>
+    </p>
   }
+
+  @for (group of gallery.groups(); track group.trip.id) {
+    <app-trip-section
+      [trip]="group.trip"
+      [photos]="group.photos"
+      [standalone]="group.trip === gallery.trip()"
+      [first]="$first"
+    />
+  } @empty {
+    <section class="empty">
+      <h2>No photos match</h2>
+      <p>
+        He may not have been there yet, or the place has another name here. These are the countries
+        with photos:
+      </p>
+      <ul>
+        @for (country of feed.countries; track country.value) {
+          @if (country.flag) {
+            <li>
+              <a class="btn" routerLink="/feed" [queryParams]="{ place: country.value }">
+                <span aria-hidden="true">{{ country.flag }}</span> {{ country.label }}
+              </a>
+            </li>
+          }
+        }
+      </ul>
+    </section>
+  }
+
+  @if (neighbours(); as around) {
+    <nav class="neighbours" aria-label="Other trips">
+      @if (around.newer; as trip) {
+        <a routerLink="/feed" [queryParams]="{ trip: trip.id }">
+          <span>Next trip</span><strong>{{ trip.title }}</strong
+          ><span>{{ trip | dateRange }}</span>
+        </a>
+      }
+      @if (around.older; as trip) {
+        <a class="older" routerLink="/feed" [queryParams]="{ trip: trip.id }">
+          <span>Trip before</span><strong>{{ trip.title }}</strong
+          ><span>{{ trip | dateRange }}</span>
+        </a>
+      }
+    </nav>
+  }
+
+  <footer>
+    <h2>Have you photographed Bulbutin?</h2>
+    <p>
+      Add your photo to the feed. <a [href]="feed.uploadUrl">Read the upload guide on GitHub</a>
+    </p>
+  </footer>
 </div>

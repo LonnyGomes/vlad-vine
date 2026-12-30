@@ -1,15 +1,17 @@
 import { Component, inject } from '@angular/core';
+import { RouterLink } from '@angular/router';
+import { Icon } from '../icon/icon';
 import { ImageFeed } from '../services/image-feed';
+import { Navigation } from '../services/navigation';
 
+/** The site header. From tablet width up, and on phones held sideways, it also holds the tabs. */
 @Component({
   selector: 'app-navbar',
-  imports: [],
+  imports: [RouterLink, Icon],
   templateUrl: './navbar.html',
   styleUrl: './navbar.scss',
 })
 export class Navbar {
-  private imageFeed = inject(ImageFeed);
-  goToUpload() {
-    window.location.href = this.imageFeed.uploadUrl;
-  }
+  protected nav = inject(Navigation);
+  protected uploadUrl = inject(ImageFeed).uploadUrl;
 }

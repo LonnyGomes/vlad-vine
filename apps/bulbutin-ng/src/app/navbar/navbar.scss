@@ -1,49 +1,78 @@
 :host {
   display: block;
-  background-color: var(--primary-color);
-  flex-shrink: 0; // Don't shrink in flex layout
   z-index: 100;
-  position: relative;
-
-  // Extend into top safe area (notch)
+  background: var(--header-bg);
   padding-top: env(safe-area-inset-top);
 
-  // Neumorphic effect - soft shadow on bottom
-  box-shadow:
-    0 4px 6px rgba(0, 0, 0, 0.15),
-    0 1px 3px rgba(0, 0, 0, 0.1),
-    inset 0 -1px 0 rgba(255, 255, 255, 0.1);
-
-  @media (prefers-color-scheme: dark) {
-    background-color: var(--primary-color-dark);
-    box-shadow:
-      0 4px 6px rgba(0, 0, 0, 0.3),
-      0 1px 3px rgba(0, 0, 0, 0.2),
-      inset 0 -1px 0 rgba(255, 255, 255, 0.05);
+  @media (min-width: 768px) and (min-height: 501px) {
+    position: sticky;
+    top: 0;
   }
 }
 
-.navbar-container {
+header {
   display: flex;
-  justify-content: center;
   align-items: center;
+  justify-content: space-between;
+  gap: 16px;
   height: var(--navbar-height);
-  position: relative;
+  padding-inline: max(var(--gutter), env(safe-area-inset-left))
+    max(var(--gutter), env(safe-area-inset-right));
+}
 
-  h1 {
-    margin: 0;
-  }
+a {
+  --focus: var(--header-text);
+  color: var(--header-text);
+  text-decoration: none;
+}
 
-  .upload-btn {
-    position: absolute;
-    right: 16px;
+.wordmark {
+  display: flex;
+  align-items: center;
+  min-height: 44px;
+  color: var(--header-wordmark);
+  font-family: var(--header-font);
+  font-size: 1.75rem;
+  line-height: 1;
+}
+
+nav {
+  display: none;
+  gap: 4px;
+
+  @media (min-width: 768px), (orientation: landscape) and (max-height: 500px) {
     display: flex;
-    align-items: center;
-  }
-
-  .btn {
-    cursor: pointer;
-    width: 36px;
   }
 }
 
+.tab,
+.upload {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 44px;
+  padding-inline: 16px;
+  border-radius: 22px;
+  font-weight: 600;
+  white-space: nowrap;
+
+  &:hover {
+    text-decoration: underline;
+    text-decoration-thickness: 2px;
+  }
+
+  @media (max-width: 700px) {
+    padding-inline: 10px;
+    gap: 6px;
+    font-size: 0.875rem;
+  }
+}
+
+.active {
+  background: var(--header-active-bg);
+  color: var(--header-active-text);
+}
+
+.upload {
+  padding-right: 0;
+}

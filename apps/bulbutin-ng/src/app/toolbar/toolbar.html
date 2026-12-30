@@ -1,9 +1,14 @@
-<div class="tool-button-container">
-  <a routerLink="/feed" routerLinkActive="active" class="tool-button">
-    <span class="tool-icon"><img src="/assets/icons/lineicons_photos.svg" alt="Photos feed"></span>
-  </a>
-  <a routerLink="/map" routerLinkActive="active" class="tool-button">
-    <span class="tool-icon"><img src="/assets/icons/mdi-light_map-marker.svg" alt="Map view"></span>
-  </a>
-  <a routerLink="/stats" routerLinkActive="active" class="tool-button"><span class="tool-icon"><img src="/assets/icons/mdi-light_chart-histogram.svg"></span></a>
-</div>
+<nav aria-label="Main">
+  @for (tab of nav.tabs(); track tab.path) {
+    <a
+      [routerLink]="tab.path"
+      [queryParams]="tab.queryParams"
+      [class.active]="tab.active"
+      [attr.aria-current]="tab.active ? 'page' : null"
+      (click)="nav.activated(tab)"
+    >
+      <span class="pill"><app-icon [name]="tab.icon" /></span>
+      {{ tab.label }}
+    </a>
+  }
+</nav>

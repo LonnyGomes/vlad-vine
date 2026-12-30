@@ -1,0 +1,71 @@
+<form role="search" aria-label="Find photos" (submit)="dismissKeyboard($event)">
+  <div class="search">
+    <app-icon name="search" />
+    <input
+      #search
+      type="search"
+      enterkeyhint="search"
+      autocomplete="off"
+      autocapitalize="off"
+      spellcheck="false"
+      aria-label="Search by city, state, country or date"
+      placeholder="Search places"
+      [class.filled]="gallery.filter().q"
+      [value]="gallery.filter().q ?? ''"
+      (input)="searchFor(search.value)"
+    />
+    @if (gallery.filter().q) {
+      <button type="button" aria-label="Clear search" (click)="clearSearch()">
+        <app-icon name="close" />
+      </button>
+    }
+  </div>
+
+  <button
+    type="button"
+    class="btn toggle"
+    aria-controls="filter-options"
+    [attr.aria-expanded]="expanded()"
+    (click)="expanded.set(!expanded())"
+  >
+    <app-icon name="filter" />Filter
+    @if (selected()) {
+      <span class="dot"><span class="sr-only">(in use)</span></span>
+    }
+  </button>
+
+  <div id="filter-options" class="options" [class.expanded]="expanded()">
+    <label>
+      <span>Place</span>
+      <select #place (change)="gallery.setFilter({ place: place.value })">
+        <option value="" [selected]="!gallery.filter().place">All places</option>
+        <optgroup label="Countries">
+          @for (option of feed.countries; track option.value) {
+            <option [value]="option.value" [selected]="option.value === gallery.filter().place">
+              {{ option.flag }} {{ option.label }} ({{ option.count }})
+            </option>
+          }
+        </optgroup>
+        <optgroup label="US states">
+          @for (option of feed.states; track option.value) {
+            <option [value]="option.value" [selected]="option.value === gallery.filter().place">
+              {{ option.label }} ({{ option.count }})
+            </option>
+          }
+        </optgroup>
+      </select>
+    </label>
+
+    <label>
+      <span>Trip</span>
+      <select #trip (change)="gallery.setFilter({ trip: trip.value })">
+        <option value="" [selected]="!tripId()">All trips</option>
+        @for (option of feed.trips; track option.id) {
+          <option [value]="option.id" [selected]="option.id === tripId()">
+            {{ option.end | date: 'MMM y' }}: {{ option.title }} ({{ option.photos.length }})
+          </option>
+        }
+      </select>
+    </label>
+  </div>
+</form>

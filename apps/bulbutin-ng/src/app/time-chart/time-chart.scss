@@ -1,13 +1,5 @@
-@use '../../mixins' as mi;
+@use '../stats/detail';
 
-:host {
-  display: block;
-  width: 100%;
-}
-
-.time-chart-container {
-  width: 100%;
-  height: 420px;
-  touch-action: pan-y;
-  @include mi.neumorphism(true);
+.chart {
+  height: 620px;
 }

@@ -1,37 +1,30 @@
-import { DateFormatPipe } from './date-format.pipe';
+import { DateFormatPipe, formatDateRange } from './date-format.pipe';
 
 describe('DateFormatPipe', () => {
-  let pipe: DateFormatPipe;
+  const pipe = new DateFormatPipe();
 
-  beforeEach(() => {
-    pipe = new DateFormatPipe();
+  it('formats strings and dates', () => {
+    expect(pipe.transform('2025-10-07T15:30:00')).toBe('7 Oct 2025, 15:30');
+    expect(pipe.transform(new Date('2025-10-15T15:30:00'))).toBe('15 Oct 2025, 15:30');
   });
 
-  it('should create an instance', () => {
-    expect(pipe).toBeTruthy();
+  it('writes midnight as 00', () => {
+    expect(pipe.transform('2025-10-07T00:05:00')).toBe('7 Oct 2025, 00:05');
   });
 
-  it('should format date string correctly', () => {
-    const dateString = '2025-10-07T15:30:00';
-    const result = pipe.transform(dateString);
-    expect(result).toBe('7 October, 2025 15:30');
+  it('can leave out the time', () => {
+    expect(pipe.transform('2025-10-07T15:30:00', 'date')).toBe('7 Oct 2025');
   });
+});
 
-  it('should format Date object correctly', () => {
-    const date = new Date('2025-10-07T15:30:00');
-    const result = pipe.transform(date);
-    expect(result).toBe('7 October, 2025 15:30');
-  });
+describe('formatDateRange', () => {
+  const range = (from: string, to: string) =>
+    formatDateRange(new Date(`${from}T12:00:00`), new Date(`${to}T13:00:00`));
 
-  it('should handle single digit day', () => {
-    const dateString = '2025-10-07T15:30:00';
-    const result = pipe.transform(dateString);
-    expect(result).toContain('7 October');
-  });
-
-  it('should handle double digit day', () => {
-    const dateString = '2025-10-15T15:30:00';
-    const result = pipe.transform(dateString);
-    expect(result).toContain('15 October');
+  it('says each part once', () => {
+    expect(range('2023-08-04', '2023-08-04')).toBe('4 Aug 2023');
+    expect(range('2023-09-02', '2023-09-16')).toBe('2–16 Sep 2023');
+    expect(range('2023-08-30', '2023-09-02')).toBe('30 Aug – 2 Sep 2023');
+    expect(range('2023-12-30', '2024-01-02')).toBe('30 Dec 2023 – 2 Jan 2024');
   });
 });

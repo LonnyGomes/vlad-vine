@@ -1,9 +1,26 @@
-<div class="layout">
-  <app-navbar></app-navbar>
-  <div class="content" #content>
-    <router-outlet></router-outlet>
-  </div>
-  <app-toolbar></app-toolbar>
-</div>
-<app-photo-modal />
+<a class="skip-link" href="#content" (click)="skipToContent($event)">Skip to content</a>
 
+<app-navbar />
+
+@if (loading()) {
+  <div class="progress" role="status"><span class="sr-only">Loading page</span></div>
+}
+
+<main #content id="content" tabindex="-1">
+  @if (failed()) {
+    <div class="notice" role="alert">
+      <p>That page did not load. Check your connection and try again.</p>
+      <button type="button" class="btn" (click)="retry()">Try again</button>
+    </div>
+  }
+  @if (gallery.missingPhoto()) {
+    <div class="notice" role="alert">
+      <p>That photo link does not match any photo here.</p>
+      <button type="button" class="btn" (click)="gallery.close()">Dismiss</button>
+    </div>
+  }
+  <router-outlet />
+</main>
+
+<app-toolbar />
+<app-photo-modal [returnTo]="content" />
