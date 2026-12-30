@@ -6,14 +6,14 @@
   },
   "countryTotals": [
     {
-      "countryCode": "ID",
-      "countryName": "Indonesia",
-      "flag": "🇮🇩"
-    },
-    {
       "countryCode": "US",
       "countryName": "United States",
       "flag": "🇺🇸"
+    },
+    {
+      "countryCode": "ID",
+      "countryName": "Indonesia",
+      "flag": "🇮🇩"
     },
     {
       "countryCode": "XX",
@@ -57,6 +57,166 @@
     }
   ],
   "images": [
+    {
+      "id": 117,
+      "image": "IMG_6023.jpeg",
+      "imageThumb": "thumb-IMG_6023.webp",
+      "timestamp": "2026-09-10T19:09:51.000Z",
+      "speed": 0,
+      "make": "Apple",
+      "model": "iPhone 17 Pro",
+      "latitude": 55.342372222222224,
+      "longitude": -131.64825555555555,
+      "geoName": "Ketchikan",
+      "formattedName": "Ketchikan, Alaska",
+      "countryCode": "US",
+      "countryName": "United States",
+      "flag": "🇺🇸",
+      "adminName1": "Alaska",
+      "adminName2": "Ketchikan Gateway Borough",
+      "geoDistance": 0,
+      "distance": 2723
+    },
+    {
+      "id": 116,
+      "image": "IMG_6016.jpeg",
+      "imageThumb": "thumb-IMG_6016.webp",
+      "timestamp": "2026-09-10T18:40:34.000Z",
+      "speed": 0,
+      "make": "Apple",
+      "model": "iPhone 17 Pro",
+      "latitude": 55.342372222222224,
+      "longitude": -131.64825555555555,
+      "geoName": "Ketchikan",
+      "formattedName": "Ketchikan, Alaska",
+      "countryCode": "US",
+      "countryName": "United States",
+      "flag": "🇺🇸",
+      "adminName1": "Alaska",
+      "adminName2": "Ketchikan Gateway Borough",
+      "geoDistance": 0,
+      "distance": 2723
+    },
+    {
+      "id": 115,
+      "image": "IMG_5850.jpeg",
+      "imageThumb": "thumb-IMG_5850.webp",
+      "timestamp": "2026-09-08T18:48:09.000Z",
+      "speed": 0,
+      "make": "Apple",
+      "model": "iPhone 17 Pro",
+      "latitude": 59.455936111111114,
+      "longitude": -135.3118138888889,
+      "geoName": "Skagway",
+      "formattedName": "Skagway, Alaska",
+      "countryCode": "US",
+      "countryName": "United States",
+      "flag": "🇺🇸",
+      "adminName1": "Alaska",
+      "adminName2": "Skagway Municipality",
+      "geoDistance": 0,
+      "distance": 2870
+    },
+    {
+      "id": 114,
+      "image": "IMG_5844.jpeg",
+      "imageThumb": "thumb-IMG_5844.webp",
+      "timestamp": "2026-09-08T18:29:22.000Z",
+      "speed": 0,
+      "make": "Apple",
+      "model": "iPhone 17 Pro",
+      "latitude": 59.455936111111114,
+      "longitude": -135.3118138888889,
+      "geoName": "Skagway",
+      "formattedName": "Skagway, Alaska",
+      "countryCode": "US",
+      "countryName": "United States",
+      "flag": "🇺🇸",
+      "adminName1": "Alaska",
+      "adminName2": "Skagway Municipality",
+      "geoDistance": 0,
+      "distance": 2870
+    },
+    {
+      "id": 113,
+      "image": "IMG_5681.jpeg",
+      "imageThumb": "thumb-IMG_5681.webp",
+      "timestamp": "2026-09-07T23:38:29.000Z",
+      "speed": 0,
+      "make": "Apple",
+      "model": "iPhone 17 Pro",
+      "latitude": 58.29813055555555,
+      "longitude": -134.40355,
+      "geoName": "Juneau",
+      "formattedName": "Juneau, Alaska",
+      "countryCode": "US",
+      "countryName": "United States",
+      "flag": "🇺🇸",
+      "adminName1": "Alaska",
+      "adminName2": "Juneau City and Borough",
+      "geoDistance": 0,
+      "distance": 2834
+    },
+    {
+      "id": 112,
+      "image": "IMG_5679.jpeg",
+      "imageThumb": "thumb-IMG_5679.webp",
+      "timestamp": "2026-09-07T23:30:08.000Z",
+      "speed": 0,
+      "make": "Apple",
+      "model": "iPhone 17 Pro",
+      "latitude": 58.29813055555555,
+      "longitude": -134.40355,
+      "geoName": "Juneau",
+      "formattedName": "Juneau, Alaska",
+      "countryCode": "US",
+      "countryName": "United States",
+      "flag": "🇺🇸",
+      "adminName1": "Alaska",
+      "adminName2": "Juneau City and Borough",
+      "geoDistance": 0,
+      "distance": 2834
+    },
+    {
+      "id": 111,
+      "image": "IMG_5657.jpeg",
+      "imageThumb": "thumb-IMG_5657.webp",
+      "timestamp": "2026-09-07T18:38:51.000Z",
+      "speed": 0,
+      "make": "Apple",
+      "model": "iPhone 17 Pro",
+      "latitude": 57.948344444444444,
+      "longitude": -133.97065555555557,
+      "geoName": "Hoonah-Angoon Census Area",
+      "formattedName": "Hoonah-Angoon Census Area, Alaska",
+      "countryCode": "US",
+      "countryName": "United States",
+      "flag": "🇺🇸",
+      "adminName1": "Alaska",
+      "adminName2": "Hoonah-Angoon Census Area",
+      "geoDistance": 0,
+      "distance": 2817
+    },
+    {
+      "id": 110,
+      "image": "IMG_5584.jpeg",
+      "imageThumb": "thumb-IMG_5584.webp",
+      "timestamp": "2026-09-04T17:24:41.000Z",
+      "speed": 0,
+      "make": "Apple",
+      "model": "iPhone 17 Pro",
+      "latitude": 47.619905555555555,
+      "longitude": -122.32089166666667,
+      "geoName": "Seattle",
+      "formattedName": "Seattle, Washington",
+      "countryCode": "US",
+      "countryName": "United States",
+      "flag": "🇺🇸",
+      "adminName1": "Washington",
+      "adminName2": "King County",
+      "geoDistance": 0,
+      "distance": 2323
+    },
     {
       "id": 61,
       "image": "IMG_1476.jpeg",
@@ -2319,6 +2479,8 @@
     }
   ],
   "usTotals": [
+    "Alaska",
+    "Washington",
     "Virginia",
     "Florida",
     "Texas",
@@ -2337,6 +2499,126 @@
   "imagesPoints": {
     "type": "FeatureCollection",
     "features": [
+      {
+        "type": "Feature",
+        "geometry": {
+          "type": "Point",
+          "coordinates": [
+            -131.64825555555555,
+            55.342372222222224
+          ]
+        },
+        "properties": {
+          "title": "Ketchikan, Alaska",
+          "id": 117,
+          "image": "IMG_6023.jpeg"
+        }
+      },
+      {
+        "type": "Feature",
+        "geometry": {
+          "type": "Point",
+          "coordinates": [
+            -131.64825555555555,
+            55.342372222222224
+          ]
+        },
+        "properties": {
+          "title": "Ketchikan, Alaska",
+          "id": 116,
+          "image": "IMG_6016.jpeg"
+        }
+      },
+      {
+        "type": "Feature",
+        "geometry": {
+          "type": "Point",
+          "coordinates": [
+            -135.3118138888889,
+            59.455936111111114
+          ]
+        },
+        "properties": {
+          "title": "Skagway, Alaska",
+          "id": 115,
+          "image": "IMG_5850.jpeg"
+        }
+      },
+      {
+        "type": "Feature",
+        "geometry": {
+          "type": "Point",
+          "coordinates": [
+            -135.3118138888889,
+            59.455936111111114
+          ]
+        },
+        "properties": {
+          "title": "Skagway, Alaska",
+          "id": 114,
+          "image": "IMG_5844.jpeg"
+        }
+      },
+      {
+        "type": "Feature",
+        "geometry": {
+          "type": "Point",
+          "coordinates": [
+            -134.40355,
+            58.29813055555555
+          ]
+        },
+        "properties": {
+          "title": "Juneau, Alaska",
+          "id": 113,
+          "image": "IMG_5681.jpeg"
+        }
+      },
+      {
+        "type": "Feature",
+        "geometry": {
+          "type": "Point",
+          "coordinates": [
+            -134.40355,
+            58.29813055555555
+          ]
+        },
+        "properties": {
+          "title": "Juneau, Alaska",
+          "id": 112,
+          "image": "IMG_5679.jpeg"
+        }
+      },
+      {
+        "type": "Feature",
+        "geometry": {
+          "type": "Point",
+          "coordinates": [
+            -133.97065555555557,
+            57.948344444444444
+          ]
+        },
+        "properties": {
+          "title": "Hoonah-Angoon Census Area, Alaska",
+          "id": 111,
+          "image": "IMG_5657.jpeg"
+        }
+      },
+      {
+        "type": "Feature",
+        "geometry": {
+          "type": "Point",
+          "coordinates": [
+            -122.32089166666667,
+            47.619905555555555
+          ]
+        },
+        "properties": {
+          "title": "Seattle, Washington",
+          "id": 110,
+          "image": "IMG_5584.jpeg"
+        }
+      },
       {
         "type": "Feature",
         "geometry": {
@@ -3989,5 +4271,5 @@
       }
     ]
   },
-  "distanceTraveled": 65129
+  "distanceTraveled": 74535
 }
