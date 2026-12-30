@@ -6,6 +6,11 @@ export interface ImageResult {
   imageThumb: string;
   altitude?: number;
   timestamp: Date;
+  /** A sorting date only, without a known camera time. */
+  dateEstimated?: boolean;
+  locationSource?: "approximate" | "estimated";
+  /** Link a verified trip across a long gap between photos. */
+  tripStart?: string;
   speed: number;
   make: string;
   model: string;

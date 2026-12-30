@@ -5,6 +5,7 @@ import { cachedGeocoder, type GeocodeResult } from "./geocoder-online.js";
 
 export interface CachedPhoto {
   sourceHash: string;
+  correctionHash?: string;
   thumbnailHash: string;
   record: ImageResult;
 }
@@ -34,6 +35,8 @@ export async function readCache(
 export function createLookup(previous: ImageResult[], retryUnknown: boolean) {
   const locations = new Map<string, GeocodeResult>();
   for (const row of previous) {
+    // An approximate pin is specific to a particular photo.
+    if (row.locationSource) continue;
     const key = `${row.longitude},${row.latitude}`;
     if (row.countryCode === "XX" && (retryUnknown || locations.has(key)))
       continue;

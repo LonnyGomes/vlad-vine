@@ -10,6 +10,7 @@ import {
   type CachedPhoto,
 } from "./import-cache.js";
 import { writeIfChanged } from "./data.js";
+import { photoCorrection, type PhotoCorrection } from "./photo-corrections.js";
 import { captureTimestamp } from "./timestamp.js";
 import {
   calcTotalCountries,
@@ -23,6 +24,7 @@ async function extractMetadata(
   image: string,
   imageThumb: string,
   prior: ImageResult | undefined,
+  correction: PhotoCorrection | undefined,
   lookup: ReturnType<typeof createLookup>,
   id: number,
   homeCoords: readonly [lon: number, lat: number],
@@ -38,13 +40,12 @@ async function extractMetadata(
     GPSSpeed,
     GPSAltitude,
     GPSAltitudeRef,
-    latitude,
-    longitude,
     DateTimeOriginal,
     OffsetTimeOriginal,
     Make,
     Model,
   } = metadata ?? {};
+  const { latitude, longitude } = correction?.coordinates ?? metadata ?? {};
   if (!Number.isFinite(longitude) || !Number.isFinite(latitude)) {
     throw new Error(`Image ${image} is missing GPS coordinates`);
   }
@@ -54,17 +55,24 @@ async function extractMetadata(
   // convert value to number
   const isBelowSeaLevel =
     GPSAltitudeRef !== undefined ? Number(GPSAltitudeRef) : undefined;
-  if (!DateTimeOriginal) {
+  if (!DateTimeOriginal && !correction) {
     throw new Error(`Image ${image} is missing DateTimeOriginal EXIF data`);
   }
   const sameLocation =
     prior?.latitude === latitude && prior?.longitude === longitude;
-  const timestamp = captureTimestamp(
-    DateTimeOriginal,
-    OffsetTimeOriginal,
-    sameLocation ? prior?.timestamp : undefined,
-  );
+  const timestamp = correction
+    ? new Date(`${correction.estimatedDay}T12:00:00Z`)
+    : captureTimestamp(
+        DateTimeOriginal,
+        OffsetTimeOriginal,
+        sameLocation && !prior?.dateEstimated ? prior?.timestamp : undefined,
+      );
 
+  const location =
+    correction?.place ??
+    (await lookup(longitude, latitude).catch((error: Error) => {
+      throw new Error(`${image}: ${error.message}`);
+    }));
   const {
     name: geoName,
     countryCode,
@@ -73,13 +81,12 @@ async function extractMetadata(
     adminName2,
     flag,
     distance: geoDistance,
-  } = await lookup(longitude, latitude).catch((error: Error) => {
-    throw new Error(`${image}: ${error.message}`);
-  });
+  } = location;
 
   // generate formatted name based on if US or not
   const region = countryCode === "US" && adminName1 ? adminName1 : countryName;
   const formattedName =
+    !correction?.place &&
     sameLocation &&
     prior?.countryCode === countryCode &&
     prior.geoName === geoName &&
@@ -97,6 +104,13 @@ async function extractMetadata(
       ? metersToFeet(GPSAltitude, isBelowSeaLevel ?? 0)
       : undefined,
     timestamp,
+    dateEstimated: correction ? true : undefined,
+    tripStart: correction?.tripStart,
+    locationSource: correction?.coordinates
+      ? "estimated"
+      : correction?.place
+        ? "approximate"
+        : undefined,
     speed: GPSSpeed ? kmhToMph(GPSSpeed) : 0,
     make: Make,
     model: Model,
@@ -197,10 +211,15 @@ export async function processImages(
     const id = prior && prior.id < files.length ? prior.id : nextId++;
     const source = await fs.readFile(path.join(basePath, image));
     const sourceHash = hash(source);
+    const correction = photoCorrection(image, sourceHash);
+    const correctionHash = correction
+      ? hash(Buffer.from(JSON.stringify(correction)))
+      : undefined;
     const cached = cache.get(image);
     const unchanged = cached?.sourceHash === sourceHash;
     const reuse =
       unchanged &&
+      cached.correctionHash === correctionHash &&
       prior &&
       JSON.stringify(cached.record) === JSON.stringify(prior) &&
       !(options.retryUnknown && prior.countryCode === "XX");
@@ -220,6 +239,7 @@ export async function processImages(
           image,
           imageThumb,
           cached && !unchanged ? undefined : prior,
+          correction,
           lookup,
           id,
           homeCoords,
@@ -244,7 +264,7 @@ export async function processImages(
       thumbnails.set(thumbPath, thumbnail);
       thumbnailHash = hash(thumbnail);
     }
-    entries.push({ sourceHash, thumbnailHash, record });
+    entries.push({ sourceHash, correctionHash, thumbnailHash, record });
   }
 
   // Finish every lookup before replacing any files.
