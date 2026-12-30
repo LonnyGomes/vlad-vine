@@ -2,3 +2,13 @@ node_modules
 dist
 build
 .DS_Store
+
+# Local workspace files
+/apps/bulbutin-ng/.claude/settings.local.json
+/working-files/imports/
+/packages/parse-photos/images/eval/
+
+# Copies of parser photos in the old public directory. Keep site artwork tracked.
+/apps/bulbutin-ng/public/assets/images/*.[jJ][pP][gG]
+/apps/bulbutin-ng/public/assets/images/*.[jJ][pP][eE][gG]
+/apps/bulbutin-ng/public/assets/images/thumb-*.webp
