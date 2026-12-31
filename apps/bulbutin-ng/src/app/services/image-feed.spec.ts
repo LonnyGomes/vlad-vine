@@ -1,6 +1,6 @@
 import { TestBed } from '@angular/core/testing';
 
-import { ImageFeed } from './image-feed';
+import { detailSize, ImageFeed } from './image-feed';
 import { UNNAMED_PLACE } from './photo';
 
 describe('ImageFeed', () => {
@@ -9,6 +9,14 @@ describe('ImageFeed', () => {
   beforeEach(() => {
     TestBed.configureTestingModule({});
     service = TestBed.inject(ImageFeed);
+  });
+
+  it('reserves larger display copies for high-resolution screens outside data saver', () => {
+    expect(detailSize(390, 844, 3, false)).toBe(1440);
+    expect(detailSize(1440, 900, 1, false)).toBe(1440);
+    expect(detailSize(1440, 900, 2, false)).toBe(2400);
+    expect(detailSize(1440, 900, 2, true)).toBe(1440);
+    expect(service.images[0].image).toMatch(/\/(1440|2400)-.+\.webp$/);
   });
 
   it('gives every photo a unique key and a valid date, newest first', () => {

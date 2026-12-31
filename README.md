@@ -111,7 +111,7 @@ After placing GPS-tagged originals in `packages/parse-photos/images/`, run these
 npm start -w parse-photos && npm run cp:images
 ```
 
-The first command updates the catalog and thumbnails. The second copies the catalog assets into Angular. See [how geocoding works](packages/parse-photos/GEOCODER.md) for caching, retries and unresolved locations.
+The first command updates the catalog and thumbnails. The second copies the catalog assets into Angular and generates auto-oriented WebP display copies with a 1440 or 2400 pixel long edge. It leaves the originals untouched. See [how geocoding works](packages/parse-photos/GEOCODER.md) for caching, retries and unresolved locations.
 
 ## 🛠️ Technology Stack
 

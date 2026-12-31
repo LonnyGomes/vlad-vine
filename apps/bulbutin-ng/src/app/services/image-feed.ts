@@ -17,11 +17,14 @@ export class ImageFeed {
   readonly uploadUrl =
     'https://github.com/LonnyGomes/vlad-vine/blob/main/packages/parse-photos/UPLOAD.md';
 
+  // Match the long edge to the display. Cap phones and data saver at 1440px.
+  private readonly size = detailSize(innerWidth, innerHeight, devicePixelRatio, saveData());
+
   /** Newest first. */
   readonly images: readonly Photo[] = imageDataResultsJSON.images.map((image) => ({
     ...image,
     key: image.image.replace(/\.[^.]+$/, ''),
-    image: `${this.photosPath}/${image.image}`,
+    image: `${this.photosPath}/${this.size}-${image.image}.webp`,
     imageThumb: `${this.photosPath}/${image.imageThumb}`,
     timestamp: new Date(image.timestamp),
     place: placeName(image),
@@ -51,4 +54,14 @@ export class ImageFeed {
   tripOf(photo: Photo) {
     return this.trips.find((trip) => trip.photos.includes(photo))!;
   }
+}
+
+export function saveData() {
+  return !!(navigator as Navigator & { connection?: { saveData?: boolean } }).connection?.saveData;
+}
+
+export function detailSize(width: number, height: number, density: number, conserve: boolean) {
+  return conserve || Math.min(width, height) < 600 || Math.max(width, height) * density <= 1440
+    ? 1440
+    : 2400;
 }
