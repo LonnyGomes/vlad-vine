@@ -8,7 +8,7 @@ const USUAL_RATIO = 4 / 3;
 const KEEP_LOADED = 8;
 
 /**
- * Loads full photos, which are several megabytes each, one at a time: the photo on screen first,
+ * Loads display photos one at a time: the photo on screen first,
  * then the ones the visitor is likely to open next. Moving on stops every download that is no
  * longer the most urgent, so stepping quickly never has to wait for photos already passed.
  */
@@ -31,10 +31,19 @@ export class PhotoLoader {
     return retries ? `${photo.image}?retry=${retries}` : photo.image;
   }
 
+  /** Start at most one speculative request. Never interrupt an open detail view. */
+  prefetch(photo: Photo) {
+    if (this.queue.length || this.states()[photo.key]) return;
+    this.stopLoading();
+    this.load(photo);
+  }
+
   /** Loads `photo` now and `next` afterwards, in that order. */
   show(photo: Photo, next: readonly Photo[] = []) {
     this.queue = [photo, ...next];
     this.stopLoading(photo);
+    const pending = this.images.get(photo.key);
+    if (pending) pending.fetchPriority = 'high';
     if (this.states()[photo.key] === 'failed') this.retry(photo);
     else this.loadNext();
   }
@@ -100,6 +109,7 @@ export class PhotoLoader {
         () => settle('loaded'),
       );
     image.onerror = () => settle('failed');
+    image.fetchPriority = this.queue[0] === photo ? 'high' : 'low';
     image.src = this.source(photo);
   }
 

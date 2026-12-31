@@ -14,7 +14,7 @@ import { RouterLink } from '@angular/router';
 import { Icon } from '../icon/icon';
 import { DateFormatPipe, DateRangePipe } from '../pipes/date-format.pipe';
 import { Gallery } from '../services/gallery';
-import { ImageFeed } from '../services/image-feed';
+import { ImageFeed, saveData } from '../services/image-feed';
 import { describePhoto, formatCoordinates, Photo, plural } from '../services/photo';
 import { neighbours, PhotoLoader, preloadThumbnails } from '../services/photo-loader';
 
@@ -112,9 +112,9 @@ export class PhotoModal {
   private load(photo: Photo) {
     const around = (offsets: number[]) =>
       neighbours(this.gallery.sequence(), this.gallery.openIndex(), offsets, this.direction);
-    preloadThumbnails(around(PRELOAD_THUMBNAILS));
-    const { connection } = navigator as { connection?: { saveData?: boolean } };
-    this.loader.show(photo, connection?.saveData ? [] : around(PRELOAD_PHOTOS));
+    const conserve = saveData();
+    this.loader.show(photo, conserve ? [] : around(PRELOAD_PHOTOS));
+    if (!conserve) preloadThumbnails(around(PRELOAD_THUMBNAILS));
   }
 
   protected retry(photo: Photo) {

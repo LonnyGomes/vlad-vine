@@ -6,6 +6,7 @@ describe('PhotoLoader', () => {
   /** Stands in for the browser's images, so each test decides when a download ends. */
   class FakeImage {
     src = '';
+    fetchPriority = 'auto';
     naturalWidth = 0;
     naturalHeight = 0;
     onload = () => {};
@@ -39,6 +40,24 @@ describe('PhotoLoader', () => {
   afterEach(() => {
     loader.stop();
     window.Image = RealImage;
+  });
+
+  it('promotes an intent prefetch without duplicating or interrupting the open photo', async () => {
+    loader.prefetch(a);
+    expect(last().fetchPriority).toBe('low');
+    loader.show(a, [b]);
+    expect(last().fetchPriority).toBe('high');
+    loader.prefetch(c);
+    expect(started.length).toBe(1);
+    await last().arrive();
+    expect(loading()).toEqual([a.image, b.image]);
+    expect(last().fetchPriority).toBe('low');
+  });
+
+  it('cancels obsolete speculation when a different photo opens', () => {
+    loader.prefetch(a);
+    loader.show(b);
+    expect(loading()).toEqual([b.image]);
   });
 
   it('loads the shown photo first and the next ones after it, one at a time', async () => {
