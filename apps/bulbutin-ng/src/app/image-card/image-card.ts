@@ -1,14 +1,13 @@
 import { Component, inject, input, signal } from '@angular/core';
 import { DecimalPipe } from '@angular/common';
 import { RouterLink } from '@angular/router';
-import { Icon } from '../icon/icon';
 import { DateFormatPipe } from '../pipes/date-format.pipe';
 import { Gallery, OPENED_HERE } from '../services/gallery';
 import { Photo } from '../services/photo';
 
 @Component({
   selector: 'app-image-card',
-  imports: [DateFormatPipe, DecimalPipe, Icon, RouterLink],
+  imports: [DateFormatPipe, DecimalPipe, RouterLink],
   templateUrl: './image-card.html',
   styleUrl: './image-card.scss',
 })

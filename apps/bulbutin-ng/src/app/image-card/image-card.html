@@ -1,37 +1,26 @@
-<div class="frame" [class.failed]="failed()">
-  <a
-    class="open"
-    [routerLink]="[]"
-    [queryParams]="gallery.photoParams(image())"
-    queryParamsHandling="merge"
-    [state]="openedHere"
-    [attr.data-photo]="image().key"
-    [attr.aria-label]="'Open photo: ' + image().place + ', ' + (image() | dateFormat)"
-  >
-    @if (failed()) {
-      <span class="missing">Photo did not load</span>
-    } @else {
-      <img
-        [src]="image().imageThumb"
-        width="600"
-        height="600"
-        [attr.loading]="eager() ? 'eager' : 'lazy'"
-        decoding="async"
-        alt=""
-        (error)="failed.set(true)"
-      />
-    }
-  </a>
-  <a
-    class="locate"
-    routerLink="/map"
-    [queryParams]="gallery.mapParams(image())"
-    [attr.aria-label]="'Show on the map: ' + image().place"
-    title="Show on the map"
-  >
-    <app-icon name="map" />
-  </a>
-</div>
+<a
+  class="open"
+  [routerLink]="[]"
+  [queryParams]="gallery.photoParams(image())"
+  queryParamsHandling="merge"
+  [state]="openedHere"
+  [attr.data-photo]="image().key"
+  [attr.aria-label]="'Open photo: ' + image().place + ', ' + (image() | dateFormat)"
+>
+  @if (failed()) {
+    <span class="missing">Photo did not load</span>
+  } @else {
+    <img
+      [src]="image().imageThumb"
+      width="600"
+      height="600"
+      [attr.loading]="eager() ? 'eager' : 'lazy'"
+      decoding="async"
+      alt=""
+      (error)="failed.set(true)"
+    />
+  }
+</a>
 
 <div class="caption">
   <p class="place">

@@ -15,12 +15,12 @@ describe('ImageCard', () => {
     return fixture.nativeElement as HTMLElement;
   };
 
-  it('uses the small image and names its links', () => {
+  it('uses the small image and names its photo link', () => {
     const photo = makePhoto('2024-05-01T12:00:00', { altitude: 100 });
     const card = render(photo);
     expect(card.querySelector('img')?.getAttribute('src')).toBe(photo.imageThumb);
     expect(card.querySelector('.open')?.getAttribute('aria-label')).toContain('Paris, France');
-    expect(card.querySelector('.locate')?.getAttribute('href')).toContain('/map?at=');
+    expect(card.querySelectorAll('a').length).toBe(1);
     expect(card.textContent).toContain('100 ft altitude');
   });
 

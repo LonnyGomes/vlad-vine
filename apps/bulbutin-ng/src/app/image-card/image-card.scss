@@ -3,10 +3,6 @@
   min-width: 0;
 }
 
-.frame {
-  position: relative;
-}
-
 .open {
   display: grid;
   place-items: center;
@@ -34,27 +30,8 @@
 }
 
 .missing {
-  padding: 12px 12px 48px;
+  padding: 12px;
   font-size: 0.875rem;
-}
-
-.locate {
-  position: absolute;
-  right: 6px;
-  bottom: 6px;
-  display: grid;
-  place-items: center;
-  width: 44px;
-  height: 44px;
-  border: 1px solid var(--border-control);
-  border-radius: 50%;
-  background: var(--surface);
-  color: var(--link-color);
-
-  &:hover {
-    background: var(--primary-color-dark);
-    color: var(--on-primary-strong);
-  }
 }
 
 .caption {
