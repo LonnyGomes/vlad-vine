@@ -1,0 +1,121 @@
+.cinema {
+  position: relative;
+  isolation: isolate;
+  display: grid;
+  background: #092a45;
+  color: white;
+  overflow-wrap: anywhere;
+
+  img {
+    width: 100%;
+    height: clamp(200px, 68vw, 400px);
+    object-fit: cover;
+    object-position: 50% 60%;
+    mask-image: linear-gradient(black 85%, transparent);
+  }
+
+  > div {
+    padding: 0 var(--gutter) 24px;
+  }
+
+  h1 {
+    letter-spacing: -0.045em;
+    font-size: clamp(2rem, 4.4vw, 5.5rem);
+
+    span {
+      color: #6dc4ff;
+    }
+  }
+
+  p {
+    max-width: 39ch;
+    margin-top: 8px;
+    font-size: clamp(1rem, 1.4vw, 1.375rem);
+    text-wrap: pretty;
+  }
+
+  a {
+    display: block;
+    width: fit-content;
+    text-decoration: none;
+    color: inherit;
+
+    &:focus-visible {
+      outline-color: white;
+    }
+  }
+
+  app-icon {
+    vertical-align: middle;
+    width: 1em;
+    height: 1em;
+  }
+
+  .numbers {
+    position: relative;
+    z-index: 1;
+    padding-block: 12px;
+    color: #aadfff;
+    font-size: 0.875rem;
+    font-weight: 600;
+    text-wrap: balance;
+
+    &:hover {
+      text-decoration: underline;
+    }
+  }
+
+  .sighting {
+    margin-top: 12px;
+    padding-left: 14px;
+    border-left: 3px solid #6dc4ff;
+
+    // The exposed area of the photograph also opens the detail view.
+    &::after {
+      content: '';
+      position: absolute;
+      inset: 0;
+    }
+
+    span {
+      color: #aadfff;
+      text-transform: uppercase;
+      letter-spacing: 0.1em;
+      font-size: 0.75rem;
+      font-weight: 600;
+    }
+
+    strong {
+      display: block;
+      font-size: clamp(1.125rem, 1.65vw, 2rem);
+    }
+
+    &:hover strong {
+      text-decoration: underline;
+    }
+  }
+
+  @media (min-width: 768px) {
+    min-height: min(32vw, 700px);
+    align-items: center;
+
+    img {
+      position: absolute;
+      z-index: -1;
+      right: 0;
+      width: 52%;
+      object-position: 50% 65%;
+      height: 100%;
+      mask-image: linear-gradient(90deg, transparent, #0003 15%, black 42%);
+    }
+
+    > div {
+      width: 52%;
+      padding: 32px 0 32px 4vw;
+    }
+
+    .sighting {
+      margin-top: 1.6vw;
+    }
+  }
+}

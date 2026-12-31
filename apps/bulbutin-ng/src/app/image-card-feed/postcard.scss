@@ -1,0 +1,237 @@
+.postcard {
+  --stock: var(--surface-selected);
+  --rule: color-mix(in srgb, var(--link-color) 45%, transparent);
+
+  container-type: inline-size;
+  padding: 24px var(--gutter);
+
+  .card {
+    display: grid;
+    grid-template-areas: 'photo' 'message' 'address';
+    grid-template-columns: minmax(0, 1fr);
+    max-width: 1360px;
+    margin-inline: auto;
+    // The white edge of a printed card
+    border: 8px solid var(--surface);
+    border-radius: 6px;
+    background: var(--stock);
+    box-shadow: var(--shadow);
+  }
+
+  h1 {
+    grid-area: message;
+    padding: 20px 20px 0;
+    font-size: 1.375rem;
+    font-weight: 700;
+    letter-spacing: -0.01em;
+    text-wrap: pretty;
+  }
+
+  .photo {
+    position: relative;
+    grid-area: photo;
+    display: block;
+    min-height: 100%;
+    overflow: hidden;
+    aspect-ratio: 1;
+    max-height: 420px;
+    width: 100%;
+    background: #0c3350;
+    color: #fff;
+    text-decoration: none;
+
+    &:focus-visible {
+      z-index: 1;
+    }
+
+    &:hover img {
+      transform: scale(1.03);
+    }
+
+    &:hover strong {
+      text-decoration: underline;
+      text-decoration-thickness: 2px;
+    }
+  }
+
+  img {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    object-position: 50% 62%;
+    transition: transform 0.4s ease-out;
+  }
+
+  .greeting {
+    position: absolute;
+    inset: 0 0 auto;
+    display: grid;
+    padding: 16px 20px 80px;
+    background: linear-gradient(to top, transparent, rgb(6 34 58 / 0.72) 45%, rgb(6 34 58 / 0.92));
+    overflow-wrap: anywhere;
+
+    strong {
+      font-family: var(--header-font);
+      font-size: clamp(1.75rem, 1.1rem + 3cqi, 3rem);
+      font-weight: 400;
+      line-height: 1.35;
+    }
+  }
+
+  .from {
+    font-family: var(--header-font);
+    font-size: 1.125rem;
+  }
+
+  .date {
+    margin-top: 4px;
+    font-size: 0.9375rem;
+    font-weight: 500;
+  }
+
+  .address {
+    grid-area: address;
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    align-items: start;
+    gap: 4px 20px;
+    padding: 12px 20px;
+  }
+
+  .postage {
+    position: relative;
+    grid-area: 1 / 2;
+    margin-top: 8px;
+  }
+
+  .stamp {
+    display: block;
+    width: 76px;
+    // Dots in the colour of the card bite the perforations out of the white edge
+    border: 5px dotted var(--stock);
+    padding: 3px;
+    background: #fff;
+  }
+
+  .sky {
+    fill: #a9d8f5;
+  }
+
+  .sun {
+    fill: #fff;
+  }
+
+  .hills {
+    fill: #3498db;
+  }
+
+  .sea {
+    fill: #1b6698;
+  }
+
+  .postmark {
+    position: absolute;
+    top: 14px;
+    right: 34px;
+    display: none;
+    width: 140px;
+    color: var(--text-color);
+    opacity: 0.6;
+  }
+
+  ul {
+    grid-area: 1 / 1;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  li {
+    padding: 8px 0 5px;
+    border-bottom: 1px solid var(--rule);
+    color: var(--text-muted);
+
+    strong {
+      color: var(--text-color);
+      font-variant-numeric: tabular-nums;
+    }
+  }
+
+  .numbers {
+    grid-column: 1 / -1;
+    justify-self: start;
+    padding-block: 11px;
+    font-weight: 600;
+  }
+
+  // Photo beside the writing
+  @container (min-width: 640px) {
+    .card {
+      grid-template-areas: 'photo message' 'photo address';
+      grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+      grid-template-rows: 1fr auto;
+    }
+
+    .photo {
+      min-height: 400px;
+      max-height: none;
+      aspect-ratio: auto;
+    }
+
+    h1 {
+      padding: 28px 28px 0;
+      font-size: clamp(1.375rem, 0.9rem + 1.3cqi, 1.875rem);
+    }
+
+    .address {
+      padding: 16px 28px;
+    }
+  }
+
+  // Room for the full back of a postcard: message, dividing line, stamp and address
+  @container (min-width: 1040px) {
+    .card {
+      grid-template-areas: 'photo message address';
+      grid-template-columns: minmax(0, 1.5fr) minmax(0, 1fr) minmax(0, 0.9fr);
+      grid-template-rows: minmax(440px, auto);
+    }
+
+    h1 {
+      align-self: center;
+      padding: 28px 32px;
+    }
+
+    .address {
+      grid-template-columns: minmax(0, 1fr);
+      grid-template-rows: 1fr auto auto;
+      margin-block: 24px;
+      padding: 0 28px;
+      border-left: 1px solid var(--rule);
+    }
+
+    .postage {
+      grid-area: 1 / 1;
+      justify-self: end;
+      margin: 0;
+    }
+
+    .stamp {
+      width: 92px;
+    }
+
+    .postmark {
+      display: block;
+      right: 44px;
+    }
+
+    ul {
+      grid-area: 2 / 1;
+    }
+
+    .numbers {
+      margin-bottom: -11px;
+    }
+  }
+}

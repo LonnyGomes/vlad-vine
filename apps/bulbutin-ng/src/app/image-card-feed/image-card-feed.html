@@ -2,33 +2,132 @@
 
 <div class="page">
   @if (!gallery.filtered()) {
-    <section class="intro">
-      <div class="about">
-        <h1>
-          Meet Bulbutin. He may be blue, but he isn't camera shy and is always up for a trip.
-        </h1>
-        <p>
-          So far that makes {{ stats.totals.images }} photos in
-          {{ stats.totals.countries }} countries and {{ stats.totals.us }} US states, over
-          {{ stats.distanceTraveled | number: '1.0-0' }} miles.
-          <a routerLink="/stats">See the numbers</a>
-        </p>
-      </div>
-      <a
-        class="latest"
-        [routerLink]="[]"
-        [queryParams]="gallery.photoParams(latest)"
-        queryParamsHandling="merge"
-        [state]="openedHere"
-      >
-        <img [src]="latest.imageThumb" width="600" height="600" alt="" />
-        <span>
-          <span class="label">Last seen</span>
-          <strong>{{ latest.place }}</strong>
-          <span>{{ latest | dateFormat: 'date' }}</span>
-        </span>
-      </a>
-    </section>
+    @switch (hero()) {
+      @case ('postcard') {
+        <section class="postcard">
+          <div class="card">
+            <h1>
+              Meet Bulbutin. He may be blue, but he isn't camera shy and is always up for a trip.
+            </h1>
+
+            <a
+              class="photo"
+              [routerLink]="[]"
+              [queryParams]="gallery.photoParams(latest)"
+              queryParamsHandling="merge"
+              [state]="openedHere"
+              [prefetchPhoto]="latest"
+            >
+              <img [src]="latest.image" fetchpriority="high" alt="" />
+              <span class="greeting">
+                <span class="from">Greetings from</span>
+                <strong>{{ latest.place }}</strong>
+                <span class="date">Last seen: {{ latest | dateFormat: 'date' }}</span>
+              </span>
+            </a>
+
+            <div class="address">
+              <div class="postage" aria-hidden="true">
+                <svg class="postmark" viewBox="0 0 150 72" fill="none" stroke="currentColor">
+                  <circle cx="36" cy="36" r="33" stroke-width="2" />
+                  <circle cx="36" cy="36" r="25" stroke-width="1.5" />
+                  <path
+                    d="M20 39 52 25 43 50 35 41 32 49 30 39 52 25"
+                    stroke-width="2"
+                    stroke-linejoin="round"
+                  />
+                  <path
+                    d="M72 18q10-8 20 0t20 0 20 0 18 0M74 30q10-8 20 0t20 0 20 0 16 0M74 42q10-8 20 0t20 0 20 0 16 0M72 54q10-8 20 0t20 0 20 0 18 0"
+                    stroke-width="2"
+                  />
+                </svg>
+                <svg class="stamp" viewBox="0 0 60 72">
+                  <path class="sky" d="M0 0h60v72H0z" />
+                  <circle class="sun" cx="41" cy="20" r="9" />
+                  <path class="hills" d="M0 46 19 24l13 15 8-8 20 19v22H0z" />
+                  <path class="sea" d="M0 52q7.5-6 15 0t15 0 15 0 15 0v20H0z" />
+                </svg>
+              </div>
+              <ul>
+                <li>
+                  <strong>{{ stats.totals.images }}</strong> photos
+                </li>
+                <li>
+                  <strong>{{ stats.totals.countries }}</strong> countries
+                </li>
+                <li>
+                  <strong>{{ stats.totals.us }}</strong> US states
+                </li>
+                <li>
+                  <strong>{{ stats.distanceTraveled | number: '1.0-0' }}</strong> miles
+                </li>
+              </ul>
+              <a class="numbers" routerLink="/stats">See the numbers</a>
+            </div>
+          </div>
+        </section>
+      }
+      @case ('cinema') {
+        <section class="cinema">
+          <img [src]="latest.image" alt="" fetchpriority="high" />
+          <div>
+            <h1>Meet Bulbutin<span>.</span></h1>
+            <p>He may be blue, but he isn't camera shy and is always up for a trip.</p>
+            <a class="numbers" routerLink="/stats">
+              {{ stats.totals.images }} photos · {{ stats.totals.countries }} countries ·
+              {{ stats.totals.us }} US states · {{ stats.distanceTraveled | number: '1.0-0' }} miles
+              <app-icon name="right" />
+            </a>
+            <a
+              class="sighting"
+              [routerLink]="[]"
+              [queryParams]="gallery.photoParams(latest)"
+              queryParamsHandling="merge"
+              [state]="openedHere"
+              [prefetchPhoto]="latest"
+            >
+              <span>Last seen · {{ latest | dateFormat: 'date' }}</span>
+              <strong>{{ latest.place }} <app-icon name="right" /></strong>
+            </a>
+          </div>
+        </section>
+      }
+      @default {
+        <section class="editorial">
+          <div class="story">
+            <h1>Meet <span>Bulbutin.</span></h1>
+            <p>He may be blue, but he isn't camera shy and is always up for a trip.</p>
+            <ul>
+              <li>
+                <strong>{{ stats.totals.images }}</strong> photos
+              </li>
+              <li>
+                <strong>{{ stats.totals.countries }}</strong> countries
+              </li>
+              <li>
+                <strong>{{ stats.totals.us }}</strong> US states
+              </li>
+            </ul>
+            <a class="text-link" routerLink="/stats">See the numbers <app-icon name="right" /></a>
+          </div>
+          <a
+            class="feature"
+            [routerLink]="[]"
+            [queryParams]="gallery.photoParams(latest)"
+            queryParamsHandling="merge"
+            [state]="openedHere"
+            [prefetchPhoto]="latest"
+          >
+            <img [src]="latest.image" width="600" height="600" fetchpriority="high" alt="" />
+            <span class="caption">
+              <span>Last seen</span>
+              <strong>{{ latest.place }}</strong>
+              {{ latest | dateFormat: 'date' }}
+            </span>
+          </a>
+        </section>
+      }
+    }
   } @else if (!gallery.trip()) {
     <div class="results">
       <h1>{{ gallery.description() }}</h1>
