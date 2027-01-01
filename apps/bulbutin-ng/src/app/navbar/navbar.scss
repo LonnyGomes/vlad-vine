@@ -1,4 +1,7 @@
+@use '../../breakpoints';
+
 :host {
+  container-type: inline-size;
   display: block;
   z-index: 100;
   background: var(--header-bg);
@@ -48,7 +51,7 @@ nav {
   display: none;
   gap: 4px;
 
-  @media (min-width: 768px), (orientation: landscape) and (max-height: 500px) {
+  @media #{breakpoints.$wide} {
     display: flex;
   }
 }
@@ -132,7 +135,7 @@ nav {
   }
 
   // Here the filters are always in view.
-  @media (min-width: 768px), (orientation: landscape) and (max-height: 500px) {
+  @media #{breakpoints.$wide} {
     display: none;
   }
 }
@@ -146,10 +149,58 @@ nav {
   clip-path: inset(50%);
   white-space: pre;
 
-  @media (min-width: 768px), (orientation: landscape) and (max-height: 500px) {
+  @media #{breakpoints.$wide} {
     position: static;
     width: auto;
     height: auto;
     clip-path: none;
+  }
+}
+
+// Keep the add and filter actions named when enlarged text leaves only room for icons.
+@container (width < 20rem) {
+  .wordmark {
+    font-size: min(1.75rem, 11.8cqi);
+  }
+
+  .upload > span,
+  .filter .label {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+  }
+}
+
+@media #{breakpoints.$wide} {
+  @container (width < 26rem) {
+    .wordmark {
+      font-size: min(1.75rem, 8cqi);
+    }
+
+    .upload .rest {
+      position: absolute;
+      width: 1px;
+      height: 1px;
+      clip-path: inset(50%);
+    }
+  }
+
+  @container (width < 39rem) {
+    .tab,
+    .upload {
+      padding-inline: 6px;
+    }
+
+    .tab app-icon {
+      display: none;
+    }
+  }
+
+  @container (26rem <= width < 48rem) {
+    .tab {
+      padding-inline: 10px;
+    }
   }
 }

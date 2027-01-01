@@ -1,3 +1,5 @@
+@use 'breakpoints';
+
 :root {
   color-scheme: light dark;
 
@@ -42,8 +44,8 @@
   --shadow: 0 2px 10px rgb(16 32 48 / 0.18);
 
   // Set by the shell, read by anything that must clear the bars
-  --navbar-height: 56px;
-  --toolbar-height: 60px;
+  --navbar-height: max(56px, 2.25rem);
+  --toolbar-height: max(60px, 3rem);
   --toolbar-space: calc(var(--toolbar-height) + env(safe-area-inset-bottom, 0px));
   --gutter: 16px;
 
@@ -76,16 +78,16 @@
   }
 
   // Wide screens, and phones on their side, move the tabs into the header.
-  @media (min-width: 768px), (orientation: landscape) and (max-height: 500px) {
+  @media #{breakpoints.$wide} {
     --toolbar-height: 0px;
   }
 
-  @media (orientation: landscape) and (max-height: 500px) {
-    --navbar-height: 48px;
+  @media (min-width: 600px) and (max-height: 500px) {
+    --navbar-height: max(48px, 2.25rem);
   }
 
   @media (min-width: 768px) and (min-height: 501px) {
-    --navbar-height: 64px;
+    --navbar-height: max(64px, 2.25rem);
     --gutter: 24px;
   }
 }

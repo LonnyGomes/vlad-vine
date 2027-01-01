@@ -30,7 +30,6 @@ export class RankChart {
   filterBy = input.required<'place' | 'camera'>();
   showShare = input(false);
 
-  protected readonly rowHeight = 44;
   protected flags = computed(() => this.items().some((item) => item.flag));
   private total = computed(() => this.items().reduce((sum, item) => sum + item.count, 0));
   private bars = viewChild.required<ElementRef<HTMLElement>>('bars');

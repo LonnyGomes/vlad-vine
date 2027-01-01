@@ -1,4 +1,6 @@
 .page {
+  container-type: inline-size;
+  overflow-wrap: anywhere;
   width: 100%;
   max-width: 1240px;
   margin-inline: auto;
@@ -55,12 +57,19 @@ dd {
 
   @media (min-width: 768px) {
     display: flex;
+    flex-wrap: wrap;
     align-items: flex-end;
     gap: 56px;
 
     dd {
       font-size: 3rem;
     }
+  }
+}
+
+@container (width < 17rem) {
+  .totals {
+    grid-template-columns: 1fr;
   }
 }
 

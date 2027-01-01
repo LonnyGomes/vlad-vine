@@ -1,13 +1,22 @@
 // The words on the window and the things on the desk
 h1 {
   display: flex;
+  flex-wrap: wrap;
   gap: 0.24em;
   height: 1.05em;
+  min-height: min-content;
   font-size: clamp(2rem, 10cqi, 3.25rem);
   font-weight: 800;
   letter-spacing: -0.05em;
   line-height: 1.05;
   white-space: nowrap;
+
+  // Firefox ignores the intrinsic minimum of this wrapping flex row. Safari needs
+  // the explicit height above to repaint a replacement headline in the same place.
+  @supports (-moz-appearance: none) {
+    height: auto;
+    min-height: 1.05em;
+  }
 
   b {
     font-weight: inherit;
@@ -89,9 +98,11 @@ button {
 
 .slot {
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
   gap: 10px;
-  height: 52px;
+  // The same row at every stop, with room to grow for user text overrides.
+  min-height: 52px;
   margin-top: 6px;
 
   p {
@@ -156,7 +167,12 @@ button {
 }
 
 .shake {
-  width: 184px;
+  width: max-content;
+  min-width: 184px;
+  max-width: 100%;
+  min-height: min-content;
+  padding-inline: 10px;
+  white-space: normal;
   background: var(--gold);
   color: #0a2439;
   font-weight: 700;
@@ -297,7 +313,38 @@ button {
   }
 }
 
-@container (min-width: 900px) {
+// Four prints and the map link share the last row even at 320px.
+@container (width < 352px) {
+  .slot {
+    gap: 6px;
+
+    img {
+      width: 34px;
+      height: 34px;
+    }
+  }
+}
+
+@container (width < 20rem) {
+  h1 {
+    height: auto;
+    min-height: 2.34em;
+    white-space: normal;
+    overflow-wrap: anywhere;
+  }
+
+  .actions {
+    flex-wrap: wrap;
+  }
+
+  .shake {
+    width: auto;
+    padding: 8px 16px;
+    height: auto;
+  }
+}
+
+@container (min-width: max(900px, 56.25rem)) {
   .title,
   .desk {
     width: var(--words);
@@ -305,18 +352,18 @@ button {
   }
 
   .title {
-    height: calc(var(--h) * 0.57);
+    min-height: calc(var(--h) * 0.57);
     padding-top: calc(var(--h) * 0.1);
   }
 
   h1 {
     display: block;
-    height: 2.1em;
+    height: max(2.1em, 2lh);
     font-size: calc(var(--h) * 0.145);
 
     > :not(.sr-only) {
       display: block;
-      height: 1.05em;
+      height: max(1.05em, 1lh);
     }
   }
 
@@ -334,7 +381,9 @@ button {
   }
 
   .slot {
-    height: calc(var(--h) * 0.125);
+    // The prints shrink to keep the map link beside them, so the last stop is no taller.
+    flex-wrap: nowrap;
+    min-height: calc(var(--h) * 0.125);
     margin-top: calc(var(--h) * 0.018);
 
     p {
@@ -382,10 +431,31 @@ button {
 
   .counts {
     width: fit-content;
+    // The empty space under the numbers may cover the edge of the desk.
+    margin-bottom: -9px;
     font-size: clamp(0.875rem, calc(var(--h) * 0.028), 1.0625rem);
 
     strong {
       font-size: 1.3em;
+    }
+  }
+}
+
+// A long place name needs two lines here, so the date moves up beside the label to make room.
+@container (min-width: max(900px, 56.25rem)) and (max-width: 1279px) {
+  .sighting > span {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    column-gap: 10px;
+
+    .label {
+      order: -1;
+    }
+
+    strong {
+      flex-basis: 100%;
+      order: 1;
     }
   }
 }

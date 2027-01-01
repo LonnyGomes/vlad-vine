@@ -1,3 +1,5 @@
+@use '../../breakpoints';
+
 app-filter-bar {
   position: sticky;
   top: 0;
@@ -12,8 +14,7 @@ app-filter-bar {
   }
 
   // Upright phones open it over the page from the header, as on the map.
-  @media (max-width: 767px) and (min-height: 501px),
-    (max-width: 767px) and (orientation: portrait) {
+  @media #{breakpoints.$compact} {
     position: fixed;
     inset: calc(var(--navbar-height) + env(safe-area-inset-top, 0px)) 0 auto;
     padding-bottom: 12px;

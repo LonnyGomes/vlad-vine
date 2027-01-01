@@ -2,6 +2,7 @@ $label-width: 9.25rem;
 
 :host {
   display: block;
+  container-type: inline-size;
 }
 
 .chart {
@@ -9,6 +10,9 @@ $label-width: 9.25rem;
 }
 
 ul {
+  // Highcharts divides the plot evenly. Let the longest label set all the row heights.
+  display: grid;
+  grid-auto-rows: 1fr;
   margin: 0;
   padding: 0;
   list-style: none;
@@ -17,7 +21,8 @@ ul {
 a {
   display: flex;
   align-items: center;
-  height: 44px;
+  min-height: 44px;
+  height: 100%;
   margin-inline: -8px;
   padding-inline: 8px;
   border-radius: 8px;
@@ -46,6 +51,7 @@ a {
   font-size: 0.9375rem;
   font-weight: 500;
   line-height: 1.2;
+  overflow-wrap: anywhere;
 }
 
 .flag {
@@ -63,5 +69,25 @@ a {
 
   > div {
     height: 100%;
+  }
+}
+
+// Below the space required for a label and its bar, show the link's own count instead.
+@container (width < 15.75rem) {
+  .bars {
+    display: none;
+  }
+
+  .label {
+    display: block;
+    width: auto;
+    padding-block: 6px;
+  }
+
+  .sr-only {
+    position: static;
+    white-space: normal;
+    clip-path: none;
+    margin: 0;
   }
 }

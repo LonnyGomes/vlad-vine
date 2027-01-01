@@ -124,7 +124,7 @@ describe('FilmGlobe', () => {
   // Safari leaves the words where they were when a headline of another height replaces them.
   it('keeps every headline and the row below it the same height', () => {
     open({ reduced: true });
-    for (const width of ['1440px', '390px']) {
+    for (const width of ['1440px', '390px', '320px']) {
       hero.style.width = width;
       const heights = () =>
         ['.title', 'h1', '.slot'].map(

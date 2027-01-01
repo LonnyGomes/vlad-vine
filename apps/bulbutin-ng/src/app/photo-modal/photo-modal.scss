@@ -1,6 +1,6 @@
-// The photo sits on black in both modes. The details use the normal surfaces.
-$sideways: '(min-width: 768px), (orientation: landscape) and (max-height: 500px)';
+@use '../../breakpoints';
 
+// The photo sits on black in both modes. The details use the normal surfaces.
 dialog {
   position: fixed;
   inset: 0;
@@ -16,14 +16,14 @@ dialog {
 
   &[open] {
     display: grid;
-    grid-template-rows: minmax(0, 1fr) auto;
+    grid-template-rows: minmax(168px, 1fr) auto;
   }
 
   &::backdrop {
     background: #0b0f13;
   }
 
-  @media #{$sideways} {
+  @media #{breakpoints.$wide} {
     &[open] {
       grid-template-rows: minmax(0, 1fr);
       grid-template-columns: minmax(0, 1fr) clamp(250px, 30vw, 380px);
@@ -54,7 +54,7 @@ dialog {
     pointer-events: auto;
   }
 
-  @media #{$sideways} {
+  @media #{breakpoints.$wide} {
     right: clamp(250px, 30vw, 380px);
     padding-left: max(12px, env(safe-area-inset-left));
   }
@@ -169,13 +169,13 @@ dialog {
 }
 
 .details {
-  max-height: 46dvh;
+  max-height: clamp(90px, 46dvh, 100dvh - 168px);
   overflow-y: auto;
   overscroll-behavior: contain;
   padding: 14px 16px calc(14px + env(safe-area-inset-bottom));
   background: var(--surface);
 
-  @media #{$sideways} {
+  @media #{breakpoints.$wide} {
     max-height: none;
     padding: 20px max(20px, env(safe-area-inset-right)) 20px 20px;
   }

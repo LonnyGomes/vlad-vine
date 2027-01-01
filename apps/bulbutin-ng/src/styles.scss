@@ -188,6 +188,43 @@ main:focus,
   }
 }
 
+@media (forced-colors: active) {
+  [aria-current]:not(:focus-visible),
+  #filter-button[aria-expanded='true']:not(:focus-visible),
+  .terrain .on {
+    outline: 2px solid Highlight;
+    outline-offset: -2px;
+  }
+
+  nav [aria-current],
+  .terrain .on {
+    text-decoration: underline;
+  }
+
+  :focus-visible {
+    outline: 3px dashed CanvasText;
+  }
+
+  // Highcharts keeps explicit SVG label colors even when the cell fill is forced.
+  app-time-chart {
+    .highcharts-point {
+      forced-color-adjust: none;
+      fill: CanvasText;
+      stroke: Canvas;
+    }
+
+    .highcharts-point-select {
+      stroke: Highlight;
+      stroke-width: 4px;
+    }
+
+    .highcharts-data-label text {
+      forced-color-adjust: none;
+      fill: Canvas !important;
+    }
+  }
+}
+
 @media (prefers-reduced-motion: reduce) {
   *,
   *::before,

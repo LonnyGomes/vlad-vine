@@ -190,6 +190,24 @@ video {
   }
 }
 
+// When the caption outgrows the print, give it its own line above the film.
+@container (width < 20rem) {
+  .stage:has(.print) {
+    margin-top: 3.5rem;
+  }
+
+  .print,
+  .print.empty {
+    inset: -3.5rem auto auto 6%;
+    padding: 0;
+    grid-template-rows: 1fr;
+    height: 3.5rem;
+    align-items: center;
+    rotate: none;
+    background: var(--sky);
+  }
+}
+
 @container (max-width: 359px) {
   .globe svg {
     display: none;
@@ -219,7 +237,7 @@ video {
 }
 
 // The room gets wider instead of taller: words on the window, things on the desk, film to the right
-@container (min-width: 900px) {
+@container (min-width: max(900px, 56.25rem)) {
   .room {
     --h: clamp(400px, min(35vw, 56svh), 680px);
     --w: calc(var(--h) * 16 / 9);
@@ -227,7 +245,8 @@ video {
     // Once the words need the room, the book slides off the right of the page.
     --words: max(368px, 100cqi - var(--w));
 
-    height: calc(var(--h) + 9px);
+    min-height: calc(var(--h) + 9px);
+    padding-bottom: 9px;
     background: var(--night);
 
     &::after {
