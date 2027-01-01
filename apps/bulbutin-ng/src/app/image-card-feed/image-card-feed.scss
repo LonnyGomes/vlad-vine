@@ -10,6 +10,19 @@ app-filter-bar {
   @media (max-height: 500px) {
     position: static;
   }
+
+  // Upright phones open it over the page from the header, as on the map.
+  @media (max-width: 767px) and (min-height: 501px),
+    (max-width: 767px) and (orientation: portrait) {
+    position: fixed;
+    inset: calc(var(--navbar-height) + env(safe-area-inset-top, 0px)) 0 auto;
+    padding-bottom: 12px;
+    box-shadow: var(--floating);
+
+    &:not(.open) {
+      display: none;
+    }
+  }
 }
 
 .page {

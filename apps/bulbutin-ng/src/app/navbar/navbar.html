@@ -20,7 +20,7 @@
     <a class="upload" [href]="uploadUrl" title="How to add a photo of Bulbutin (guide on GitHub)">
       <app-icon name="add" /><span>Add<span class="rest"> a photo</span></span>
     </a>
-    @if (gallery.section() === 'map') {
+    @if (gallery.section() !== 'stats') {
       <button
         id="filter-button"
         type="button"

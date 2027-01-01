@@ -1,4 +1,4 @@
-<app-filter-bar />
+<app-filter-bar id="filters" class="from-header" [class.open]="nav.filterOpen()" />
 
 <div class="page">
   @if (!gallery.filtered()) {

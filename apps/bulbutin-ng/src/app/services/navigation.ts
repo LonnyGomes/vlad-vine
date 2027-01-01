@@ -31,7 +31,7 @@ export class Navigation {
     }),
   );
 
-  /** On upright phones the map has no room for the filters, so a header button opens them. */
+  /** Upright phones have no room for the filters, so a header button opens them over the page. */
   readonly filterOpen = signal(false);
   /** The photo strip under the map on upright phones. Stays as it was between visits to the map. */
   readonly shelfOpen = signal(false);

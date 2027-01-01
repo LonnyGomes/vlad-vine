@@ -9,6 +9,7 @@ import { Icon } from '../icon/icon';
 import { DateFormatPipe, DateRangePipe } from '../pipes/date-format.pipe';
 import { Gallery, OPENED_HERE } from '../services/gallery';
 import { ImageFeed } from '../services/image-feed';
+import { Navigation } from '../services/navigation';
 import { plural } from '../services/photo';
 import { TripSection } from '../trip-section/trip-section';
 
@@ -33,6 +34,7 @@ export class ImageCardFeed {
     inject(ActivatedRoute).queryParamMap.pipe(map((params) => params.get('hero'))),
   );
   protected gallery = inject(Gallery);
+  protected nav = inject(Navigation);
   protected feed = inject(ImageFeed);
   protected readonly openedHere = OPENED_HERE;
   protected readonly stats = this.feed.stats;

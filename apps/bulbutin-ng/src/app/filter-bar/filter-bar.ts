@@ -17,17 +17,24 @@ import { findTrip } from '../services/trips';
 
 const TYPING_PAUSE = 200;
 
-/** Search, place and trip. The same controls narrow the photo feed and the map. */
+/**
+ * Search, place and trip. The same controls narrow the photo feed and the map. Upright phones have
+ * no room for them there, so a header button opens them over the page (see `Navigation`).
+ */
 @Component({
   selector: 'app-filter-bar',
   imports: [DatePipe, Icon],
   templateUrl: './filter-bar.html',
   styleUrl: './filter-bar.scss',
+  host: {
+    '(document:pointerdown)': 'onPointerDown($event)',
+    '(document:keydown.escape)': 'nav.closeFilter()',
+  },
 })
 export class FilterBar implements OnDestroy {
   protected gallery = inject(Gallery);
   protected feed = inject(ImageFeed);
-  private nav = inject(Navigation);
+  protected nav = inject(Navigation);
   private search = viewChild.required<ElementRef<HTMLInputElement>>('search');
   private timer?: ReturnType<typeof setTimeout>;
 
@@ -68,7 +75,14 @@ export class FilterBar implements OnDestroy {
     this.nav.closeFilter();
   }
 
+  /** Any tap outside the opened filters puts them away. The header button does so by itself. */
+  protected onPointerDown(event: Event) {
+    const target = event.target as Element;
+    if (!target.closest?.('#filters, #filter-button')) this.nav.closeFilter();
+  }
+
   ngOnDestroy() {
     clearTimeout(this.timer);
+    this.nav.filterOpen.set(false);
   }
 }

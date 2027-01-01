@@ -38,10 +38,6 @@ const ROUTE = 'route';
   imports: [DateFormatPipe, DateRangePipe, FilterBar, Icon, RouterLink],
   templateUrl: './map.html',
   styleUrls: ['./map.scss', './mapbox.scss'],
-  host: {
-    '(document:pointerdown)': 'onPointerDown($event)',
-    '(document:keydown.escape)': 'nav.closeFilter()',
-  },
 })
 export class Map implements OnDestroy {
   protected gallery = inject(Gallery);
@@ -144,12 +140,6 @@ export class Map implements OnDestroy {
     this.map.on('click', `${POINTS}-touch`, (event) => this.onPointClick(event));
     this.map.on('mouseenter', `${POINTS}-touch`, () => this.setCursor('pointer'));
     this.map.on('mouseleave', `${POINTS}-touch`, () => this.setCursor(''));
-  }
-
-  /** Any tap outside the opened filters puts them away. The header button does so by itself. */
-  protected onPointerDown(event: Event) {
-    const target = event.target as Element;
-    if (!target.closest?.('#filters, #filter-button')) this.nav.closeFilter();
   }
 
   /** The shelf, the filters, a turned phone and the browser's own bars all change the map's size. */
@@ -453,7 +443,6 @@ export class Map implements OnDestroy {
   }
 
   ngOnDestroy() {
-    this.nav.filterOpen.set(false);
     this.darkModeQuery.removeEventListener('change', this.onColorSchemeChange);
     this.popupKey = undefined;
     this.map?.remove();

@@ -162,8 +162,10 @@ select {
       width: 2.75rem;
     }
   }
+}
 
-  // Opened from the header, so everything shows at once.
+// Upright phones open it from the header, so everything shows at once.
+:host(.from-header) {
   @media (max-width: 767px) and (min-height: 501px), (max-width: 767px) and (orientation: portrait) {
     .search {
       flex-basis: 100%;

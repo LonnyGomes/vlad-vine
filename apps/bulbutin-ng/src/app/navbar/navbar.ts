@@ -11,6 +11,7 @@ import { Navigation } from '../services/navigation';
   imports: [RouterLink, Icon],
   templateUrl: './navbar.html',
   styleUrl: './navbar.scss',
+  host: { '[class.pinned]': "gallery.section() === 'feed'" },
 })
 export class Navbar {
   protected nav = inject(Navigation);

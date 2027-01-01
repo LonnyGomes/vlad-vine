@@ -10,6 +10,14 @@
   }
 }
 
+// Photos scroll for a long way, and on upright phones the filters open from here.
+:host(.pinned) {
+  @media (min-height: 501px), (orientation: portrait) {
+    position: sticky;
+    top: 0;
+  }
+}
+
 header {
   display: flex;
   align-items: center;
@@ -123,7 +131,7 @@ nav {
     }
   }
 
-  // Here the filters are always in view, beside the map.
+  // Here the filters are always in view.
   @media (min-width: 768px), (orientation: landscape) and (max-height: 500px) {
     display: none;
   }
