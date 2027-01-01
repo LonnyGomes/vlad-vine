@@ -3,3 +3,47 @@
 .chart {
   height: 340px;
 }
+
+details {
+  border-top: 1px solid var(--border);
+  font-size: 0.9375rem;
+}
+
+summary {
+  padding-block: 12px;
+  color: var(--link-color);
+  font-weight: 600;
+  cursor: pointer;
+}
+
+ol {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+a {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 4px 12px;
+  padding-block: 10px;
+  border-top: 1px solid var(--border);
+  overflow-wrap: anywhere;
+  text-decoration: none;
+
+  &:hover > span {
+    text-decoration: underline;
+  }
+}
+
+small {
+  display: block;
+  color: var(--text-muted);
+}
+
+strong {
+  color: var(--text-color);
+  font-variant-numeric: tabular-nums;
+}

@@ -12,3 +12,24 @@
     <p>Choose a point to see which photo it is.</p>
   }
 </div>
+<details>
+  <summary>Altitude readings ({{ photos.length }})</summary>
+  <ol>
+    @for (photo of photos; track photo.key) {
+      <li>
+        <a
+          [routerLink]="[]"
+          [queryParams]="gallery.photoParams(photo)"
+          queryParamsHandling="merge"
+          [state]="openedHere"
+        >
+          <span>
+            <span class="sr-only">Open photo {{ $index + 1 }}, </span>{{ photo.place }}
+            <small>{{ photo | dateFormat }}</small>
+          </span>
+          <strong>{{ photo.altitude | number: '1.0-0' }} ft</strong>
+        </a>
+      </li>
+    }
+  </ol>
+</details>

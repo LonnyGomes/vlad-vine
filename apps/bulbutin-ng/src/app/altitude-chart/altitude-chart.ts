@@ -10,27 +10,29 @@ import {
   viewChild,
 } from '@angular/core';
 import { DecimalPipe } from '@angular/common';
+import { RouterLink } from '@angular/router';
 import type { Options } from 'highcharts';
 import { mountChart } from '../../utils/chart-theme';
 import { getCSSColor } from '../../utils/getCSSColor';
 import { DateFormatPipe } from '../pipes/date-format.pipe';
-import { Gallery } from '../services/gallery';
+import { Gallery, OPENED_HERE } from '../services/gallery';
 import { ImageFeed } from '../services/image-feed';
 import { Photo } from '../services/photo';
 
 @Component({
   selector: 'app-altitude-chart',
-  imports: [DateFormatPipe, DecimalPipe],
+  imports: [DateFormatPipe, DecimalPipe, RouterLink],
   templateUrl: './altitude-chart.html',
   styleUrl: './altitude-chart.scss',
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class AltitudeChart {
   protected gallery = inject(Gallery);
+  protected readonly openedHere = OPENED_HERE;
   private zone = inject(NgZone);
   private container = viewChild.required<ElementRef<HTMLElement>>('chart');
   /** Oldest first, as the time axis runs. */
-  private photos = inject(ImageFeed)
+  protected readonly photos = inject(ImageFeed)
     .images.filter((photo) => photo.altitude != null)
     .reverse();
 

@@ -44,4 +44,19 @@ describe('Stats', () => {
   it('draws all five charts', () => {
     expect(page.querySelectorAll('.highcharts-root').length).toBe(5);
   });
+
+  it('links each recorded altitude to its photo, oldest first', () => {
+    const list = page.querySelector<HTMLDetailsElement>('app-altitude-chart details')!;
+    const photos = feed.images.filter((photo) => photo.altitude != null).reverse();
+    expect(list.open).toBeFalse();
+    list.querySelector('summary')!.click();
+    expect(list.open).toBeTrue();
+    const links = [...list.querySelectorAll('a')];
+    expect(links.length).toBe(photos.length);
+    links.forEach((link, i) => {
+      expect(new URL(link.href).searchParams.get('photo')).toBe(photos[i].key);
+      expect(link.textContent).toContain(photos[i].place);
+      expect(link.textContent).toContain('ft');
+    });
+  });
 });
