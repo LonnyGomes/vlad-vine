@@ -20,13 +20,23 @@ describe('Sound', () => {
   });
 
   it('downloads ahead of time without touching the audio device', () => {
-    new Sound('shake.mp3').prepare();
-    expect(window.fetch).toHaveBeenCalledOnceWith('shake.mp3');
+    new Sound('press.wav').prepare();
+    expect(window.fetch).toHaveBeenCalledOnceWith('press.wav');
     expect(created).not.toHaveBeenCalled();
   });
 
+  it('opens the device and decodes as the press begins, and plays with the click', async () => {
+    const sound = new Sound('press.wav');
+    await sound.wake().buffer;
+    expect(context.decodeAudioData).toHaveBeenCalledTimes(1);
+    expect(source.start).not.toHaveBeenCalled();
+    await sound.play();
+    expect(context.decodeAudioData).toHaveBeenCalledTimes(1);
+    expect(source.start).toHaveBeenCalledTimes(1);
+  });
+
   it('downloads and decodes once, however often it plays', async () => {
-    const sound = new Sound('shake.mp3');
+    const sound = new Sound('press.wav');
     sound.prepare();
     await sound.play();
     await sound.play();
@@ -38,7 +48,7 @@ describe('Sound', () => {
   });
 
   it('stays quiet when the file is missing, and tries again next time', async () => {
-    const sound = new Sound('shake.mp3');
+    const sound = new Sound('press.wav');
     (window.fetch as jasmine.Spy).and.callFake(async () => new Response('', { status: 404 }));
     await sound.play();
     expect(source.start).not.toHaveBeenCalled();

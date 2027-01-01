@@ -22,6 +22,16 @@ npm run build
 **Why this is needed:**
 Browser JavaScript doesn't have access to `process.env` like Node.js does. Angular's `define` option lets us replace constants at build time, but it requires literal values. This script evaluates `process.env.MAPBOX_ACCESS_TOKEN` in Node.js and injects the actual string value into the build.
 
+## press-sound.py
+
+Generates `public/assets/sounds/press.wav`, the click of the "Shake the globe" button. It computes the sound from scratch and uses no recordings.
+
+```bash
+python3 scripts/press-sound.py
+```
+
+Needs Python 3 with NumPy and SciPy. Running it again gives the same file, so it only matters when you want to change the sound.
+
 ## setup-env.sh
 
 Post-install script that automatically configures git to ignore local changes to `environment.local.ts`.

@@ -156,10 +156,17 @@ button {
   background: var(--gold);
   color: #0a2439;
   font-weight: 700;
+  box-shadow: 0 3px 0 #b48f46;
   transition: background-color 0.25s;
 
   &:hover {
     background: #ffeaba;
+  }
+
+  // Goes down with the click
+  &:active {
+    box-shadow: 0 1px 0 #b48f46;
+    transform: translateY(2px);
   }
 
   &[aria-disabled='true'] {

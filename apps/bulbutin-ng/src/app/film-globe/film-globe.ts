@@ -33,7 +33,8 @@ const PATIENCE = 8000;
 // on the frame after the one before it ends. Picture 0 is the globe before anyone has touched it.
 const clip = (shake: number) => `/assets/film/shake-${shake}.mp4`;
 const picture = (shake: number) => `/assets/film/shake-${shake}.webp`;
-const SOUND = '/assets/film/shake.mp3';
+// Made by scripts/press-sound.py
+const PRESS = '/assets/sounds/press.wav';
 
 /** Kept while someone visits other pages. */
 let muted = false;
@@ -96,7 +97,8 @@ export class FilmGlobe {
   protected readonly stillOnly =
     saveData() || matchMedia('(prefers-reduced-motion: reduce)').matches;
 
-  private readonly sound = new Sound(SOUND);
+  /** The button clicks when it is pressed. The globe itself makes no sound. */
+  protected readonly sound = new Sound(PRESS);
   /** Clips that were fetched ahead, so that the globe moves as soon as it is shaken. */
   private readonly ready = new Map<number, string>();
   private patience?: number;
@@ -120,6 +122,11 @@ export class FilmGlobe {
     });
   }
 
+  protected press() {
+    if (!muted && !this.inTheAir()) void this.sound.play();
+    this.shake();
+  }
+
   protected shake() {
     if (this.inTheAir()) {
       this.play(); // in case the browser paused it
@@ -127,8 +134,6 @@ export class FilmGlobe {
     }
     if (this.stillOnly) this.land();
     else this.lift();
-    // After the globe, because opening the audio device can take a moment.
-    if (!muted) void this.sound.play();
   }
 
   private lift() {

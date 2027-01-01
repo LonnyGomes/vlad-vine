@@ -1,13 +1,13 @@
 /**
- * A short sound effect that plays the moment it is asked to.
+ * A short sound effect for a button.
  *
- * It goes through Web Audio because iPhones then keep it quiet when the phone is set to silent,
- * which they do not do for audio and video elements.
+ * It goes through Web Audio because that plays without delay, and because iPhones then keep it
+ * quiet when the phone is set to silent, which they do not do for audio and video elements.
  */
 export class Sound {
   private context?: AudioContext;
   private file?: Promise<ArrayBuffer>;
-  private buffer?: AudioBuffer;
+  private buffer?: Promise<AudioBuffer>;
 
   constructor(private readonly url: string) {}
 
@@ -17,21 +17,25 @@ export class Sound {
       response.ok ? response.arrayBuffer() : Promise.reject(new Error(response.statusText)),
     );
     this.file.catch(() => (this.file = undefined));
+    return this.file;
   }
 
-  /** Call this from a click. Browsers keep audio off until the visitor does something. */
+  /** Opens the audio device, which can take a moment. Call it as a finger or mouse goes down. */
+  wake() {
+    const context = (this.context ??= new AudioContext());
+    this.buffer ??= this.prepare().then((file) => context.decodeAudioData(file));
+    this.buffer.catch(() => (this.buffer = undefined));
+    return { context, buffer: this.buffer };
+  }
+
+  /** Call it from a click. Browsers keep audio off until the visitor does something. */
   async play() {
     try {
-      this.context ??= new AudioContext();
-      const { context } = this;
+      const { context, buffer } = this.wake();
       // Also wakes it after a phone call or a locked screen. Fails if the page closes meanwhile.
       if (context.state !== 'running') context.resume().catch(() => {});
-      if (!this.buffer) {
-        this.prepare();
-        this.buffer = await context.decodeAudioData(await this.file!);
-      }
       const source = context.createBufferSource();
-      source.buffer = this.buffer;
+      source.buffer = await buffer;
       source.connect(context.destination);
       source.start();
     } catch {
@@ -42,5 +46,6 @@ export class Sound {
   close() {
     void this.context?.close();
     this.context = undefined;
+    this.buffer = undefined;
   }
 }

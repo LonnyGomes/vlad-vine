@@ -181,12 +181,12 @@ describe('FilmGlobe', () => {
     expect(video.className).toBe('top');
   });
 
-  it('plays one sound per shake, unless it is off', () => {
+  it('clicks when the button is pressed, unless the sound is off', () => {
     open();
     const button = hero.querySelector('.sound')!;
     expect(button.getAttribute('aria-label')).toBe('Turn sound off');
     click('.shake');
-    click('.shake'); // still in the air
+    click('.shake'); // does nothing while the globe is in the air
     expect(sound).toHaveBeenCalledTimes(1);
 
     happens('ended');
@@ -195,5 +195,14 @@ describe('FilmGlobe', () => {
     click('.shake');
     expect(sound).toHaveBeenCalledTimes(1);
     click('.sound');
+  });
+
+  it('makes no sound when someone shakes the globe itself', () => {
+    open();
+    const globe = hero.querySelector<HTMLElement>('.globe')!;
+    spyOn(globe, 'hasPointerCapture').and.returnValue(true);
+    globe.dispatchEvent(new PointerEvent('pointerup'));
+    expect(play).toHaveBeenCalled();
+    expect(sound).not.toHaveBeenCalled();
   });
 });
