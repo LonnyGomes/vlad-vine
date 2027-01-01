@@ -42,6 +42,7 @@ describe('Map', () => {
     }
     const link = page.querySelector<HTMLAnchorElement>('.cover a')!;
     expect(link.getAttribute('href')).toBe('/feed?place=FR');
+    expect(page.querySelector<HTMLElement>('.canvas')!.inert).toBeTrue();
   });
 
   it('lists the photos in scope and marks the selected one', async () => {
@@ -72,6 +73,23 @@ describe('Map', () => {
     component.reducedMotion = { matches: true };
     component.moveTo(view);
     expect(fakeMap.easeTo).toHaveBeenCalledOnceWith({ ...view, duration: 0 });
+  });
+
+  it('skips the popup only while it is outside the map', async () => {
+    const harness = await open('/map?place=IE');
+    const observer = jasmine.createSpyObj('observer', ['observe', 'disconnect']);
+    const create = spyOn(window, 'IntersectionObserver').and.returnValue(observer);
+    const popup = document.createElement('div');
+    harness.routeDebugElement!.componentInstance.watchPopup(popup);
+    const [notify, options] = create.calls.mostRecent().args;
+    expect(options?.root).toBe(harness.routeNativeElement!.querySelector('.canvas'));
+    expect(observer.observe).toHaveBeenCalledWith(popup);
+    for (const isIntersecting of [false, true]) {
+      notify([{ isIntersecting } as IntersectionObserverEntry], observer);
+      expect(popup.inert).toBe(!isIntersecting);
+    }
+    harness.fixture.destroy();
+    expect(observer.disconnect).toHaveBeenCalled();
   });
 
   it('opens the photo shelf, and keeps it open for the next visit', async () => {

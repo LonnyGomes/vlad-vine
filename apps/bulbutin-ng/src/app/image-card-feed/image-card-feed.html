@@ -1,4 +1,7 @@
 <app-filter-bar id="filters" class="from-header" [class.open]="nav.filterOpen()" />
+<p class="sr-only" role="status" aria-atomic="true">
+  {{ gallery.filtered() ? gallery.description() + ': ' : '' }}{{ summary() }}
+</p>
 
 <div class="page">
   @if (!gallery.filtered()) {
@@ -134,7 +137,7 @@
   } @else if (!gallery.trip()) {
     <div class="results">
       <h1>{{ gallery.description() }}</h1>
-      <p role="status">{{ summary() }}</p>
+      <p aria-hidden="true">{{ summary() }}</p>
       <div class="actions">
         @if (gallery.photos().length) {
           <a class="btn" routerLink="/map" [queryParams]="gallery.filter()">
@@ -145,7 +148,7 @@
       </div>
     </div>
   } @else {
-    <h1 class="sr-only">Trip</h1>
+    <h1 class="sr-only">Trip · {{ gallery.description() }}</h1>
     <p class="back">
       <a class="text-link" routerLink="/feed"><app-icon name="left" />All photos</a>
     </p>

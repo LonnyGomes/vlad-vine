@@ -95,6 +95,19 @@ describe('FilmGlobe', () => {
     expect(video.src).toContain('shake-2.mp4');
   });
 
+  it('skips the video layers and the invisible print during a shake', () => {
+    open();
+    for (const player of hero.querySelectorAll('video')) {
+      expect(player.getAttribute('tabindex')).toBe('-1');
+    }
+    click('.shake');
+    happens('ended');
+    click('.shake');
+    expect(print()!.hasAttribute('inert')).toBeTrue();
+    happens('ended');
+    expect(print()!.hasAttribute('inert')).toBeFalse();
+  });
+
   it('ends on the empty stand, which asks for a photo, and can start again', () => {
     open();
     for (let shake = 1; shake <= 5; shake++) {

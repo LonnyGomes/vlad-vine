@@ -27,7 +27,8 @@ const TYPING_PAUSE = 200;
   templateUrl: './filter-bar.html',
   styleUrl: './filter-bar.scss',
   host: {
-    '(document:pointerdown)': 'onPointerDown($event)',
+    '(document:pointerdown)': 'closeIfOutside($event)',
+    '(document:focusin)': 'closeIfOutside($event)',
     '(document:keydown.escape)': 'nav.closeFilter()',
   },
 })
@@ -71,13 +72,15 @@ export class FilterBar implements OnDestroy {
   /** Results already follow the typing, so Enter only puts the phone keyboard away. */
   protected dismissKeyboard(event: Event) {
     event.preventDefault();
-    if (matchMedia('(pointer: coarse)').matches) this.search().nativeElement.blur();
-    this.nav.closeFilter();
+    if (this.nav.filterOpen()) this.nav.closeFilter();
+    else if (matchMedia('(pointer: coarse)').matches) this.search().nativeElement.blur();
   }
 
-  /** Any tap outside the opened filters puts them away. The header button does so by itself. */
-  protected onPointerDown(event: Event) {
+  /** Tapping or tabbing outside puts the panel away. The header button toggles it itself. */
+  protected closeIfOutside(event: Event) {
     const target = event.target as Element;
+    // Safari does not focus a tapped button, but the page around it, which also holds the panel.
+    if (event.type === 'focusin' && target.contains(this.search().nativeElement)) return;
     if (!target.closest?.('#filters, #filter-button')) this.nav.closeFilter();
   }
 

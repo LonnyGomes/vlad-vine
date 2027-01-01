@@ -1,4 +1,13 @@
-import { Component, computed, effect, ElementRef, inject, signal, viewChild } from '@angular/core';
+import {
+  afterRenderEffect,
+  Component,
+  computed,
+  effect,
+  ElementRef,
+  inject,
+  signal,
+  viewChild,
+} from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { Title } from '@angular/platform-browser';
 import {
@@ -12,7 +21,7 @@ import {
 import { Toolbar } from '../toolbar/toolbar';
 import { Navbar } from '../navbar/navbar';
 import { PhotoModal } from '../photo-modal/photo-modal';
-import { Gallery } from '../services/gallery';
+import { Gallery, Section } from '../services/gallery';
 import { DateFormatPipe } from '../pipes/date-format.pipe';
 
 const SECTION_TITLES = { feed: 'Photos', map: 'Map', stats: 'Stats' };
@@ -43,6 +52,21 @@ export class Home {
   constructor() {
     const title = inject(Title);
     effect(() => title.setTitle(`${this.title()} · VladVine`));
+
+    // Start a new page at its main landmark. Keep focus in surviving filters while typing
+    // or choosing options. ScrollMemory and the photo dialog handle their own navigation.
+    let lastSection: Section | undefined;
+    let lastFilter = this.gallery.filter();
+    afterRenderEffect(() => {
+      const section = this.gallery.section();
+      const filter = this.gallery.filter();
+      const lostFocus = filter !== lastFilter && document.activeElement === document.body;
+      if (lastSection && (section !== lastSection || lostFocus) && !this.gallery.openPhoto()) {
+        this.content().nativeElement.focus({ preventScroll: true });
+      }
+      lastSection = section;
+      lastFilter = filter;
+    });
 
     this.router.events.pipe(takeUntilDestroyed()).subscribe((event) => {
       if (event instanceof RouteConfigLoadStart) this.loading.set(true);

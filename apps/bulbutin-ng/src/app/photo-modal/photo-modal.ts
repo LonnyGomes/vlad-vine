@@ -36,6 +36,7 @@ export class PhotoModal {
   protected loader = inject(PhotoLoader);
   private feed = inject(ImageFeed);
   private dialog = viewChild.required<ElementRef<HTMLDialogElement>>('dialog');
+  private closeButton = viewChild.required<ElementRef<HTMLButtonElement>>('closeButton');
 
   /** Takes focus when the photo closes into a different page from the one that opened it. */
   returnTo = input.required<HTMLElement>();
@@ -81,6 +82,9 @@ export class PhotoModal {
             focused instanceof HTMLElement && focused !== document.body ? focused : undefined;
           this.openedFrom = this.page();
           dialog.showModal();
+        } else if (!dialog.contains(document.activeElement)) {
+          // Paging can remove the focused thumbnail when the trip or its visible slice changes.
+          this.closeButton().nativeElement.focus();
         }
         untracked(() => this.load(photo));
       } else if (dialog.open) {

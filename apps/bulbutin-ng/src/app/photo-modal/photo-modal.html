@@ -7,7 +7,7 @@
 >
   @if (photo(); as photo) {
     <div class="bar">
-      <p aria-live="polite">
+      <p aria-live="polite" aria-atomic="true">
         <span class="sr-only">{{ photo.place }}, photo</span>
         {{ gallery.openIndex() + 1 }} of {{ gallery.sequence().length }}
       </p>

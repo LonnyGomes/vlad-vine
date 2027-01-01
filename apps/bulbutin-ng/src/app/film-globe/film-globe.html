@@ -111,6 +111,7 @@
           disablepictureinpicture
           [muted]="true"
           preload="none"
+          tabindex="-1"
           aria-hidden="true"
           [class.top]="top() === player"
           [class.under]="under() === player"
@@ -142,6 +143,7 @@
     @if (stop()?.photo; as photo) {
       <a
         class="print"
+        [inert]="inTheAir()"
         [routerLink]="[]"
         [queryParams]="gallery.photoParams(photo)"
         queryParamsHandling="merge"
@@ -151,7 +153,7 @@
         <span class="link">See photo<app-icon name="right" /></span>
       </a>
     } @else if (stop()) {
-      <a class="print empty" [href]="feed.uploadUrl">
+      <a class="print empty" [inert]="inTheAir()" [href]="feed.uploadUrl">
         <span>
           <strong>Your turn?</strong>
           <span class="link">Add a photo</span>

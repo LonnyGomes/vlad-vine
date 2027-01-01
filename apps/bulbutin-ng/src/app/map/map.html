@@ -49,7 +49,7 @@
 </div>
 
 <div class="map">
-  <div #mapContainer class="canvas"></div>
+  <div #mapContainer class="canvas" [inert]="status() !== 'ready'"></div>
 
   @if (status() === 'loading') {
     <p class="cover" role="status"><span class="spinner"></span>Loading the map</p>
@@ -66,7 +66,7 @@
       type="button"
       class="terrain"
       role="switch"
-      aria-label="3D terrain"
+      aria-label="2D / 3D terrain"
       title="3D terrain"
       [attr.aria-checked]="terrainEnabled()"
       (click)="toggleTerrain()"
@@ -87,7 +87,7 @@
         >
           <app-icon name="left" />
         </button>
-        <p aria-live="polite">
+        <p aria-live="polite" aria-atomic="true">
           @if (gallery.mapPhoto(); as photo) {
             <span class="sr-only">{{ photo.place }}, photo</span>
             <span class="sr-only">{{ gallery.mapIndex() + 1 }} of {{ gallery.photos().length }}</span>

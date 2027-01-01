@@ -78,8 +78,12 @@ button {
   transition: opacity 0.4s;
 
   // The old words dim while the globe is in the air, and the new ones light up as it lands.
-  .shaking & {
+  .shaking &:not(:focus-within) {
     opacity: 0.35;
+  }
+
+  &:focus-within {
+    transition: none;
   }
 }
 

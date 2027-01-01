@@ -47,6 +47,7 @@ export class Map implements OnDestroy {
   private list = viewChild.required<ElementRef<HTMLElement>>('list');
   private map?: mapboxgl.Map;
   private popup?: mapboxgl.Popup;
+  private popupVisibility?: IntersectionObserver;
   private popupKey?: string;
   /** The visitor dragged or zoomed, so the map leaves the view to them. */
   private movedByHand = false;
@@ -343,15 +344,37 @@ export class Map implements OnDestroy {
         offset: 14,
       });
       this.popup.on('close', () => {
+        this.popupVisibility?.disconnect();
         this.popup = undefined;
         const closedByVisitor = this.popupKey && this.popupKey === this.gallery.mapPhoto()?.key;
-        if (closedByVisitor) this.gallery.selectOnMap(null);
+        if (closedByVisitor) {
+          this.gallery.selectOnMap(null);
+          // The keyboard's Close button has just been removed with the popup.
+          if (document.activeElement === document.body) {
+            this.map?.getCanvas().focus({ preventScroll: true });
+          }
+        }
       });
     }
     this.popupKey = photo.key;
     this.popup.setLngLat([photo.longitude, photo.latitude]).setDOMContent(this.popupContent(photo));
     // Adding it again would close it first.
-    if (isNew) this.popup.addTo(this.map!);
+    if (isNew) {
+      this.popup.addTo(this.map!);
+      const element = this.popup.getElement();
+      if (element) this.watchPopup(element);
+    }
+  }
+
+  /** Panning clips the popup. Skip its buttons until it re-enters the map. */
+  private watchPopup(element: HTMLElement) {
+    this.popupVisibility = new IntersectionObserver(
+      ([entry]) => {
+        element.inert = !entry.isIntersecting;
+      },
+      { root: this.mapContainer().nativeElement },
+    );
+    this.popupVisibility.observe(element);
   }
 
   private closePopup() {
@@ -443,6 +466,7 @@ export class Map implements OnDestroy {
   }
 
   ngOnDestroy() {
+    this.popupVisibility?.disconnect();
     this.darkModeQuery.removeEventListener('change', this.onColorSchemeChange);
     this.popupKey = undefined;
     this.map?.remove();

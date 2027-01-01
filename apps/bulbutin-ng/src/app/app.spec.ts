@@ -51,6 +51,56 @@ describe('App', () => {
     expect(document.activeElement?.getAttribute('data-photo')).toBe(photo.key);
   });
 
+  it('moves focus to the main landmark when switching sections', async () => {
+    await open('/feed');
+    const tab = page().querySelector<HTMLAnchorElement>('app-navbar a[href="/stats"]')!;
+    tab.focus();
+    await harness.navigateByUrl('/stats');
+    expect(document.activeElement).toBe(page().querySelector('main'));
+  });
+
+  it('keeps one live result count through place, trip and clear without stealing focus', async () => {
+    await open('/feed');
+    const status = page().querySelector('app-image-card-feed [role="status"]')!;
+    const feed = TestBed.inject(ImageFeed);
+    const trip = feed.trips[0];
+    const country = feed.countries[0];
+    page().querySelector<HTMLButtonElement>('#filter-button')!.click();
+    harness.detectChanges();
+    const search = page().querySelector<HTMLInputElement>('input[type=search]')!;
+    expect(document.activeElement).toBe(search);
+    await harness.navigateByUrl(`/feed?place=${country.value}`);
+    expect(status.textContent).toContain(`${country.label}: ${country.count} photos`);
+    expect(document.activeElement).toBe(search);
+    await harness.navigateByUrl(`/feed?trip=${trip.id}`);
+    expect(status.textContent).toContain(trip.title);
+    expect(status.textContent).toContain(`${trip.photos.length} photos`);
+    page().querySelector<HTMLAnchorElement>('.back a')!.focus();
+    await harness.navigateByUrl('/feed');
+    expect(status.textContent).toContain(`${feed.images.length} photos`);
+    expect(document.activeElement).toBe(page().querySelector('main'));
+  });
+
+  it('keeps arrow navigation working when paging removes the focused thumbnail', async () => {
+    const photos = TestBed.inject(ImageFeed).images;
+    await open(`/feed?photo=${photos[0].key}`);
+    harness.fixture.autoDetectChanges();
+    const thumbnail = page().querySelector<HTMLButtonElement>('dialog .trip button')!;
+    // Karma can run in a narrow frame where the desktop strip is hidden.
+    thumbnail.closest('ul')!.style.display = 'grid';
+    thumbnail.focus();
+    expect(document.activeElement).toBe(thumbnail);
+    const arrow = async (key: string) => {
+      document.activeElement!.dispatchEvent(new KeyboardEvent('keydown', { key, bubbles: true }));
+      await harness.fixture.whenStable();
+    };
+    await arrow('ArrowLeft');
+    expect(thumbnail.isConnected).toBeFalse();
+    expect(document.activeElement).toBe(page().querySelector('[aria-label="Close photo"]'));
+    await arrow('ArrowRight');
+    expect(page().querySelector('#photo-title')?.textContent).toContain(photos[0].place);
+  });
+
   it('explains an empty result and offers somewhere to go', async () => {
     await open('/feed?q=atlantis');
     expect(page().querySelectorAll('app-image-card').length).toBe(0);

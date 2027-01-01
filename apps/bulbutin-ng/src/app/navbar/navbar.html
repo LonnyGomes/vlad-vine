@@ -29,7 +29,7 @@
         aria-controls="filters"
         [attr.aria-expanded]="nav.filterOpen()"
         [attr.aria-description]="gallery.filtered() ? 'In use: ' + gallery.description() : null"
-        (click)="nav.filterOpen.set(!nav.filterOpen())"
+        (click)="toggleFilter($event)"
       >
         <app-icon name="filter" /><span class="label">Filter</span>
         @if (gallery.filtered()) {
