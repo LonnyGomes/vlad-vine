@@ -115,6 +115,7 @@ form {
 }
 
 label {
+  position: relative;
   display: flex;
   flex-direction: column;
   gap: 2px;
@@ -130,11 +131,31 @@ label {
   }
 }
 
+// Browsers each place their own arrow differently, so this one replaces them all.
+label::after {
+  content: '';
+  position: absolute;
+  right: 14px;
+  bottom: 14px;
+  width: 16px;
+  height: 16px;
+  background: var(--text-muted);
+  mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2.6' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M5 9l7 7 7-7'/%3E%3C/svg%3E")
+    center / contain no-repeat;
+  pointer-events: none;
+
+  @media (forced-colors: active) {
+    forced-color-adjust: none;
+    background: ButtonText;
+  }
+}
+
 select {
   width: 100%;
   min-width: 0;
   height: 44px;
-  padding-inline: 10px;
+  padding: 0 40px 0 14px;
+  appearance: none;
   border: 1px solid var(--border-control);
   border-radius: var(--radius);
   background: var(--background-color);
