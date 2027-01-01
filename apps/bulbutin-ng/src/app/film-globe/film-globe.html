@@ -1,0 +1,223 @@
+<section class="room" [class.shaking]="inTheAir()" aria-labelledby="globe-title">
+  <!-- Two lines and one row, each the same height at every stop, so the words never move. -->
+  <div class="title">
+    <h1 id="globe-title">
+      @if (stop()?.photo; as photo) {
+        <span class="when">
+          <span class="count">Shake {{ turn() }} of {{ shakes }} · </span
+          >{{ photo | dateFormat: 'date' }}
+        </span>
+        &ngsp;<span class="sr-only">Bulbutin’s travels: </span>
+        <span class="place">{{ stop()?.name }}<b>.</b></span>
+      } @else if (stop()) {
+        <span>Where</span>&ngsp;<b>next?</b>
+      } @else {
+        <span>Meet</span>&ngsp;<b>Bulbutin.</b>
+      }
+    </h1>
+
+    <div class="slot">
+      @for (photo of prints(); track photo.key) {
+        <a
+          [routerLink]="[]"
+          [queryParams]="gallery.photoParams(photo)"
+          queryParamsHandling="merge"
+          [state]="openedHere"
+          [prefetchPhoto]="photo"
+          [attr.aria-label]="'Open photo: ' + photo.place + ', ' + (photo | dateFormat: 'date')"
+          ><img [src]="photo.imageThumb" width="600" height="600" alt=""
+        /></a>
+      } @empty {
+        <p>He may be blue, but he isn't camera shy and is always up for a trip.</p>
+      }
+      @if (stop()?.trip; as trip) {
+        <a class="more" [href]="'/feed?trip=' + trip.id" (click)="jump($event, trip.id)">
+          {{ trip.photos.length }} trip photos<app-icon name="right" />
+        </a>
+      } @else if (stop()) {
+        <a class="more" routerLink="/map">See the map<app-icon name="right" /></a>
+      }
+    </div>
+    <p class="sr-only" role="status">
+      @if (stop()?.photo; as photo) {
+        The globe lands in {{ photo.place }}.
+      } @else if (stop()) {
+        The globe is back on the map. Where are you taking him next?
+      }
+    </p>
+  </div>
+
+  <div class="stage">
+    <!-- The room, drawn on from the film's edges: one unit is one film pixel. Wide pages need more
+         of the window and desk on the left, narrow ones more of the window above. -->
+    <svg class="above" viewBox="0 -240 960 256" aria-hidden="true">
+      <linearGradient id="globe-sky">
+        <stop stop-color="#0f3453" />
+        <stop offset=".5" stop-color="#123858" />
+        <stop offset="1" stop-color="#103656" />
+      </linearGradient>
+      <path fill="url(#globe-sky)" d="M0-240h960V16H0z" />
+      <path fill="#00060f" d="M35-240h29L81 16H53z" />
+      <path fill="#0a131a" d="M813-240h147V16H803z" />
+      <path fill="#00060f" d="M813-240h24L827 16h-24z" />
+    </svg>
+    <svg class="extension" viewBox="-1600 0 1648 540" aria-hidden="true">
+      <defs>
+        <linearGradient id="globe-desk" x2="0" y2="1">
+          <stop stop-color="#021023" />
+          <stop offset=".3" stop-color="#07192e" />
+          <stop offset=".55" stop-color="#0a1f34" />
+          <stop offset="1" stop-color="#102439" />
+        </linearGradient>
+        <linearGradient id="globe-dusk">
+          <stop stop-color="#040d17" />
+          <stop offset=".5" stop-color="#040d17" stop-opacity=".8" />
+          <stop offset=".78" stop-color="#040d17" stop-opacity=".52" />
+          <stop offset="1" stop-color="#040d17" stop-opacity="0" />
+        </linearGradient>
+        <filter id="globe-focus" x="-1%" y="-5%" width="102%" height="110%">
+          <feGaussianBlur stdDeviation="2" />
+        </filter>
+      </defs>
+      <path fill="#0f3453" d="M-1600 0H48v300H-1600z" />
+      <g filter="url(#globe-focus)">
+        <path
+          fill="#194e72"
+          d="M70 145 46 150 25 158 0 143-22 131-44 136-66 155-90 161-118 187-146 194-176 217-214 225-250 240-300 237-350 246-420 241-500 251-620 246-760 253-900 247-1100 252-1350 245-1700 250V300H70z"
+        />
+        <path
+          fill="#09243d"
+          d="M70 188 46 190 26 191 12 198 0 207-26 226-62 234-104 232-150 244-230 249-320 256-440 252-600 259-800 255-1050 260-1700 256V300H70z"
+        />
+        <path fill="#255b76" d="M-1700 268H70v27H-1700z" />
+        <path fill="#00020d" d="M-1700 293H70v17H-1700z" />
+      </g>
+      <path fill="url(#globe-desk)" d="M-1600 309H48v231H-1600z" />
+      <path fill="url(#globe-dusk)" d="M-1600 0H-60v540H-1600z" />
+    </svg>
+
+    <div class="film">
+      <img
+        [src]="still()"
+        width="1920"
+        height="1080"
+        fetchpriority="high"
+        alt="Bulbutin inside a snow globe, on a desk by a window at dusk"
+      />
+      @for (player of players; track player) {
+        <video
+          #video
+          playsinline
+          disablepictureinpicture
+          [muted]="true"
+          preload="none"
+          aria-hidden="true"
+          [class.top]="top() === player"
+          [class.under]="under() === player"
+          (loadeddata)="rest(player)"
+          (playing)="takeOver(player)"
+          (timeupdate)="follow(player)"
+          (ended)="settle(player)"
+          (error)="giveUp(player)"
+        ></video>
+      }
+    </div>
+
+    <!-- The button below does the same for keyboards and screen readers. -->
+    <div
+      #globe
+      class="globe"
+      [class.still]="!moving()"
+      [class.waiting]="waiting()"
+      aria-hidden="true"
+      (pointerenter)="prepare()"
+      (pointerdown)="$event.button || globe.setPointerCapture($event.pointerId)"
+      (pointerup)="release(globe, $event)"
+    >
+      <svg viewBox="0 0 384 460">
+        <path d="M27 42Q0 66-12 104M-8 46q-16 16-21 38M357 42q27 24 39 62M392 46q16 16 21 38" />
+      </svg>
+    </div>
+
+    @if (stop()?.photo; as photo) {
+      <a
+        class="print"
+        [routerLink]="[]"
+        [queryParams]="gallery.photoParams(photo)"
+        queryParamsHandling="merge"
+        [state]="openedHere"
+        [prefetchPhoto]="photo"
+      >
+        <span class="link">See photo<app-icon name="right" /></span>
+      </a>
+    } @else if (stop()) {
+      <a class="print empty" [href]="feed.uploadUrl">
+        <span>
+          <strong>Your turn?</strong>
+          <span class="link">Add a photo</span>
+        </span>
+      </a>
+    }
+  </div>
+
+  <div class="desk">
+    <div class="actions">
+      <button
+        type="button"
+        class="shake"
+        [attr.aria-disabled]="inTheAir()"
+        (pointerenter)="prepare()"
+        (focus)="prepare()"
+        (click)="shake()"
+      >
+        <svg viewBox="0 0 24 24" aria-hidden="true">
+          <path d="M7 16a7 7 0 1 1 10 0l2 4H5l2-4Zm0 0h10M1 8v5m22-5v5" />
+        </svg>
+        {{ stop()?.photo ? 'Shake again' : 'Shake the globe' }}
+      </button>
+      <button
+        type="button"
+        class="sound"
+        [attr.aria-label]="muted() ? 'Turn sound on' : 'Turn sound off'"
+        (click)="toggleSound()"
+      >
+        <svg viewBox="0 0 24 24" aria-hidden="true">
+          <path class="speaker" d="M3.5 9.5v5H7l5 4v-13l-5 4z" />
+          <path
+            [attr.d]="
+              muted() ? 'm16 9.5 5 5m0-5-5 5' : 'M15.5 9a4.5 4.5 0 0 1 0 6M18 6.5a8 8 0 0 1 0 11'
+            "
+          />
+        </svg>
+      </button>
+    </div>
+
+    <a
+      class="sighting"
+      [routerLink]="[]"
+      [queryParams]="gallery.photoParams(latest)"
+      queryParamsHandling="merge"
+      [state]="openedHere"
+      [prefetchPhoto]="latest"
+    >
+      <img [src]="latest.imageThumb" width="600" height="600" alt="" />
+      <span>
+        <span class="label">Last seen</span>
+        <strong>{{ latest.place }}</strong>
+        {{ latest | dateFormat: 'date' }}
+      </span>
+    </a>
+    <a class="counts" routerLink="/stats">
+      <span
+        ><strong>{{ stats.totals.images }}</strong> photos</span
+      >
+      <span
+        ><strong>{{ stats.totals.countries }}</strong> countries</span
+      >
+      <span
+        ><strong>{{ stats.totals.us }}</strong> US states<app-icon name="right"
+      /></span>
+      <span class="sr-only">See the numbers</span>
+    </a>
+  </div>
+</section>

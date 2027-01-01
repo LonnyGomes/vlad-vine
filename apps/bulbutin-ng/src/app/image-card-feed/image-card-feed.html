@@ -92,7 +92,7 @@
           </div>
         </section>
       }
-      @default {
+      @case ('editorial') {
         <section class="editorial">
           <div class="story">
             <h1>Meet <span>Bulbutin.</span></h1>
@@ -126,6 +126,9 @@
             </span>
           </a>
         </section>
+      }
+      @default {
+        <app-film-globe />
       }
     }
   } @else if (!gallery.trip()) {

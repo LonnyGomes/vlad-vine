@@ -1,0 +1,380 @@
+// The words on the window and the things on the desk
+h1 {
+  display: flex;
+  gap: 0.24em;
+  height: 1.05em;
+  font-size: clamp(2rem, 10cqi, 3.25rem);
+  font-weight: 800;
+  letter-spacing: -0.05em;
+  line-height: 1.05;
+  white-space: nowrap;
+
+  b {
+    font-weight: inherit;
+    color: #7cc0ee;
+  }
+}
+
+.when {
+  order: 1;
+  align-self: center;
+  margin-left: auto;
+  color: var(--gold);
+  font-size: 0.8125rem;
+  font-weight: 700;
+  letter-spacing: 0.02em;
+}
+
+.count {
+  display: none;
+}
+
+a {
+  color: inherit;
+  text-decoration: none;
+}
+
+app-icon {
+  width: 1em;
+  height: 1em;
+  margin-left: 4px;
+  vertical-align: -0.14em;
+}
+
+button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  height: 46px;
+  padding: 0;
+  border: 0;
+  border-radius: 23px;
+  font-size: inherit;
+  white-space: nowrap;
+
+  svg {
+    flex: none;
+    width: 24px;
+    height: 24px;
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 1.9;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+  }
+}
+
+// Their own layers, so that Safari cannot draw the moving scene over them.
+.title,
+.desk {
+  transform: translateZ(0);
+}
+
+.title {
+  position: relative;
+  z-index: 1;
+  padding: 18px var(--gutter) 0;
+  transition: opacity 0.4s;
+
+  // The old words dim while the globe is in the air, and the new ones light up as it lands.
+  .shaking & {
+    opacity: 0.35;
+  }
+}
+
+.slot {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  height: 52px;
+  margin-top: 6px;
+
+  p {
+    max-width: 38ch;
+    color: #e2f1fb;
+    text-wrap: pretty;
+  }
+
+  img {
+    display: block;
+    width: 48px;
+    height: 48px;
+    object-fit: cover;
+    border: 3px solid #eef4f8;
+    border-radius: 2px;
+    box-shadow: 0 4px 10px rgb(0 4 10 / 0.5);
+    rotate: -4deg;
+    transition: rotate 0.25s;
+  }
+
+  a:nth-child(even) img {
+    rotate: 3deg;
+  }
+
+  a:hover img {
+    rotate: 0deg;
+  }
+}
+
+.more {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  margin-left: 4px;
+  font-size: 0.9375rem;
+  font-weight: 600;
+  white-space: nowrap;
+
+  &:hover {
+    text-decoration: underline;
+  }
+}
+
+.desk {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 4px 20px;
+  padding: 8px var(--gutter) 6px;
+}
+
+.actions {
+  display: flex;
+  flex-basis: 100%;
+  align-items: center;
+  gap: 12px;
+  margin-bottom: 8px;
+  font-size: 0.9375rem;
+}
+
+.shake {
+  width: 184px;
+  background: var(--gold);
+  color: #0a2439;
+  font-weight: 700;
+  transition: background-color 0.25s;
+
+  &:hover {
+    background: #ffeaba;
+  }
+
+  &[aria-disabled='true'] {
+    background: #c9b27f;
+    cursor: default;
+
+    svg {
+      animation: wobble 0.2s infinite alternate;
+    }
+  }
+
+  svg {
+    width: 24px;
+    height: 24px;
+    rotate: -14deg;
+  }
+}
+
+@keyframes wobble {
+  from {
+    rotate: -24deg;
+  }
+  to {
+    rotate: 24deg;
+  }
+}
+
+.sound {
+  width: 46px;
+  border: 1px solid rgb(169 217 247 / 0.5);
+  background: none;
+  color: #fff;
+
+  &:hover {
+    border-color: #fff;
+    background: #174a72;
+  }
+
+  svg {
+    width: 20px;
+    height: 20px;
+  }
+
+  .speaker {
+    fill: currentColor;
+    stroke: none;
+  }
+}
+
+// The newest print, lying on the desk
+.sighting {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  color: #d6e9f6;
+  font-size: 0.875rem;
+
+  img {
+    flex: none;
+    width: 52px;
+    height: 62px;
+    object-fit: cover;
+    object-position: 50% 100%;
+    border: 4px solid #eef4f8;
+    border-radius: 2px;
+    box-shadow: 0 6px 12px rgb(0 4 10 / 0.6);
+    rotate: -4deg;
+    filter: brightness(0.9);
+    transition:
+      rotate 0.25s,
+      filter 0.25s;
+  }
+
+  strong {
+    display: block;
+    color: #fff;
+    font-size: 1.125rem;
+    line-height: 1.25;
+    overflow-wrap: anywhere;
+  }
+
+  &:hover {
+    img {
+      rotate: -1deg;
+      filter: none;
+    }
+
+    strong {
+      text-decoration: underline;
+    }
+  }
+}
+
+.label {
+  color: var(--pale);
+  font-size: 0.75rem;
+  font-weight: 700;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+}
+
+.counts {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0 16px;
+  min-height: 44px;
+  color: #c3dced;
+  font-size: 0.875rem;
+
+  strong {
+    color: #fff;
+    font-size: 1.125rem;
+    letter-spacing: -0.02em;
+  }
+
+  app-icon {
+    margin-left: 6px;
+    color: var(--pale);
+  }
+
+  &:hover {
+    text-decoration: underline;
+  }
+}
+
+@container (min-width: 900px) {
+  .title,
+  .desk {
+    width: var(--words);
+    padding: 0 20px 0 var(--side);
+  }
+
+  .title {
+    height: calc(var(--h) * 0.57);
+    padding-top: calc(var(--h) * 0.1);
+  }
+
+  h1 {
+    display: block;
+    height: 2.1em;
+    font-size: calc(var(--h) * 0.145);
+
+    > :not(.sr-only) {
+      display: block;
+      height: 1.05em;
+    }
+  }
+
+  // As tall as the first line of the other headlines, with its text at the bottom
+  h1 .when {
+    height: auto;
+    margin: 0;
+    font-size: clamp(0.8125rem, calc(var(--h) * 0.028), 1.125rem);
+    line-height: calc(var(--h) * 0.06);
+    padding-top: calc(var(--h) * 0.09225);
+  }
+
+  .count {
+    display: inline;
+  }
+
+  .slot {
+    height: calc(var(--h) * 0.125);
+    margin-top: calc(var(--h) * 0.018);
+
+    p {
+      font-size: clamp(0.9375rem, calc(var(--h) * 0.039), 1.5rem);
+      line-height: 1.4;
+    }
+
+    img {
+      width: calc(var(--h) * 0.115);
+      height: calc(var(--h) * 0.115);
+    }
+  }
+
+  .more {
+    font-size: clamp(0.9375rem, calc(var(--h) * 0.032), 1.25rem);
+  }
+
+  .desk {
+    display: block;
+    padding-top: calc(var(--h) * 0.03);
+  }
+
+  .actions {
+    margin-bottom: calc(var(--h) * 0.032);
+    font-size: clamp(0.9375rem, calc(var(--h) * 0.032), 1.125rem);
+  }
+
+  .shake {
+    width: 12.5em;
+  }
+
+  .sighting {
+    width: fit-content;
+    gap: 18px;
+
+    img {
+      width: calc(var(--h) * 0.115);
+      height: calc(var(--h) * 0.14);
+    }
+
+    strong {
+      font-size: clamp(1.125rem, calc(var(--h) * 0.042), 1.625rem);
+    }
+  }
+
+  .counts {
+    width: fit-content;
+    font-size: clamp(0.875rem, calc(var(--h) * 0.028), 1.0625rem);
+
+    strong {
+      font-size: 1.3em;
+    }
+  }
+}

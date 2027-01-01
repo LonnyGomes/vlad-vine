@@ -1,0 +1,286 @@
+// The scene. The room is the film's own, so it keeps its blue-hour colours in both themes.
+:host {
+  --sky: #0f3453;
+  --desk: #102439;
+  --night: #040d17;
+  --pale: #a9d9f7;
+  --gold: #ffdc93;
+  --focus: #ffffff;
+
+  position: relative;
+  display: block;
+  container-type: inline-size;
+  color: #fff;
+
+  // The desk stands in front of the page, and its shadow falls on the first photos.
+  &::after {
+    content: '';
+    position: absolute;
+    inset: 100% 0 auto;
+    height: 20px;
+    background: linear-gradient(rgb(6 32 56 / 0.2), transparent);
+    pointer-events: none;
+  }
+}
+
+.room {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  background: linear-gradient(#0a2439, var(--sky) 110px 45%, var(--desk) 60%);
+
+  // The front edge of the desk
+  &::after {
+    content: '';
+    position: relative;
+    display: block;
+    height: 9px;
+    background: linear-gradient(#3b75a3 1px, #1b4a70 1px, #123754);
+  }
+}
+
+// Exactly the film's frame. On phones it is wider than the page: the book on the right is cut off,
+// the stand and the globe are not.
+.stage {
+  --film: 76cqi;
+
+  position: relative;
+  left: calc(var(--film) * -0.0533);
+  height: var(--film);
+  aspect-ratio: 16 / 9;
+}
+
+.extension {
+  display: none;
+}
+
+.above {
+  position: absolute;
+  bottom: 97.04%;
+  width: 100%;
+  mask-image: linear-gradient(transparent 40%, #000);
+}
+
+.film {
+  position: absolute;
+  inset: 0;
+  mask-image: linear-gradient(transparent, #000 3% 96%, transparent);
+
+  > * {
+    position: absolute;
+    inset: 0;
+    display: block;
+    width: 100%;
+    height: 100%;
+  }
+}
+
+// The new clip fades in over the last frame of the old one.
+video {
+  opacity: 0;
+
+  &.under,
+  &.top {
+    opacity: 1;
+  }
+
+  &.top {
+    z-index: 1;
+    animation: take-over 0.2s;
+  }
+}
+
+@keyframes take-over {
+  from {
+    opacity: 0;
+  }
+}
+
+.globe {
+  position: absolute;
+  inset: 13% 30% 1.8%;
+  border-radius: 50% 50% 20% 20%;
+  cursor: grab;
+  touch-action: pan-y pinch-zoom;
+
+  &:active {
+    cursor: grabbing;
+  }
+
+  svg {
+    width: 100%;
+    overflow: visible;
+    fill: none;
+    stroke: var(--gold);
+    stroke-width: 5;
+    stroke-linecap: round;
+    opacity: 0;
+    transition: 0.25s;
+  }
+
+  // Standing still: shake me
+  &.still svg {
+    opacity: 1;
+  }
+
+  &.still:hover svg {
+    scale: 1.06 1;
+  }
+
+  // Shaken, but the clip is not here yet
+  &.waiting svg {
+    opacity: 1;
+    animation: rattle 0.16s infinite alternate;
+  }
+}
+
+@keyframes rattle {
+  from {
+    translate: -4px;
+  }
+  to {
+    translate: 4px;
+  }
+}
+
+// The caption above the stand, and the print itself
+.print {
+  position: absolute;
+  inset: 9% 71% 32% 5.5%;
+  display: grid;
+  grid-template-rows: 27% 1fr;
+  align-items: end;
+  padding-left: 5.5%;
+  border-radius: 6px;
+  font-size: clamp(0.75rem, 0.6rem + 0.45cqi, 0.875rem);
+  line-height: 1.35;
+  text-shadow: 0 1px 4px rgb(3 16 30 / 0.7);
+  white-space: nowrap;
+  transition: opacity 0.4s;
+
+  // The print is turning
+  .shaking & {
+    opacity: 0;
+    pointer-events: none;
+  }
+
+  strong {
+    display: block;
+    font-size: 1.15em;
+  }
+
+  .link {
+    color: var(--pale);
+  }
+
+  &:hover .link,
+  &.empty .link {
+    text-decoration: underline;
+    text-underline-offset: 0.2em;
+  }
+
+  // Written on the folded stand, which waits for the next one
+  &.empty {
+    inset: 62% 71.5% 20% 7.5%;
+    grid-template-rows: 1fr;
+    align-items: center;
+    padding-left: 2%;
+    line-height: 1.25;
+    rotate: -4.5deg;
+  }
+}
+
+@container (max-width: 359px) {
+  .globe svg {
+    display: none;
+  }
+}
+
+@container (min-width: 600px) {
+  .stage {
+    --film: 56.25cqi;
+
+    left: 0;
+  }
+}
+
+// A phone on its side: the whole frame, short enough to see at once
+@media (max-height: 500px) {
+  .stage {
+    --film: min(56.25cqi, 74svh);
+
+    left: calc(50cqi - var(--film) * 8 / 9);
+  }
+
+  .film,
+  .above {
+    mask-image: linear-gradient(90deg, transparent, #000 5% 95%, transparent);
+  }
+}
+
+// The room gets wider instead of taller: words on the window, things on the desk, film to the right
+@container (min-width: 900px) {
+  .room {
+    --h: clamp(400px, min(35vw, 56svh), 680px);
+    --w: calc(var(--h) * 16 / 9);
+    --side: clamp(28px, 3.7cqi, 72px);
+    // Once the words need the room, the book slides off the right of the page.
+    --words: max(368px, 100cqi - var(--w));
+
+    height: calc(var(--h) + 9px);
+    background: var(--night);
+
+    &::after {
+      position: absolute;
+      inset: auto 0 0;
+    }
+  }
+
+  .stage {
+    --film: var(--h);
+
+    position: absolute;
+    top: 0;
+    left: var(--words);
+  }
+
+  .film {
+    mask-image: linear-gradient(90deg, transparent, #000 4.6%);
+  }
+
+  .above {
+    display: none;
+  }
+
+  .extension {
+    position: absolute;
+    right: 95%;
+    display: block;
+    height: 100%;
+  }
+}
+
+// The page stops at 2200px, but the room does not: its dark corners run on to both sides.
+@media (min-width: 2201px) {
+  .room {
+    overflow: visible;
+
+    &,
+    &::after {
+      border-image: linear-gradient(var(--night), var(--night)) fill 0 / 0 / 0 100vw;
+    }
+
+    &::after {
+      border-image-source: linear-gradient(#3b75a3 1px, #1b4a70 1px, #123754);
+    }
+  }
+
+  :host::after {
+    background: none;
+    border-image: linear-gradient(rgb(6 32 56 / 0.2), transparent) fill 0 / 0 / 0 100vw;
+  }
+
+  .film {
+    mask-image: linear-gradient(90deg, transparent, #000 4.6% 88%, transparent);
+  }
+}

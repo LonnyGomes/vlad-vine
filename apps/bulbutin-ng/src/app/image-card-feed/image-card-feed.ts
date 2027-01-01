@@ -4,6 +4,7 @@ import { toSignal } from '@angular/core/rxjs-interop';
 import { map } from 'rxjs';
 import { PrefetchPhoto } from '../services/prefetch-photo';
 import { ActivatedRoute, RouterLink } from '@angular/router';
+import { FilmGlobe } from '../film-globe/film-globe';
 import { FilterBar } from '../filter-bar/filter-bar';
 import { Icon } from '../icon/icon';
 import { DateFormatPipe, DateRangePipe } from '../pipes/date-format.pipe';
@@ -20,6 +21,7 @@ import { TripSection } from '../trip-section/trip-section';
     DateFormatPipe,
     DateRangePipe,
     DecimalPipe,
+    FilmGlobe,
     FilterBar,
     Icon,
     RouterLink,
