@@ -172,21 +172,33 @@
 
   <div class="desk">
     <div class="actions">
+      <!-- After the last shake it shrinks to Replay, and the sound button steps aside. -->
       <button
+        #shakeButton
         type="button"
         class="shake"
+        [class.replay]="over()"
         [attr.aria-disabled]="inTheAir()"
         (pointerenter)="prepare()"
         (focus)="prepare()"
         (pointerdown)="muted() || sound.wake()"
         (click)="press()"
       >
-        <svg viewBox="0 0 24 24" aria-hidden="true">
-          <path d="M7 16a7 7 0 1 1 10 0l2 4H5l2-4Zm0 0h10M1 8v5m22-5v5" />
-        </svg>
-        {{ stop()?.photo ? 'Shake again' : 'Shake the globe' }}
+        <span class="face" [class.on]="!over()" [attr.aria-hidden]="over() || null">
+          <svg viewBox="0 0 24 24" aria-hidden="true">
+            <path d="M7 16a7 7 0 1 1 10 0l2 4H5l2-4Zm0 0h10M1 8v5m22-5v5" />
+          </svg>
+          {{ turn() ? 'Shake again' : 'Shake the globe' }}
+        </span>
+        <span class="face" [class.on]="over()" [attr.aria-hidden]="!over() || null">
+          <svg viewBox="0 0 24 24" aria-hidden="true">
+            <path d="M4 4v5.5h5.5M4.6 9.5a8 8 0 1 1-.4 4.5" />
+          </svg>
+          Replay
+        </span>
       </button>
       <button
+        #soundButton
         type="button"
         class="sound"
         [attr.aria-label]="muted() ? 'Turn sound on' : 'Turn sound off'"

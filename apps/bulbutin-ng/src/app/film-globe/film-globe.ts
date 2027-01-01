@@ -6,6 +6,7 @@ import {
   ElementRef,
   inject,
   signal,
+  viewChild,
   viewChildren,
 } from '@angular/core';
 import { RouterLink } from '@angular/router';
@@ -99,6 +100,8 @@ export class FilmGlobe {
   protected readonly opening = OPENING;
 
   private readonly videos = viewChildren<ElementRef<HTMLVideoElement>>('video');
+  private readonly shakeButton = viewChild.required<ElementRef<HTMLElement>>('shakeButton');
+  private readonly soundButton = viewChild.required<ElementRef<HTMLElement>>('soundButton');
 
   private readonly stops = STOPS.map(({ name, photo: key, film }) => {
     const photo = this.feed.getImageByKey(key);
@@ -124,6 +127,8 @@ export class FilmGlobe {
   /** A clip is playing. The globe is in the air for the first half of it, then things settle. */
   protected readonly moving = signal(false);
   protected readonly inTheAir = signal(false);
+  /** Every stop has been shown, so the button offers to start over. */
+  protected readonly over = computed(() => this.turn() === STOPS.length && !this.inTheAir());
   protected readonly muted = signal(muted);
 
   // Two players take turns. The one that played last keeps its final frame on screen until the
@@ -284,6 +289,10 @@ export class FilmGlobe {
     this.inTheAir.set(false);
     this.turn.set(this.next());
     this.prepare();
+    // The sound button is about to hide, and would take the keyboard's place on the page with it.
+    if (this.over() && document.activeElement === this.soundButton().nativeElement) {
+      this.shakeButton().nativeElement.focus({ preventScroll: true });
+    }
   }
 
   private video() {

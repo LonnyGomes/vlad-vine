@@ -133,6 +133,36 @@ describe('FilmGlobe', () => {
     expect(video.src).toContain('shake-1.mp4');
   });
 
+  it('offers a replay after the last shake, without the sound button', () => {
+    open({ reduced: true });
+    const button = hero.querySelector<HTMLElement>('.shake')!;
+    const sound = hero.querySelector<HTMLElement>('.sound')!;
+    const label = () => button.querySelector('.face:not([aria-hidden])')!.textContent!.trim();
+    const shown = () => getComputedStyle(sound).visibility === 'visible';
+    for (const element of hero.querySelectorAll<HTMLElement>('.shake, .face, .sound')) {
+      element.style.transition = 'none';
+    }
+    expect(label()).toBe('Shake the globe');
+    for (let shake = 1; shake <= 4; shake++) {
+      click('.shake');
+      expect(label()).toBe('Shake again');
+      expect(shown()).toBeTrue();
+    }
+    const width = button.offsetWidth;
+    sound.focus();
+    click('.shake');
+    expect(label()).toBe('Replay');
+    expect(shown()).toBeFalse();
+    expect(document.activeElement).toBe(button);
+    expect(button.offsetWidth).toBeLessThan(width);
+
+    click('.shake');
+    expect(title()).toContain('Paris.');
+    expect(label()).toBe('Shake again');
+    expect(shown()).toBeTrue();
+    expect(button.offsetWidth).toBe(width);
+  });
+
   // Safari leaves the words where they were when a headline of another height replaces them.
   it('keeps every headline and the row below it the same height', () => {
     open({ reduced: true });
