@@ -2,9 +2,19 @@
   "altitudeStats": {
     "min": -401,
     "max": 7972,
-    "average": 499
+    "average": 477
   },
   "countryTotals": [
+    {
+      "countryCode": "KY",
+      "countryName": "Cayman Islands",
+      "flag": "🇰🇾"
+    },
+    {
+      "countryCode": "MX",
+      "countryName": "Mexico",
+      "flag": "🇲🇽"
+    },
     {
       "countryCode": "US",
       "countryName": "United States",
@@ -62,6 +72,126 @@
     }
   ],
   "images": [
+    {
+      "id": 127,
+      "image": "IMG_6593.jpeg",
+      "imageThumb": "thumb-IMG_6593.webp",
+      "altitude": 38,
+      "timestamp": "2026-12-17T19:39:16.000Z",
+      "speed": 0,
+      "make": "Apple",
+      "model": "iPhone 17 Pro",
+      "latitude": 19.34080833333333,
+      "longitude": -81.37964722222222,
+      "geoName": "West Bay",
+      "formattedName": "West Bay, Cayman Islands",
+      "countryCode": "KY",
+      "countryName": "Cayman Islands",
+      "flag": "🇰🇾",
+      "adminName1": "West Bay",
+      "geoDistance": 0,
+      "distance": 1376
+    },
+    {
+      "id": 126,
+      "image": "IMG_6573.jpeg",
+      "imageThumb": "thumb-IMG_6573.webp",
+      "altitude": 130,
+      "timestamp": "2026-12-17T15:56:40.000Z",
+      "speed": 0,
+      "make": "Apple",
+      "model": "iPhone 17 Pro",
+      "latitude": 19.302961111111113,
+      "longitude": -81.39171666666667,
+      "geoName": "George Town",
+      "formattedName": "George Town, Cayman Islands",
+      "countryCode": "KY",
+      "countryName": "Cayman Islands",
+      "flag": "🇰🇾",
+      "adminName1": "George Town",
+      "geoDistance": 0,
+      "distance": 1378
+    },
+    {
+      "id": 125,
+      "image": "IMG_6572.jpeg",
+      "imageThumb": "thumb-IMG_6572.webp",
+      "altitude": 163,
+      "timestamp": "2026-12-17T15:55:38.000Z",
+      "speed": 0.1370641796380926,
+      "make": "Apple",
+      "model": "iPhone 17 Pro",
+      "latitude": 19.302819444444445,
+      "longitude": -81.39169444444445,
+      "geoName": "George Town",
+      "formattedName": "George Town, Cayman Islands",
+      "countryCode": "KY",
+      "countryName": "Cayman Islands",
+      "flag": "🇰🇾",
+      "adminName1": "George Town",
+      "geoDistance": 0,
+      "distance": 1378
+    },
+    {
+      "id": 124,
+      "image": "IMG_6528.jpeg",
+      "imageThumb": "thumb-IMG_6528.webp",
+      "altitude": 119,
+      "timestamp": "2026-12-16T12:29:50.000Z",
+      "speed": 0,
+      "make": "Apple",
+      "model": "iPhone 17 Pro",
+      "latitude": 20.480888888888888,
+      "longitude": -86.97499166666667,
+      "geoName": "San Miguel de Cozumel",
+      "formattedName": "San Miguel de Cozumel, Mexico",
+      "countryCode": "MX",
+      "countryName": "Mexico",
+      "flag": "🇲🇽",
+      "adminName1": "Quintana Roo",
+      "geoDistance": 0,
+      "distance": 1403
+    },
+    {
+      "id": 123,
+      "image": "IMG_6526.jpeg",
+      "imageThumb": "thumb-IMG_6526.webp",
+      "altitude": 118,
+      "timestamp": "2026-12-16T12:11:31.000Z",
+      "speed": 0,
+      "make": "Apple",
+      "model": "iPhone 17 Pro",
+      "latitude": 20.481547222222222,
+      "longitude": -86.97541944444444,
+      "geoName": "San Miguel de Cozumel",
+      "formattedName": "San Miguel de Cozumel, Mexico",
+      "countryCode": "MX",
+      "countryName": "Mexico",
+      "flag": "🇲🇽",
+      "adminName1": "Quintana Roo",
+      "geoDistance": 0,
+      "distance": 1403
+    },
+    {
+      "id": 122,
+      "image": "IMG_6522.jpeg",
+      "imageThumb": "thumb-IMG_6522.webp",
+      "altitude": 121,
+      "timestamp": "2026-12-16T11:00:44.000Z",
+      "speed": 2.197200614796287,
+      "make": "Apple",
+      "model": "iPhone 17 Pro",
+      "latitude": 20.494147222222225,
+      "longitude": -86.97599166666667,
+      "geoName": "San Miguel de Cozumel",
+      "formattedName": "San Miguel de Cozumel, Mexico",
+      "countryCode": "MX",
+      "countryName": "Mexico",
+      "flag": "🇲🇽",
+      "adminName1": "Quintana Roo",
+      "geoDistance": 0,
+      "distance": 1402
+    },
     {
       "id": 117,
       "image": "IMG_6023.jpeg",
@@ -2587,6 +2717,96 @@
         "geometry": {
           "type": "Point",
           "coordinates": [
+            -81.37964722222222,
+            19.34080833333333
+          ]
+        },
+        "properties": {
+          "title": "West Bay, Cayman Islands",
+          "id": 127,
+          "image": "IMG_6593.jpeg"
+        }
+      },
+      {
+        "type": "Feature",
+        "geometry": {
+          "type": "Point",
+          "coordinates": [
+            -81.39171666666667,
+            19.302961111111113
+          ]
+        },
+        "properties": {
+          "title": "George Town, Cayman Islands",
+          "id": 126,
+          "image": "IMG_6573.jpeg"
+        }
+      },
+      {
+        "type": "Feature",
+        "geometry": {
+          "type": "Point",
+          "coordinates": [
+            -81.39169444444445,
+            19.302819444444445
+          ]
+        },
+        "properties": {
+          "title": "George Town, Cayman Islands",
+          "id": 125,
+          "image": "IMG_6572.jpeg"
+        }
+      },
+      {
+        "type": "Feature",
+        "geometry": {
+          "type": "Point",
+          "coordinates": [
+            -86.97499166666667,
+            20.480888888888888
+          ]
+        },
+        "properties": {
+          "title": "San Miguel de Cozumel, Mexico",
+          "id": 124,
+          "image": "IMG_6528.jpeg"
+        }
+      },
+      {
+        "type": "Feature",
+        "geometry": {
+          "type": "Point",
+          "coordinates": [
+            -86.97541944444444,
+            20.481547222222222
+          ]
+        },
+        "properties": {
+          "title": "San Miguel de Cozumel, Mexico",
+          "id": 123,
+          "image": "IMG_6526.jpeg"
+        }
+      },
+      {
+        "type": "Feature",
+        "geometry": {
+          "type": "Point",
+          "coordinates": [
+            -86.97599166666667,
+            20.494147222222225
+          ]
+        },
+        "properties": {
+          "title": "San Miguel de Cozumel, Mexico",
+          "id": 122,
+          "image": "IMG_6522.jpeg"
+        }
+      },
+      {
+        "type": "Feature",
+        "geometry": {
+          "type": "Point",
+          "coordinates": [
             -131.64825555555555,
             55.342372222222224
           ]
@@ -4414,5 +4634,5 @@
       }
     ]
   },
-  "distanceTraveled": 62040
+  "distanceTraveled": 65745
 }
