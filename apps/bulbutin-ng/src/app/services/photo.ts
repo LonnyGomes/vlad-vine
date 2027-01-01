@@ -7,6 +7,8 @@ export interface Photo extends Omit<ImageResult, 'timestamp'> {
   timestamp: Date;
   /** Readable place name. Photos the geocoder could not name say so. */
   place: string;
+  /** What it shows, in words. Empty when nobody has described it yet. */
+  description: string;
 }
 
 export const UNKNOWN_COUNTRY = 'XX';
@@ -18,11 +20,12 @@ export function placeName(photo: Pick<ImageResult, 'countryCode' | 'formattedNam
   return [...new Set(parts)].join(', ');
 }
 
-/** What a photo shows is not in the catalog, so text versions say where it was taken. */
+/** Stands in for the picture itself. */
 export const describePhoto = (photo: Photo) =>
-  photo.countryCode === UNKNOWN_COUNTRY
+  photo.description ||
+  (photo.countryCode === UNKNOWN_COUNTRY
     ? 'Photo taken at an unnamed location'
-    : `Photo taken in ${photo.place}`;
+    : `Photo taken in ${photo.place}`);
 
 /** For example `21.11° N, 74.94° W`. */
 export function formatCoordinates(latitude: number, longitude: number): string {

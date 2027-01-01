@@ -115,7 +115,9 @@
                 <li>
                   <button
                     type="button"
-                    [attr.aria-label]="other.place + ', ' + (other | dateFormat)"
+                    [attr.aria-label]="
+                      other.place + ', ' + (other | dateFormat) + '. ' + other.description
+                    "
                     [attr.aria-current]="other === photo ? 'true' : null"
                     (click)="gallery.show(other)"
                   >

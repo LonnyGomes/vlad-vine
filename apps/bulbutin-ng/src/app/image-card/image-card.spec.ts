@@ -16,10 +16,13 @@ describe('ImageCard', () => {
   };
 
   it('uses the small image and names its photo link', () => {
-    const photo = makePhoto('2024-05-01T12:00:00', { altitude: 100 });
+    const description = 'Bulbutin on a bridge.';
+    const photo = makePhoto('2024-05-01T12:00:00', { altitude: 100, description });
     const card = render(photo);
     expect(card.querySelector('img')?.getAttribute('src')).toBe(photo.imageThumb);
-    expect(card.querySelector('.open')?.getAttribute('aria-label')).toContain('Paris, France');
+    const name = card.querySelector('.open')?.getAttribute('aria-label');
+    expect(name).toContain('Paris, France');
+    expect(name).toContain(description);
     expect(card.querySelectorAll('a').length).toBe(1);
     expect(card.textContent).toContain('100 ft altitude');
   });

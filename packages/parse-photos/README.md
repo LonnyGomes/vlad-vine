@@ -28,6 +28,8 @@ git status --short
 
 Check the catalog diff and commit the originals, their `thumb-*.webp` files and `images.json` together. The public app includes the originals and GPS data. Leave credentials, local caches and Angular asset copies out of Git.
 
+Describe what each new photo shows, for people who cannot see it, in `apps/bulbutin-ng/src/app/services/photo-descriptions.ts`. Without an entry, the site only says where the photo was taken.
+
 The [geocoder guide](GEOCODER.md) explains exact-coordinate reuse, retrying unknowns, and failure handling. The [workspace guide](STRUCTURE.md) maps package exports and implementation files.
 
 ### Local examples

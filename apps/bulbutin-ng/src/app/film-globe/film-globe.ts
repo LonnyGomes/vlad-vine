@@ -17,14 +17,56 @@ import { Photo } from '../services/photo';
 import { PrefetchPhoto } from '../services/prefetch-photo';
 import { Sound } from '../services/sound';
 
-/** Where each shake lands, and how many seconds into its clip the print on the stand has turned. */
+/** What the globe looks like before anyone has touched it, for people who cannot see it. */
+const OPENING =
+  'On a desk by a window at dusk, blue Bulbutin sits inside a snow globe on a map beside a tiny ' +
+  'suitcase. A dotted line curves up to a paper plane.';
+/**
+ * Where each shake lands, how many seconds into its clip the print on the stand has turned, and
+ * what the clip shows.
+ */
 const STOPS = [
-  { name: 'Paris', photo: 'IMG_1889', turned: 2.75 },
-  { name: 'London', photo: 'IMG_9653', turned: 2.45 },
-  { name: 'Bahamas', photo: 'IMG_1470', turned: 2.55 },
-  { name: 'Alaska', photo: 'IMG_6023', turned: 2.55 },
+  {
+    name: 'Paris',
+    photo: 'IMG_1889',
+    turned: 2.75,
+    film:
+      'The globe rocks and spins. Gold flecks settle around Bulbutin and a glowing Eiffel Tower ' +
+      'as a photo pops upright beside the globe.',
+  },
+  {
+    name: 'London',
+    photo: 'IMG_9653',
+    turned: 2.45,
+    film:
+      'The globe tips and spins again. A swirl of red and orange leaves reveals Bulbutin beside a ' +
+      'red telephone box and a brick power station with four white chimneys. The photo changes.',
+  },
+  {
+    name: 'Bahamas',
+    photo: 'IMG_1470',
+    turned: 2.55,
+    film:
+      'The spinning leaves turn into turquoise spray. Bulbutin sits in shallow water beside a ' +
+      'tiny island with a palm tree. A new photo appears on the stand.',
+  },
+  {
+    name: 'Alaska',
+    photo: 'IMG_6023',
+    turned: 2.55,
+    film:
+      'The globe spins and fills with snow. As the flakes fall, Bulbutin appears among snowy fir ' +
+      'trees and pointed mountain peaks. The photo changes again.',
+  },
   // Back on the map, and the stand is empty.
-  { name: '', photo: '', turned: 2.55 },
+  {
+    name: '',
+    photo: '',
+    turned: 2.55,
+    film:
+      'The globe rocks in a blizzard. The photo folds down, the mountains disappear and the snow ' +
+      'clears, leaving Bulbutin on a map.',
+  },
 ];
 /** How long to wait for a clip before its picture stands in for it, in milliseconds. */
 const PATIENCE = 8000;
@@ -54,17 +96,18 @@ export class FilmGlobe {
   protected readonly latest = this.feed.images[0];
   protected readonly openedHere = OPENED_HERE;
   protected readonly shakes = STOPS.length;
+  protected readonly opening = OPENING;
 
   private readonly videos = viewChildren<ElementRef<HTMLVideoElement>>('video');
 
-  private readonly stops = STOPS.map(({ name, photo: key }) => {
+  private readonly stops = STOPS.map(({ name, photo: key, film }) => {
     const photo = this.feed.getImageByKey(key);
-    if (!photo) return { name, photos: [] };
+    if (!photo) return { name, film, photos: [] };
     const trip = this.feed.tripOf(photo);
     const others = trip.photos.filter(
       (other) => other !== photo && other.countryCode === photo.countryCode,
     );
-    return { name, photo, trip, photos: [photo, ...others].slice(0, 3) };
+    return { name, film, photo, trip, photos: [photo, ...others].slice(0, 3) };
   });
 
   /** The shake whose place is on show. Zero until the first one lands. */

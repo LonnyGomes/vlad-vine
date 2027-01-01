@@ -4,6 +4,7 @@ import { imageDataResultsJSON } from 'parse-photos/shared';
 import { Stats } from 'parse-photos/types';
 import { cameraOptions, countryOptions, stateOptions } from './photo-filter';
 import { Photo, placeName, UNKNOWN_COUNTRY } from './photo';
+import { PHOTO_DESCRIPTIONS } from './photo-descriptions';
 import { deriveTrips } from './trips';
 
 /** The photo catalog. It is static, so everything here is computed once. */
@@ -21,14 +22,18 @@ export class ImageFeed {
   private readonly size = detailSize(innerWidth, innerHeight, devicePixelRatio, saveData());
 
   /** Newest first. */
-  readonly images: readonly Photo[] = imageDataResultsJSON.images.map((image) => ({
-    ...image,
-    key: image.image.replace(/\.[^.]+$/, ''),
-    image: `${this.photosPath}/${this.size}-${image.image}.webp`,
-    imageThumb: `${this.photosPath}/${image.imageThumb}`,
-    timestamp: new Date(image.timestamp),
-    place: placeName(image),
-  }));
+  readonly images: readonly Photo[] = imageDataResultsJSON.images.map((image) => {
+    const key = image.image.replace(/\.[^.]+$/, '');
+    return {
+      ...image,
+      key,
+      image: `${this.photosPath}/${this.size}-${image.image}.webp`,
+      imageThumb: `${this.photosPath}/${image.imageThumb}`,
+      timestamp: new Date(image.timestamp),
+      place: placeName(image),
+      description: PHOTO_DESCRIPTIONS[key] ?? '',
+    };
+  });
 
   readonly trips = deriveTrips([...this.images]);
   readonly countries = countryOptions([...this.images]);

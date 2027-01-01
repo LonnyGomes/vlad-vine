@@ -391,7 +391,7 @@ export class Map implements OnDestroy {
     };
     const image = document.createElement('img');
     image.src = photo.imageThumb;
-    image.alt = '';
+    image.alt = photo.description;
 
     const date = new DateFormatPipe().transform(photo, 'date');
     const altitude = photo.altitude && `${Math.round(photo.altitude).toLocaleString('en-US')} ft`;

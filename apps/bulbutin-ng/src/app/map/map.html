@@ -32,7 +32,13 @@
                 [attr.aria-current]="photo === gallery.mapPhoto() ? 'true' : null"
                 (click)="select(photo)"
               >
-                <img [src]="photo.imageThumb" width="600" height="600" loading="lazy" alt="" />
+                <img
+                  [src]="photo.imageThumb"
+                  width="600"
+                  height="600"
+                  loading="lazy"
+                  [alt]="photo.description"
+                />
                 <span class="text">
                   <strong>{{ photo.place }}</strong>
                   <span>{{ photo | dateFormat }}</span>

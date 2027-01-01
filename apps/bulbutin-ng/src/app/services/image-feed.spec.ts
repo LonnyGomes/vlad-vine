@@ -1,7 +1,8 @@
 import { TestBed } from '@angular/core/testing';
 
 import { detailSize, ImageFeed } from './image-feed';
-import { UNNAMED_PLACE } from './photo';
+import { describePhoto, UNNAMED_PLACE } from './photo';
+import { PHOTO_DESCRIPTIONS } from './photo-descriptions';
 
 describe('ImageFeed', () => {
   let service: ImageFeed;
@@ -25,6 +26,15 @@ describe('ImageFeed', () => {
     const times = images.map((image) => image.timestamp.getTime());
     expect(times.some(Number.isNaN)).toBeFalse();
     expect(times).toEqual([...times].sort((a, b) => b - a));
+  });
+
+  it('matches every description to a photo, and never uses one twice', () => {
+    const described = service.images.filter((image) => image.description);
+    const texts = Object.values(PHOTO_DESCRIPTIONS);
+    expect(described.length).toBe(texts.length);
+    expect(new Set(texts).size).toBe(texts.length);
+    expect(describePhoto(described[0])).toBe(described[0].description);
+    expect(describePhoto({ ...described[0], description: '' })).toContain('Photo taken');
   });
 
   it('puts every photo in exactly one trip', () => {

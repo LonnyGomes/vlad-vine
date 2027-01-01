@@ -6,7 +6,9 @@
   queryParamsHandling="merge"
   [state]="openedHere"
   [attr.data-photo]="image().key"
-  [attr.aria-label]="'Open photo: ' + image().place + ', ' + (image() | dateFormat)"
+  [attr.aria-label]="
+    'Open photo: ' + image().place + ', ' + (image() | dateFormat) + '. ' + image().description
+  "
 >
   @if (failed()) {
     <span class="missing">Photo did not load</span>

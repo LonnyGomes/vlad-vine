@@ -24,6 +24,7 @@ export function makePhoto(day: string, fields: Partial<Photo> = {}): Photo {
     adminName1: 'Île-de-France',
     geoDistance: 0,
     distance: 3829,
+    description: '',
     ...fields,
   };
   return { place: placeName(photo), ...photo };

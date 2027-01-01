@@ -84,6 +84,18 @@ describe('FilmGlobe', () => {
     expect(hero.querySelectorAll('.slot a').length).toBe(4);
   });
 
+  it('tells what each clip shows once it lands', () => {
+    open();
+    const status = () => hero.querySelector('[role=status]')!.textContent!.replace(/\s+/g, ' ');
+    expect(hero.querySelector('.film img')!.getAttribute('alt')).toContain('paper plane');
+    click('.shake');
+    at(1);
+    expect(status().trim()).toBe('');
+    at(2.8);
+    expect(status()).toContain('glowing Eiffel Tower');
+    expect(status()).toContain('The globe lands in Paris, France.');
+  });
+
   it('ignores a second click while the globe is in the air', () => {
     open();
     click('.shake');

@@ -24,7 +24,14 @@
           queryParamsHandling="merge"
           [state]="openedHere"
           [prefetchPhoto]="photo"
-          [attr.aria-label]="'Open photo: ' + photo.place + ', ' + (photo | dateFormat: 'date')"
+          [attr.aria-label]="
+            'Open photo: ' +
+            photo.place +
+            ', ' +
+            (photo | dateFormat: 'date') +
+            '. ' +
+            photo.description
+          "
           ><img [src]="photo.imageThumb" width="600" height="600" alt=""
         /></a>
       } @empty {
@@ -39,10 +46,11 @@
       }
     </div>
     <p class="sr-only" role="status">
+      {{ stop()?.film }}
       @if (stop()?.photo; as photo) {
         The globe lands in {{ photo.place }}.
       } @else if (stop()) {
-        The globe is back on the map. Where are you taking him next?
+        Where are you taking him next?
       }
     </p>
   </div>
@@ -102,7 +110,7 @@
         width="1920"
         height="1080"
         fetchpriority="high"
-        alt="Bulbutin inside a snow globe, on a desk by a window at dusk"
+        [alt]="stop() ? 'Bulbutin inside a snow globe, on a desk by a window at dusk' : opening"
       />
       @for (player of players; track player) {
         <video
